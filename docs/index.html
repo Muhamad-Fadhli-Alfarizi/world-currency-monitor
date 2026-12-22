@@ -280,15 +280,15 @@
 
   <main id="top" class="flex-1">
 
-    <!-- ==================== 01. ARCHITECTURAL CURRENCY HERO + 3D INTERACTIVE GLOBE ==================== -->
+    <!-- ==================== 01. ARCHITECTURAL CURRENCY HERO + WIDE 3D SPC GLOBE OBSERVATORY ==================== -->
     <section id="overview" class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-6 space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch">
 
-        <!-- Left Editorial Copy + Daily Market Pulse (6 cols) -->
-        <div class="lg:col-span-6 flex flex-col justify-between gap-5">
+        <!-- Left Editorial Copy + Daily Market Pulse (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col justify-between gap-5">
           <div class="space-y-4">
-            <div class="flex flex-wrap items-center gap-2.5 text-xs">
-              <span class="font-mono-tabular text-[11px] uppercase tracking-[0.22em] font-semibold text-ochre-600 dark:text-ochre-300">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-mono-tabular text-[11px] uppercase tracking-[0.20em] font-semibold text-ochre-600 dark:text-ochre-300">
                 01 · global currency observatory
               </span>
               <span class="text-pine/30 dark:text-verdigris/30">|</span>
@@ -297,31 +297,31 @@
               </span>
             </div>
 
-            <h1 class="font-display text-4xl sm:text-5xl lg:text-[52px] font-extrabold tracking-[-0.03em] leading-[0.98] text-pine-950 dark:text-alabaster">
-              <span id="hero-h1-line1" class="block">Forecasting the world's</span>
-              <span id="hero-h1-line2" class="block text-ochre-600 dark:text-ochre-300">currencies, spotting shocks<span class="text-pine dark:text-verdigris">.</span></span>
+            <h1 class="font-display text-3xl sm:text-4xl lg:text-[46px] font-extrabold tracking-[-0.03em] leading-[1.02] text-pine-950 dark:text-alabaster">
+              <span id="hero-h1-line1" class="block">Memprediksi kurs dunia,</span>
+              <span id="hero-h1-line2" class="block text-ochre-600 dark:text-ochre-300">mendeteksi kejutan pasar<span class="text-pine dark:text-verdigris">.</span></span>
             </h1>
 
-            <p id="hero-subtitle" class="text-sm sm:text-[15px] text-pine-900/80 dark:text-mist/80 leading-relaxed max-w-xl">
-              Setiap hari, sistem ini memodelkan ulang 151 mata uang dunia dengan ARIMA untuk memproyeksikan arah kurs 30 hari bursa ke depan, lalu memantau residualnya dengan Peta Kendali (SPC) agar lonjakan abnormal langsung terbaca—lengkap dengan penjelasan yang mudah dipahami.
+            <p id="hero-subtitle" class="text-sm text-pine-900/80 dark:text-mist/80 leading-relaxed">
+              Setiap hari, sistem ini memodelkan ulang 151 mata uang dunia dengan ARIMA untuk memproyeksikan arah kurs 30 hari bursa ke depan, lalu mewarnai negara pada globe 3D sesuai status kendali SPC (Hijau Aman, Oranye Peringatan, Merah Kritis).
             </p>
 
             <!-- Primary CTA Strip -->
-            <div class="flex flex-wrap items-center gap-2.5 pt-1">
-              <a href="#desk" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-pine hover:bg-pine-700 dark:bg-verdigris dark:hover:bg-alabaster text-alabaster dark:text-pine-950 transition shadow-sm">
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <a href="#desk" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-pine hover:bg-pine-700 dark:bg-verdigris dark:hover:bg-alabaster text-alabaster dark:text-pine-950 transition shadow-sm">
                 <span id="cta-explore">Buka Meja Analisis</span>
                 <i data-lucide="arrow-down" class="w-4 h-4"></i>
               </a>
-              <a href="https://github.com/Muhamad-Fadhli-Alfarizi/idr-usd-arima-control-chart" target="_blank" rel="noopener noreferrer"
-                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-pine/20 dark:border-verdigris/25 bg-white/85 dark:bg-pine-900 hover:border-ochre transition">
-                <i data-lucide="github" class="w-4 h-4"></i>
-                <span>GitHub Repo</span>
-              </a>
               <button type="button" id="btn-jump-top-alert"
-                      class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-ochre/35 dark:border-ochre-300/35 bg-ochre/10 dark:bg-ochre/15 text-ochre-700 dark:text-ochre-300 hover:bg-ochre/20 transition cursor-pointer">
+                      class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-red-600/30 dark:border-red-400/35 bg-red-600/10 text-red-700 dark:text-red-300 hover:bg-red-600/20 transition cursor-pointer">
                 <i data-lucide="zap" class="w-3.5 h-3.5"></i>
-                <span id="cta-top-alert">Lihat Anomali Terbesar Hari Ini</span>
+                <span id="cta-top-alert">Anomali Terbesar</span>
               </button>
+              <a href="https://github.com/Muhamad-Fadhli-Alfarizi/idr-usd-arima-control-chart" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-pine/20 dark:border-verdigris/25 bg-white/85 dark:bg-pine-900 hover:border-ochre transition">
+                <i data-lucide="github" class="w-4 h-4"></i>
+                <span>GitHub</span>
+              </a>
             </div>
           </div>
 
@@ -351,52 +351,81 @@
           </div>
         </div>
 
-        <!-- Right Interactive 3D WebGL Cartographic Globe Stage (6 cols) -->
-        <div class="lg:col-span-6 flex">
-          <div class="relative w-full rounded-2xl border border-pine/15 dark:border-verdigris/20 bg-white/95 dark:bg-pine-900/95 shadow-sm overflow-hidden flex flex-col justify-between min-h-[420px] sm:min-h-[465px]">
-            <!-- Top Globe HUD: Active Country Lock & Spin Controls -->
-            <div class="relative z-10 px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-2">
+        <!-- Right Expanded Interactive 3D SPC Choropleth Globe Stage (7 cols) -->
+        <div class="lg:col-span-7 flex">
+          <div class="relative w-full rounded-2xl border border-pine/20 dark:border-verdigris/25 bg-white dark:bg-[#07111A] shadow-md overflow-hidden flex flex-col justify-between min-h-[470px] sm:min-h-[520px]">
+            <!-- Subtle Radial Studio Spotlight Behind Globe for Crisp Edge Contrast -->
+            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_48%,rgba(85,186,169,0.14),transparent_65%)] dark:bg-[radial-gradient(circle_at_50%_48%,rgba(56,189,248,0.12),transparent_64%)]"></div>
+
+            <!-- Top Globe Command Bar: Selected Country Card + Layer Switch + Spin/Focus -->
+            <div class="relative z-10 px-4 pt-3.5 pb-2.5 border-b border-pine/10 dark:border-verdigris/15 bg-alabaster/90 dark:bg-pine-950/85 backdrop-blur-sm flex flex-wrap items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-2 h-2 rounded-full bg-ochre-600 dark:bg-verdigris shrink-0"></span>
+                <span id="globe-hud-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono-tabular font-bold bg-verdigris/20 text-pine dark:text-verdigris shrink-0">● Aman</span>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
                     <span id="globe-hud-pair" class="font-mono-tabular text-xs font-bold text-pine-950 dark:text-alabaster">USD → IDR</span>
-                    <span id="globe-hud-loc" class="text-xs text-pine-900/70 dark:text-mist/75 truncate">Jakarta, Indonesia</span>
+                    <span id="globe-hud-loc" class="text-xs font-medium text-pine-900/75 dark:text-mist/80 truncate">Jakarta, Indonesia</span>
                   </div>
-                  <div id="globe-hud-coords" class="font-mono-tabular text-[10px] text-pine-900/55 dark:text-mist/55">6.2°S, 106.8°E · Drag or click any pin</div>
+                  <div id="globe-hud-coords" class="font-mono-tabular text-[10px] text-pine-900/55 dark:text-mist/55">6.2°S, 106.8°E · Negara terpilih disorot kuning emas</div>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" id="globe-refocus-btn" title="Rotate globe to selected currency"
-                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-mono-tabular font-semibold border border-pine/15 dark:border-verdigris/25 bg-alabaster dark:bg-pine-950 hover:border-ochre transition cursor-pointer">
+
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <!-- Choropleth Layer Mode Toggle (SPC Traffic Light vs 30d Forecast) -->
+                <div role="group" aria-label="Globe coloring mode" class="inline-flex rounded-lg border border-pine/15 dark:border-verdigris/25 bg-white dark:bg-pine-900 p-0.5 text-[10px] font-mono-tabular font-semibold">
+                  <button type="button" data-globe-layer="spc" aria-pressed="true" class="globe-layer-btn pill-toggle px-2 py-1 rounded-md" data-i18n="gl_layer_spc">Peta SPC</button>
+                  <button type="button" data-globe-layer="forecast" aria-pressed="false" class="globe-layer-btn pill-toggle px-2 py-1 rounded-md" data-i18n="gl_layer_fc">Peta 30h</button>
+                </div>
+                <button type="button" id="globe-refocus-btn" title="Arahkan globe ke negara terpilih"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-mono-tabular font-semibold border border-pine/15 dark:border-verdigris/25 bg-white dark:bg-pine-900 hover:border-ochre transition cursor-pointer">
                   <i data-lucide="crosshair" class="w-3 h-3 text-ochre-600 dark:text-ochre-300"></i>
                   <span>Focus</span>
                 </button>
-                <button type="button" id="globe-spin-btn" aria-pressed="true" title="Toggle auto-rotation"
-                        class="pill-toggle inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-mono-tabular font-semibold border border-pine/15 dark:border-verdigris/25 bg-alabaster dark:bg-pine-950">
+                <button type="button" id="globe-spin-btn" aria-pressed="true" title="Putar otomatis"
+                        class="pill-toggle inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-mono-tabular font-semibold border border-pine/15 dark:border-verdigris/25 bg-white dark:bg-pine-900">
                   <i data-lucide="orbit" class="w-3 h-3"></i>
-                  <span id="globe-spin-label">Spin</span>
+                  <span>Spin</span>
                 </button>
               </div>
             </div>
 
-            <!-- 3D Three.js WebGL Canvas Container -->
-            <div id="fx-globe-canvas" class="relative flex-1 w-full min-h-[300px] sm:min-h-[345px]" aria-label="Interactive 3D global currency map"></div>
+            <!-- Interactive SPC Status Filter Bar Directly Over Globe -->
+            <div class="relative z-10 px-4 py-2 bg-white/75 dark:bg-pine-950/60 border-b border-pine/10 dark:border-verdigris/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Highlight SPC zones on 3D globe">
+                <button type="button" data-globe-spc="all" aria-pressed="true" class="globe-spc-btn pill-toggle px-2 py-0.5 rounded-md font-semibold border border-pine/15 dark:border-verdigris/20 bg-white dark:bg-pine-900" data-i18n="gl_all">Semua</button>
+                <button type="button" data-globe-spc="safe" aria-pressed="false" class="globe-spc-btn pill-toggle inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold border border-emerald-600/30 bg-emerald-600/10 text-emerald-800 dark:text-emerald-300">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span><span data-i18n="gl_safe">Aman</span>
+                </button>
+                <button type="button" data-globe-spc="orange" aria-pressed="false" class="globe-spc-btn pill-toggle inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold border border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-300">
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span><span data-i18n="gl_orange">Oranye (±2σ/5h)</span>
+                </button>
+                <button type="button" data-globe-spc="red" aria-pressed="false" class="globe-spc-btn pill-toggle inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold border border-red-600/35 bg-red-600/10 text-red-700 dark:text-red-300">
+                  <span class="w-2 h-2 rounded-full bg-red-500"></span><span data-i18n="gl_red">Merah (±3σ)</span>
+                </button>
+                <button type="button" data-globe-spc="pegged" aria-pressed="false" class="globe-spc-btn pill-toggle inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold border border-slate-400/35 bg-slate-500/10 text-slate-700 dark:text-slate-300">
+                  <span class="w-2 h-2 rounded-full bg-slate-400"></span><span>Pegged</span>
+                </button>
+              </div>
+              <span class="hidden sm:inline-flex items-center gap-1 font-mono-tabular text-[10px] text-amber-700 dark:text-amber-300 font-semibold">
+                <span class="w-2.5 h-2.5 rounded-sm bg-amber-400 border border-pine-950 dark:border-white"></span>
+                <span data-i18n="gl_selected_key">Negara Terpilih</span>
+              </span>
+            </div>
 
-            <!-- Bottom Globe HUD: Quick Currency Coins + SPC Pin Legend -->
-            <div class="relative z-10 px-4 py-3 border-t border-pine/10 dark:border-verdigris/15 bg-alabaster/75 dark:bg-pine-950/75 backdrop-blur-sm flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-quick-code="IDR" aria-pressed="true" class="hero-coin pill-toggle px-2.5 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer" title="Fly to Indonesia (IDR)">Rp · IDR</button>
-                <button type="button" data-quick-code="EUR" aria-pressed="false" class="hero-coin pill-toggle px-2 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer" title="Fly to Eurozone (EUR)">€ EUR</button>
-                <button type="button" data-quick-code="JPY" aria-pressed="false" class="hero-coin pill-toggle px-2 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer" title="Fly to Japan (JPY)">¥ JPY</button>
-                <button type="button" data-quick-code="GBP" aria-pressed="false" class="hero-coin pill-toggle px-2 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer" title="Fly to UK (GBP)">£ GBP</button>
-                <button type="button" data-quick-code="BRL" aria-pressed="false" class="hero-coin pill-toggle hidden sm:inline-flex px-2 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer" title="Fly to Brazil (BRL)">R$ BRL</button>
+            <!-- 3D Three.js WebGL Canvas Container -->
+            <div id="fx-globe-canvas" class="relative flex-1 w-full min-h-[330px] sm:min-h-[380px]" aria-label="Interactive 3D global SPC currency choropleth globe"></div>
+
+            <!-- Bottom Globe Quick Country Jump Strip -->
+            <div class="relative z-10 px-4 py-2.5 border-t border-pine/10 dark:border-verdigris/15 bg-alabaster/90 dark:bg-pine-950/85 backdrop-blur-sm flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-quick-code="IDR" aria-pressed="true" class="hero-coin pill-toggle px-2.5 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer">Rp · IDR</button>
+                <button type="button" data-quick-code="EUR" aria-pressed="false" class="hero-coin pill-toggle px-2 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer">€ EUR</button>
+                <button type="button" data-quick-code="JPY" aria-pressed="false" class="hero-coin pill-toggle px-2 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer">¥ JPY</button>
+                <button type="button" data-quick-code="GBP" aria-pressed="false" class="hero-coin pill-toggle px-2 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer">£ GBP</button>
+                <button type="button" data-quick-code="BRL" aria-pressed="false" class="hero-coin pill-toggle px-2 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer">R$ BRL</button>
+                <button type="button" data-quick-code="NGN" aria-pressed="false" class="hero-coin pill-toggle hidden sm:inline-flex px-2 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer">₦ NGN</button>
               </div>
-              <div class="flex items-center gap-2.5 font-mono-tabular text-[10px] text-pine-900/65 dark:text-mist/65">
-                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-pine dark:bg-verdigris"></span>Normal</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-ochre-600 dark:bg-ochre-300"></span>±2σ</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-600 dark:bg-red-400"></span>±3σ</span>
-              </div>
+              <span id="globe-drag-hint" class="font-mono-tabular text-[10px] text-pine-900/55 dark:text-mist/55">Drag globe · klik pin negara</span>
             </div>
           </div>
         </div>
@@ -673,116 +702,130 @@
           </div>
 
           <div class="p-5 sm:p-6">
-            <!-- TAB 1: OOC SIGNALS -->
-            <div id="panel-ooc" role="tabpanel" class="space-y-3">
+            <!-- TAB 1: OOC SIGNALS (HUMAN-READABLE TABLE) -->
+            <div id="panel-ooc" role="tabpanel" class="space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <p id="ooc-intro" class="text-pine-900/75 dark:text-mist/75"></p>
-                <span id="ooc-asymmetry-note" class="font-mono-tabular text-[11px] font-semibold text-ochre-600 dark:text-ochre-300"></span>
+                <p id="ooc-intro" class="text-pine-900/80 dark:text-mist/80 leading-relaxed max-w-2xl"></p>
+                <span id="ooc-asymmetry-note" class="px-2.5 py-1 rounded-lg bg-ochre/10 dark:bg-ochre/15 font-mono-tabular text-[11px] font-semibold text-ochre-700 dark:text-ochre-300"></span>
               </div>
-              <div class="overflow-x-auto thin-scroll">
-                <table class="w-full text-xs text-left border-collapse">
-                  <thead>
-                    <tr class="border-b border-pine/15 dark:border-verdigris/20 font-mono-tabular text-[10px] uppercase text-pine-900/55 dark:text-mist/55">
-                      <th class="py-2 pr-3">Date</th>
-                      <th class="py-2 px-3 text-right">Spot</th>
-                      <th class="py-2 px-3 text-right">1d Δ%</th>
-                      <th class="py-2 px-3 text-right">Residual</th>
-                      <th class="py-2 px-3 text-right">z-Score</th>
-                      <th class="py-2 px-3">Level</th>
-                      <th class="py-2 pl-3">Direction</th>
+              <div class="overflow-x-auto thin-scroll rounded-xl border border-pine/10 dark:border-verdigris/15">
+                <table class="w-full text-[13px] text-left border-collapse">
+                  <thead class="bg-mist/50 dark:bg-pine-950/80">
+                    <tr id="ooc-thead-row" class="border-b border-pine/15 dark:border-verdigris/20 text-[11px] font-semibold text-pine-900/75 dark:text-mist/75">
+                      <th class="py-3 px-3.5">Tanggal</th>
+                      <th class="py-3 px-3 text-right">Kurs Saat Itu</th>
+                      <th class="py-3 px-3 text-right">Gerak 1 Hari</th>
+                      <th class="py-3 px-3 text-right">Skor Kejutan</th>
+                      <th class="py-3 px-3">Zona SPC</th>
+                      <th class="py-3 px-3.5">Penjelasan Singkat</th>
                     </tr>
                   </thead>
-                  <tbody id="ooc-table-body" class="divide-y divide-pine/10 dark:divide-verdigris/10 font-mono-tabular"></tbody>
+                  <tbody id="ooc-table-body" class="divide-y divide-pine/10 dark:divide-verdigris/10"></tbody>
                 </table>
               </div>
             </div>
 
-            <!-- TAB 2: DIAGNOSTICS & PARAMETERS -->
-            <div id="panel-diag" role="tabpanel" class="hidden space-y-5">
-              <div id="explain-diag" class="guided-box rounded-xl bg-alabaster dark:bg-pine-950 border border-pine/10 dark:border-verdigris/15 p-3.5 text-xs leading-relaxed text-pine-900/80 dark:text-mist/85"></div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="space-y-2.5">
-                  <h4 class="font-mono-tabular text-[11px] font-bold uppercase text-pine-900/60 dark:text-mist/60">Estimated ARIMA Parameters</h4>
-                  <div class="overflow-x-auto">
-                    <table class="w-full text-xs text-left border-collapse">
-                      <thead>
-                        <tr class="border-b border-pine/15 dark:border-verdigris/20 font-mono-tabular text-[10px] uppercase text-pine-900/55 dark:text-mist/55">
-                          <th class="py-1.5 pr-3">Term</th>
-                          <th class="py-1.5 px-2 text-right">Estimate</th>
-                          <th class="py-1.5 px-2 text-right">SE</th>
-                          <th class="py-1.5 px-2 text-right">z</th>
-                          <th class="py-1.5 pl-2 text-right">p-value</th>
-                        </tr>
-                      </thead>
-                      <tbody id="params-table-body" class="divide-y divide-pine/10 dark:divide-verdigris/10 font-mono-tabular"></tbody>
-                    </table>
-                  </div>
-                  <div id="fit-ic-strip" class="pt-2 flex flex-wrap gap-3 text-[11px] font-mono-tabular text-pine-900/65 dark:text-mist/65"></div>
+            <!-- TAB 2: DIAGNOSTICS & PARAMETERS (VISUAL CARDS + PLAIN-LANGUAGE TABLES) -->
+            <div id="panel-diag" role="tabpanel" class="hidden space-y-6">
+              <div id="explain-diag" class="guided-box rounded-xl bg-alabaster dark:bg-pine-950 border border-pine/10 dark:border-verdigris/15 p-4 text-[13px] leading-relaxed text-pine-900/85 dark:text-mist/85"></div>
+
+              <!-- 3 Visual Health Summary Cards -->
+              <div id="diag-health-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+
+              <!-- Readable Parameter Table (Full Width, Plain-Language Meaning Column!) -->
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <h4 id="lbl-params-title" class="font-display text-sm font-bold text-pine-950 dark:text-alabaster">Komponen Model ARIMA Aktif</h4>
+                  <div id="fit-ic-strip" class="flex flex-wrap gap-3 text-[11px] font-mono-tabular text-pine-900/65 dark:text-mist/65"></div>
                 </div>
-                <div class="space-y-2.5">
-                  <h4 class="font-mono-tabular text-[11px] font-bold uppercase text-pine-900/60 dark:text-mist/60">Stationarity &amp; Residual Diagnostics</h4>
-                  <div class="overflow-x-auto">
-                    <table class="w-full text-xs text-left border-collapse">
-                      <thead>
-                        <tr class="border-b border-pine/15 dark:border-verdigris/20 font-mono-tabular text-[10px] uppercase text-pine-900/55 dark:text-mist/55">
-                          <th class="py-1.5 pr-3">Test</th>
-                          <th class="py-1.5 px-2 text-right">p-value</th>
-                          <th class="py-1.5 pl-2 text-right">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody id="diag-table-body" class="divide-y divide-pine/10 dark:divide-verdigris/10 font-mono-tabular"></tbody>
-                    </table>
-                  </div>
+                <div class="overflow-x-auto rounded-xl border border-pine/10 dark:border-verdigris/15">
+                  <table class="w-full text-[13px] text-left border-collapse">
+                    <thead class="bg-mist/50 dark:bg-pine-950/80">
+                      <tr id="params-thead-row" class="border-b border-pine/15 dark:border-verdigris/20 text-[11px] font-semibold text-pine-900/75 dark:text-mist/75">
+                        <th class="py-2.5 px-3.5">Komponen</th>
+                        <th class="py-2.5 px-3 text-right">Nilai Koefisien</th>
+                        <th class="py-2.5 px-3 text-right">p-value</th>
+                        <th class="py-2.5 px-3">Signifikansi</th>
+                        <th class="py-2.5 px-3.5">Artinya dalam Bahasa Sederhana</th>
+                      </tr>
+                    </thead>
+                    <tbody id="params-table-body" class="divide-y divide-pine/10 dark:divide-verdigris/10"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Readable Stationarity & Residual Checks Table -->
+              <div class="space-y-2.5">
+                <h4 id="lbl-diag-title" class="font-display text-sm font-bold text-pine-950 dark:text-alabaster">Rincian Uji Statistik Kelayakan Model</h4>
+                <div class="overflow-x-auto rounded-xl border border-pine/10 dark:border-verdigris/15">
+                  <table class="w-full text-[13px] text-left border-collapse">
+                    <thead class="bg-mist/50 dark:bg-pine-950/80">
+                      <tr id="diag-thead-row" class="border-b border-pine/15 dark:border-verdigris/20 text-[11px] font-semibold text-pine-900/75 dark:text-mist/75">
+                        <th class="py-2.5 px-3.5">Nama Uji</th>
+                        <th class="py-2.5 px-3 text-right">p-value</th>
+                        <th class="py-2.5 px-3">Hasil</th>
+                        <th class="py-2.5 px-3.5">Apa Artinya?</th>
+                      </tr>
+                    </thead>
+                    <tbody id="diag-table-body" class="divide-y divide-pine/10 dark:divide-verdigris/10"></tbody>
+                  </table>
                 </div>
               </div>
             </div>
 
-            <!-- TAB 3: 14-DAY OOS BACKTEST -->
-            <div id="panel-backtest" role="tabpanel" class="hidden space-y-4">
-              <div id="explain-backtest" class="guided-box rounded-xl bg-alabaster dark:bg-pine-950 border border-pine/10 dark:border-verdigris/15 p-3.5 text-xs leading-relaxed text-pine-900/80 dark:text-mist/85"></div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-xs text-left border-collapse">
-                  <thead>
-                    <tr class="border-b border-pine/15 dark:border-verdigris/20 font-mono-tabular text-[10px] uppercase text-pine-900/55 dark:text-mist/55">
-                      <th class="py-2 pr-3">Model (1-Step Rolling, 14d Holdout)</th>
-                      <th class="py-2 px-3 text-right">OOS RMSE</th>
-                      <th class="py-2 px-3 text-right">OOS MAE</th>
-                      <th class="py-2 px-3 text-right">OOS MAPE</th>
-                      <th class="py-2 pl-3 text-right">Comparison</th>
+            <!-- TAB 3: 14-DAY OOS BACKTEST (3-CARD VISUAL VERDICT + CLEAN TABLE) -->
+            <div id="panel-backtest" role="tabpanel" class="hidden space-y-5">
+              <div id="explain-backtest" class="guided-box rounded-xl bg-alabaster dark:bg-pine-950 border border-pine/10 dark:border-verdigris/15 p-4 text-[13px] leading-relaxed text-pine-900/85 dark:text-mist/85"></div>
+              <div id="backtest-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
+              <div class="overflow-x-auto rounded-xl border border-pine/10 dark:border-verdigris/15">
+                <table class="w-full text-[13px] text-left border-collapse">
+                  <thead class="bg-mist/50 dark:bg-pine-950/80">
+                    <tr id="bt-thead-row" class="border-b border-pine/15 dark:border-verdigris/20 text-[11px] font-semibold text-pine-900/75 dark:text-mist/75">
+                      <th class="py-2.5 px-3.5">Model Pembanding (14 Hari Terakhir)</th>
+                      <th class="py-2.5 px-3 text-right">Rata-rata Error (%)</th>
+                      <th class="py-2.5 px-3 text-right">Error Nominal (MAE)</th>
+                      <th class="py-2.5 px-3 text-right">RMSE</th>
+                      <th class="py-2.5 px-3.5 text-right">Kesimpulan</th>
                     </tr>
                   </thead>
-                  <tbody id="backtest-table-body" class="divide-y divide-pine/10 dark:divide-verdigris/10 font-mono-tabular"></tbody>
+                  <tbody id="backtest-table-body" class="divide-y divide-pine/10 dark:divide-verdigris/10"></tbody>
                 </table>
               </div>
             </div>
 
-            <!-- TAB 4: 30-STEP FORECAST TABLE -->
-            <div id="panel-forecast-tbl" role="tabpanel" class="hidden space-y-3">
+            <!-- TAB 4: 30-STEP FORECAST TABLE (COMPACT WEEKLY SUMMARY OR FULL 30 DAYS) -->
+            <div id="panel-forecast-tbl" role="tabpanel" class="hidden space-y-3.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <p data-i18n="fc_tbl_intro" class="text-xs text-pine-900/75 dark:text-mist/75">Proyeksi kurs 30 hari bursa ke depan (base USD) beserta interval kepercayaan 80% dan 95%.</p>
-                <button type="button" id="copy-fc-csv" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono-tabular font-semibold border border-pine/20 dark:border-verdigris/25 bg-alabaster dark:bg-pine-950 hover:border-ochre cursor-pointer">
-                  <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy CSV</span>
-                </button>
+                <p data-i18n="fc_tbl_intro" class="text-xs text-pine-900/75 dark:text-mist/75">Proyeksi kurs 30 hari bursa ke depan (per 1 USD) lengkap dengan rentang wajar (80%) &amp; rentang lebar (95%).</p>
+                <div class="flex items-center gap-2">
+                  <div role="group" aria-label="Forecast table rows" class="inline-flex rounded-lg border border-pine/15 dark:border-verdigris/25 bg-alabaster dark:bg-pine-950 p-0.5 text-[11px] font-semibold">
+                    <button type="button" data-fc-mode="weekly" aria-pressed="true" class="fc-mode-btn pill-toggle px-2.5 py-1 rounded-md" data-i18n="fc_mode_week">Ringkas (Mingguan)</button>
+                    <button type="button" data-fc-mode="all" aria-pressed="false" class="fc-mode-btn pill-toggle px-2.5 py-1 rounded-md" data-i18n="fc_mode_all">Semua 30 Hari</button>
+                  </div>
+                  <button type="button" id="copy-fc-csv" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono-tabular font-semibold border border-pine/20 dark:border-verdigris/25 bg-alabaster dark:bg-pine-950 hover:border-ochre cursor-pointer">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy CSV</span>
+                  </button>
+                </div>
               </div>
-              <div class="overflow-x-auto thin-scroll max-h-[320px]">
-                <table class="w-full text-xs text-left border-collapse">
-                  <thead class="sticky top-0 bg-white dark:bg-pine-900">
-                    <tr class="border-b border-pine/15 dark:border-verdigris/20 font-mono-tabular text-[10px] uppercase text-pine-900/55 dark:text-mist/55">
-                      <th class="py-2 pr-2">Day</th>
-                      <th class="py-2 px-2">Date</th>
-                      <th class="py-2 px-2 text-right">ARIMA Forecast</th>
-                      <th class="py-2 px-2 text-right">80% Band</th>
-                      <th class="py-2 px-2 text-right">95% Band</th>
-                      <th class="py-2 pl-2 text-right">RW+Drift</th>
+              <div class="overflow-x-auto thin-scroll max-h-[380px] rounded-xl border border-pine/10 dark:border-verdigris/15">
+                <table class="w-full text-[13px] text-left border-collapse">
+                  <thead class="sticky top-0 bg-mist/90 dark:bg-pine-950/95 backdrop-blur-sm">
+                    <tr id="fc-thead-row" class="border-b border-pine/15 dark:border-verdigris/20 text-[11px] font-semibold text-pine-900/75 dark:text-mist/75">
+                      <th class="py-2.5 px-3">Hari ke-</th>
+                      <th class="py-2.5 px-3">Tanggal Bursa</th>
+                      <th class="py-2.5 px-3 text-right">Prediksi Kurs</th>
+                      <th class="py-2.5 px-3 text-right">vs Hari Ini</th>
+                      <th class="py-2.5 px-3 text-right">Rentang Wajar (80%)</th>
+                      <th class="py-2.5 px-3.5 text-right">Rentang Lebar (95%)</th>
                     </tr>
                   </thead>
-                  <tbody id="fc-table-body" class="divide-y divide-pine/10 dark:divide-verdigris/10 font-mono-tabular"></tbody>
+                  <tbody id="fc-table-body" class="divide-y divide-pine/10 dark:divide-verdigris/10"></tbody>
                 </table>
               </div>
             </div>
 
             <!-- TAB 5: METHODOLOGY & HOW IT WORKS -->
-            <div id="panel-method" role="tabpanel" class="hidden space-y-4 text-xs leading-relaxed text-pine-900/80 dark:text-mist/85">
+            <div id="panel-method" role="tabpanel" class="hidden space-y-4 text-[13px] leading-relaxed text-pine-900/80 dark:text-mist/85">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="method-cards"></div>
             </div>
           </div>
@@ -823,6 +866,9 @@
         show3s: true,
         simUsd: 1000,
         activeTab: 'ooc',
+        fcTableMode: 'weekly', // 'weekly' (7 milestone days) | 'all' (30 days)
+        globeLayer: 'spc',
+        globeSpcFilter: 'all',
         fcChart: null,
         spcChart: null,
         fxGlobe: null
@@ -854,16 +900,19 @@
           read_spc: 'Interpretasi Sinyal SPC:',
           tab_ooc: 'Daftar Anomali', tab_diag: 'Diagnostik & Parameter', tab_bt: 'Uji Akurasi (14h OOS)',
           tab_fc: 'Tabel 30 Hari', tab_method: 'Cara Kerja Sistem',
-          fc_tbl_intro: 'Proyeksi kurs 30 hari bursa ke depan (base USD) beserta interval kepercayaan 80% dan 95%.',
-          ooc_intro: 'Seluruh tanggal ketika galat prediksi (residual) ARIMA menembus batas peringatan ±2σ atau batas aksi ±3σ, diurutkan dari yang terbaru.'
+          fc_tbl_intro: 'Proyeksi kurs 30 hari bursa ke depan (per 1 USD) beserta rentang wajar (80%) & rentang lebar (95%).',
+          ooc_intro: 'Daftar hari ketika pergerakan kurs melompat jauh di luar pola normal ARIMA (zona Oranye ±2σ atau Merah ±3σ), diurutkan dari yang paling baru.',
+          gl_layer_spc: 'Peta SPC', gl_layer_fc: 'Peta 30h', gl_all: 'Semua', gl_safe: 'Aman',
+          gl_orange: 'Oranye (±2σ/5h)', gl_red: 'Merah (±3σ)', gl_selected_key: 'Negara Terpilih',
+          fc_mode_week: 'Ringkas (Mingguan)', fc_mode_all: 'Semua 30 Hari'
         },
         en: {
           guideLabel: 'Explanations',
           hero1: 'Forecasting global FX,',
           hero2: 'spotting market shocks',
-          heroSub: 'Every day, this observatory refits ARIMA models across 151 world currencies to project 30 trading days ahead, then monitors white-noise residuals with a Shewhart I-Chart so genuine anomalies stand out—paired with plain-language takeaways on every result.',
+          heroSub: 'Every day, this observatory refits ARIMA models across 151 world currencies to project 30 trading days ahead, coloring every country on the 3D globe by live SPC control status (Green Safe, Orange Warning, Red Action).',
           ctaExplore: 'Open Live FX Desk',
-          ctaTopAlert: 'Inspect Top Shock Today',
+          ctaTopAlert: 'Top Shock Today',
           pulseLabel: "Today's Global FX Pulse",
           mini1: 'Currencies', mini2: 'Today Alerts', mini3: 'White Noise Pass',
           kpi1_title: 'Monitored', kpi2_title: 'Today OOC Alerts', kpi3_title: '5-Day Watchlist',
@@ -882,8 +931,11 @@
           read_spc: 'SPC Signal Interpretation:',
           tab_ooc: 'Anomaly Log', tab_diag: 'Diagnostics & Params', tab_bt: '14d OOS Backtest',
           tab_fc: '30-Day Table', tab_method: 'How It Works',
-          fc_tbl_intro: '30 business-day ahead projections (quoted per 1 USD) with 80% and 95% prediction intervals.',
-          ooc_intro: 'Every trading day where the ARIMA innovation residual breached ±2σ (Early Warning) or ±3σ (Shewhart Action), newest first.'
+          fc_tbl_intro: '30 business-day projections (per 1 USD) with expected (80%) and wide (95%) uncertainty corridors.',
+          ooc_intro: 'Every trading day where exchange-rate surprises jumped beyond normal ARIMA bounds (Orange ±2σ or Red ±3σ), newest first.',
+          gl_layer_spc: 'SPC Map', gl_layer_fc: '30d Map', gl_all: 'All', gl_safe: 'Safe',
+          gl_orange: 'Orange (±2σ/5d)', gl_red: 'Red (±3σ)', gl_selected_key: 'Selected Country',
+          fc_mode_week: 'Weekly Summary', fc_mode_all: 'All 30 Days'
         }
       };
 
@@ -1185,9 +1237,29 @@
         if (!state.fxGlobe) return;
         const geo = state.fxGlobe.focusCurrency(code, pauseSpin);
         el('globe-hud-pair').textContent = `USD → ${code}`;
+        const id = state.lang === 'id';
         if (geo) {
           el('globe-hud-loc').textContent = `${geo.city}, ${geo.country}`;
-          el('globe-hud-coords').textContent = `${geo.coordStr} · Drag or click any pin`;
+          el('globe-hud-coords').textContent = id
+            ? `${geo.coordStr} · Negara terpilih disorot kuning emas`
+            : `${geo.coordStr} · Selected country highlighted in gold`;
+        }
+        const curr = state.summary ? state.summary.currencies.find((c) => c.code === code) : null;
+        const pill = el('globe-hud-status-pill');
+        if (curr && pill) {
+          if (curr.spc_status === 'Action (±3σ)') {
+            pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono-tabular font-bold bg-red-600/15 text-red-700 dark:text-red-300 border border-red-600/30 shrink-0';
+            pill.textContent = id ? '▲ Merah (±3σ)' : '▲ Red (±3σ)';
+          } else if (curr.spc_status === 'Warning (±2σ)' || curr.spc_status === 'Watch (5d)') {
+            pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono-tabular font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/35 shrink-0';
+            pill.textContent = id ? '◆ Oranye' : '◆ Orange';
+          } else if (curr.regime === 'pegged') {
+            pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono-tabular font-bold bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-400/30 shrink-0';
+            pill.textContent = '■ Pegged';
+          } else {
+            pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono-tabular font-bold bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 border border-emerald-600/30 shrink-0';
+            pill.textContent = id ? '● Batas Aman' : '● Safe Zone';
+          }
         }
         const spinBtn = el('globe-spin-btn');
         if (spinBtn) spinBtn.setAttribute('aria-pressed', String(state.fxGlobe.getAutoSpin()));
@@ -1467,99 +1539,232 @@
         }, true);
       }
 
-      /* ---------- Render Tables ---------- */
+      /* ---------- Render Human-Readable, Scannable Evidence Tables ---------- */
+      function humanParamInfo(term, est, pVal, id) {
+        const sig = pVal < 0.05;
+        if (term === 'drift') {
+          const dirId = est > 0 ? 'melemah' : 'menguat';
+          const dirEn = est > 0 ? 'weaken' : 'strengthen';
+          return {
+            label: id ? 'Tren Dasar Harian (Drift)' : 'Daily Base Trend (Drift)',
+            meaning: id
+              ? (sig ? `Tren konsisten: kurs cenderung ${dirId} rata-rata ${Math.abs(est).toFixed(4)} per hari bursa.` : 'Arah tren harian sangat kecil / tidak signifikan secara statistik.')
+              : (sig ? `Consistent trend: currency tends to ${dirEn} by ~${Math.abs(est).toFixed(4)} per trading day.` : 'Small daily drift; not statistically significant.')
+          };
+        }
+        const mAr = /^ar(\d+)$/i.exec(term);
+        if (mAr) {
+          const lag = mAr[1];
+          return {
+            label: id ? `Momentum ${lag} Hari Lalu (AR-${lag})` : `Lag-${lag} Momentum (AR-${lag})`,
+            meaning: id
+              ? (est > 0 ? `Pergerakan ${lag} hari lalu cenderung berlanjut searah hari ini.` : `Pergerakan ${lag} hari lalu cenderung berbalik arah (koreksi) hari ini.`)
+              : (est > 0 ? `Movement ${lag} day(s) ago tends to persist in the same direction.` : `Movement ${lag} day(s) ago tends to partially reverse today.`)
+          };
+        }
+        const mMa = /^ma(\d+)$/i.exec(term);
+        if (mMa) {
+          const lag = mMa[1];
+          return {
+            label: id ? `Koreksi Kejutan ${lag} Hari Lalu (MA-${lag})` : `Lag-${lag} Shock Adjustment (MA-${lag})`,
+            meaning: id
+              ? (est < 0 ? `Pasar cenderung meredam/mengoreksi kejutan acak dari ${lag} hari sebelumnya.` : `Sisa kejutan ${lag} hari lalu masih terbawa pada perubahan hari ini.`)
+              : (est < 0 ? `Market partially corrects random shocks from ${lag} day(s) earlier.` : `Residual shock from ${lag} day(s) ago carries over today.`)
+          };
+        }
+        return {
+          label: term,
+          meaning: id ? 'Konstanta penyeimbang rata-rata proses stasioner.' : 'Stationary level intercept term.'
+        };
+      }
+
       function renderTables(d) {
+        const id = state.lang === 'id';
         const evs = d.spc.events || [];
         el('tab-ooc-badge').textContent = evs.length;
         const dep = evs.filter((e) => e.z_score > 0).length;
         const app = evs.length - dep;
         el('ooc-asymmetry-note').textContent = evs.length
-          ? `${dep} depreciation (+) · ${app} appreciation (−)`
-          : (state.lang === 'id' ? '0 pelanggaran dalam periode ini' : 'Zero breaches in rolling window');
+          ? (id ? `${dep} pelemahan (+) · ${app} penguatan (−)` : `${dep} depreciation (+) · ${app} appreciation (−)`)
+          : (id ? '● 0 anomali — sepenuhnya dalam batas aman' : '● 0 anomalies — fully within safe limits');
 
+        // Sync bilingual table headers
+        el('ooc-thead-row').innerHTML = id
+          ? '<th class="py-3 px-3.5">Tanggal</th><th class="py-3 px-3 text-right">Kurs Saat Itu</th><th class="py-3 px-3 text-right">Gerak 1 Hari</th><th class="py-3 px-3 text-right">Skor Kejutan</th><th class="py-3 px-3">Zona SPC</th><th class="py-3 px-3.5">Penjelasan Singkat</th>'
+          : '<th class="py-3 px-3.5">Date</th><th class="py-3 px-3 text-right">Spot Rate</th><th class="py-3 px-3 text-right">1-Day Move</th><th class="py-3 px-3 text-right">Shock Size</th><th class="py-3 px-3">SPC Zone</th><th class="py-3 px-3.5">Plain-Language Summary</th>';
+        el('lbl-params-title').textContent = id ? 'Komponen Model ARIMA Aktif' : 'Active ARIMA Model Components';
+        el('lbl-diag-title').textContent = id ? 'Rincian Uji Statistik Kelayakan Model' : 'Detailed Statistical Diagnostic Checks';
+        el('params-thead-row').innerHTML = id
+          ? '<th class="py-2.5 px-3.5">Komponen</th><th class="py-2.5 px-3 text-right">Koefisien</th><th class="py-2.5 px-3 text-right">p-value</th><th class="py-2.5 px-3">Signifikansi</th><th class="py-2.5 px-3.5">Artinya dalam Bahasa Sederhana</th>'
+          : '<th class="py-2.5 px-3.5">Component</th><th class="py-2.5 px-3 text-right">Estimate</th><th class="py-2.5 px-3 text-right">p-value</th><th class="py-2.5 px-3">Significance</th><th class="py-2.5 px-3.5">What It Means</th>';
+        el('diag-thead-row').innerHTML = id
+          ? '<th class="py-2.5 px-3.5">Nama Uji</th><th class="py-2.5 px-3 text-right">p-value</th><th class="py-2.5 px-3">Hasil</th><th class="py-2.5 px-3.5">Apa Artinya?</th>'
+          : '<th class="py-2.5 px-3.5">Diagnostic Test</th><th class="py-2.5 px-3 text-right">p-value</th><th class="py-2.5 px-3">Result</th><th class="py-2.5 px-3.5">What It Means</th>';
+        el('bt-thead-row').innerHTML = id
+          ? '<th class="py-2.5 px-3.5">Model Pembanding (14 Hari Terakhir)</th><th class="py-2.5 px-3 text-right">Rata-rata Error (%)</th><th class="py-2.5 px-3 text-right">Error Nominal (MAE)</th><th class="py-2.5 px-3 text-right">RMSE</th><th class="py-2.5 px-3.5 text-right">Kesimpulan</th>'
+          : '<th class="py-2.5 px-3.5">Model Benchmark (Last 14 Days)</th><th class="py-2.5 px-3 text-right">Avg Error (MAPE)</th><th class="py-2.5 px-3 text-right">Nominal Error (MAE)</th><th class="py-2.5 px-3 text-right">RMSE</th><th class="py-2.5 px-3.5 text-right">Verdict</th>';
+        el('fc-thead-row').innerHTML = id
+          ? '<th class="py-2.5 px-3">Hari ke-</th><th class="py-2.5 px-3">Tanggal Bursa</th><th class="py-2.5 px-3 text-right">Prediksi Kurs</th><th class="py-2.5 px-3 text-right">vs Hari Ini</th><th class="py-2.5 px-3 text-right">Rentang Wajar (80%)</th><th class="py-2.5 px-3.5 text-right">Rentang Lebar (95%)</th>'
+          : '<th class="py-2.5 px-3">Step</th><th class="py-2.5 px-3">Trading Date</th><th class="py-2.5 px-3 text-right">Forecast Rate</th><th class="py-2.5 px-3 text-right">vs Today</th><th class="py-2.5 px-3 text-right">Likely Range (80%)</th><th class="py-2.5 px-3.5 text-right">Wide Range (95%)</th>';
+
+        // 1. OOC Anomaly Log Table (with Plain-Language Explanation per Row)
         el('ooc-table-body').innerHTML = !evs.length
-          ? `<tr><td colspan="7" class="py-6 text-center font-sans text-pine-900/55 dark:text-mist/55">${state.lang === 'id' ? 'Seluruh residual berada di dalam batas kendali ±2σ.' : 'All residuals stayed within ±2σ control limits.'}</td></tr>`
+          ? `<tr><td colspan="6" class="py-8 px-4 text-center text-pine-900/65 dark:text-mist/65">${id ? '● Seluruh pergerakan kurs berada di zona hijau aman (±2σ). Tidak ditemukan kejutan abnormal.' : '● All movements stayed inside the safe green zone (±2σ). Zero abnormal shocks detected.'}</td></tr>`
           : evs.map((ev) => {
-            const isAct = ev.severity.includes('3σ');
-            const cls = isAct ? 'bg-red-600/15 text-red-700 dark:text-red-300' : 'bg-ochre/15 text-ochre-700 dark:text-ochre-300';
+            const isRed = ev.severity.includes('3σ');
+            const isWeak = ev.z_score > 0;
+            const zoneBadge = isRed
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-600/15 text-red-700 dark:text-red-300 border border-red-600/25">▲ ${id ? 'Merah (±3σ)' : 'Red (±3σ)'}</span>`
+              : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">◆ ${id ? 'Oranye (±2σ)' : 'Orange (±2σ)'}</span>`;
+            const note = id
+              ? (isWeak
+                  ? (isRed ? 'Lonjakan pelemahan ekstrem jauh melampaui batas wajar pasar.' : 'Pelemahan mendadak di atas fluktuasi harian normal — sinyal waspada.')
+                  : (isRed ? 'Penguatan tajam ekstrem secara mendadak (kejutan luar biasa).' : 'Penguatan harian tajam di luar pola normal ARIMA.'))
+              : (isWeak
+                  ? (isRed ? 'Extreme sudden depreciation breach well beyond normal noise.' : 'Sharp depreciation surprise above usual daily volatility.')
+                  : (isRed ? 'Extreme sudden appreciation jump beyond ±3σ action threshold.' : 'Notable single-day appreciation surprise outside ARIMA bounds.'));
             return `
-              <tr>
-                <td class="py-2 pr-3">${ev.date}</td>
-                <td class="py-2 px-3 text-right">${fmtNum(ev.spot, d.digits)}</td>
-                <td class="py-2 px-3 text-right">${fmtPct(ev.chg_1d_pct)}</td>
-                <td class="py-2 px-3 text-right">${ev.residual >= 0 ? '+' : ''}${ev.residual}</td>
-                <td class="py-2 px-3 text-right font-bold ${isAct ? 'text-red-700 dark:text-red-300' : 'text-ochre-700 dark:text-ochre-300'}">${ev.z_score >= 0 ? '+' : ''}${ev.z_score.toFixed(2)}σ</td>
-                <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cls}">${isAct ? '▲' : '◆'} ${ev.severity}</span></td>
-                <td class="py-2 pl-3">${ev.direction}</td>
+              <tr class="hover:bg-mist/35 dark:hover:bg-pine-800/40 transition">
+                <td class="py-3 px-3.5 font-mono-tabular font-semibold whitespace-nowrap">${ev.date}</td>
+                <td class="py-3 px-3 text-right font-mono-tabular">${fmtNum(ev.spot, d.digits)}</td>
+                <td class="py-3 px-3 text-right font-mono-tabular font-semibold ${ev.chg_1d_pct > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'}">${fmtPct(ev.chg_1d_pct)}</td>
+                <td class="py-3 px-3 text-right font-mono-tabular font-bold ${isRed ? 'text-red-700 dark:text-red-300' : 'text-amber-800 dark:text-amber-300'}">${ev.z_score >= 0 ? '+' : ''}${ev.z_score.toFixed(2)}σ</td>
+                <td class="py-3 px-3 whitespace-nowrap">${zoneBadge}</td>
+                <td class="py-3 px-3.5 text-xs text-pine-900/80 dark:text-mist/80 leading-snug">${note}</td>
               </tr>`;
           }).join('');
 
+        // 2. Diagnostic Visual Health Cards + Readable Parameter & Check Tables
+        const hcWrap = el('diag-health-cards');
+        if (d.regime === 'pegged') {
+          hcWrap.innerHTML = `<div class="sm:col-span-3 rounded-xl border border-slate-400/25 bg-slate-500/10 p-3.5 text-xs text-slate-700 dark:text-slate-200">${id ? '■ Mata uang berstatus kurs tetap (Pegged) terhadap USD — uji diagnostik residual tidak diperlukan.' : '■ Currency is pegged to USD — residual diagnostics are bypassed.'}</div>`;
+        } else {
+          const mkCard = (title, ok, pVal, desc) => `
+            <div class="rounded-xl border ${ok ? 'border-emerald-600/25 bg-emerald-600/5' : 'border-amber-500/30 bg-amber-500/5'} p-3.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display text-xs font-bold text-pine-950 dark:text-alabaster">${title}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono-tabular font-bold ${ok ? 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'}">${ok ? (id ? '✓ Lolos' : '✓ Pass') : (id ? '! Waspada' : '! Caution')}</span>
+              </div>
+              <div class="text-[11px] text-pine-900/75 dark:text-mist/75 leading-snug">${desc}</div>
+              <div class="font-mono-tabular text-[10px] text-pine-900/50 dark:text-mist/50">p-value = ${pVal ?? '—'}</div>
+            </div>`;
+          hcWrap.innerHTML =
+            mkCard(id ? '1. Bebas Pola Tersisa' : '1. White Noise Residuals', d.diagnostics.white_noise_pass, d.diagnostics.box_ljung_p,
+              d.diagnostics.white_noise_pass ? (id ? 'Tidak ada autokorelasi tersisa; Peta Kendali SPC sahih.' : 'No leftover serial correlation; SPC limits are valid.') : (id ? 'Masih ada sedikit pola tersisa di residual.' : 'Minor autocorrelation remains in residuals.')) +
+            mkCard(id ? '2. Sebaran Normal' : '2. Normal Distribution', d.diagnostics.normality_pass, d.diagnostics.shapiro_p,
+              d.diagnostics.normality_pass ? (id ? 'Sebaran error simetris mengikuti kurva lonceng normal.' : 'Errors follow a bell-shaped normal distribution.') : (id ? 'Ada ekor distribusi agak tebal akibat lonjakan kurs.' : 'Slightly heavy tails from sudden FX jumps.')) +
+            mkCard(id ? '3. Volatilitas Stabil' : '3. Stable Volatility', d.diagnostics.homoscedastic_pass, d.diagnostics.arch_p,
+              d.diagnostics.homoscedastic_pass ? (id ? 'Varians harian konstan dan bebas efek ARCH.' : 'Daily error variance is constant (no ARCH clustering).') : (id ? 'Volatilitas cenderung menggumpal di periode tertentu.' : 'Volatility clusters in bursts (ARCH effect present).'));
+        }
+
         el('params-table-body').innerHTML = !(d.model.params && d.model.params.length)
-          ? `<tr><td colspan="5" class="py-4 text-center font-sans text-pine-900/55 dark:text-mist/55">Pure random walk / pegged specification (no AR/MA terms).</td></tr>`
-          : d.model.params.map((p) => `
-            <tr>
-              <td class="py-1.5 pr-3 font-bold">${p.name}</td>
-              <td class="py-1.5 px-2 text-right">${p.estimate}</td>
-              <td class="py-1.5 px-2 text-right text-pine-900/55 dark:text-mist/55">${p.se}</td>
-              <td class="py-1.5 px-2 text-right">${p.z}</td>
-              <td class="py-1.5 pl-2 text-right font-semibold ${p.p_value < 0.05 ? 'text-pine dark:text-verdigris' : 'text-pine-900/55 dark:text-mist/55'}">${p.p_value}</td>
-            </tr>`).join('');
+          ? `<tr><td colspan="5" class="py-5 px-4 text-center text-pine-900/60 dark:text-mist/60">${id ? 'Model Random Walk murni / Pegged — nilai besok mengacu langsung pada nilai penutupan hari ini tanpa koefisien tambahan.' : 'Pure Random Walk / Pegged model — no additional AR/MA lag coefficients needed.'}</td></tr>`
+          : d.model.params.map((p) => {
+            const info = humanParamInfo(p.name, p.estimate, p.p_value, id);
+            const sig = p.p_value < 0.05;
+            return `
+              <tr class="hover:bg-mist/35 dark:hover:bg-pine-800/40">
+                <td class="py-2.5 px-3.5 font-semibold text-pine-950 dark:text-alabaster whitespace-nowrap">${info.label}</td>
+                <td class="py-2.5 px-3 text-right font-mono-tabular font-semibold">${Number(p.estimate).toFixed(4)}</td>
+                <td class="py-2.5 px-3 text-right font-mono-tabular text-pine-900/70 dark:text-mist/70">${p.p_value}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${sig ? 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300' : 'bg-pine/10 dark:bg-mist/10 text-pine-900/65 dark:text-mist/65'}">${sig ? (id ? 'Signifikan' : 'Significant') : (id ? 'Pendukung AIC' : 'AIC Support')}</span></td>
+                <td class="py-2.5 px-3.5 text-xs text-pine-900/80 dark:text-mist/80 leading-snug">${info.meaning}</td>
+              </tr>`;
+          }).join('');
 
         el('fit-ic-strip').innerHTML = d.regime === 'pegged'
-          ? '<span>Bypassed for fixed-rate currency</span>'
-          : `<span>AIC: <b>${d.model.aic}</b></span><span>BIC: <b>${d.model.bic}</b></span><span>Box-Cox λ: <b>${d.model.lambda}</b></span><span>In-sample MAPE: <b>${d.model.in_mape}%</b></span>`;
+          ? ''
+          : `<span>AIC: <b>${d.model.aic}</b></span><span>BIC: <b>${d.model.bic}</b></span><span>Box-Cox λ: <b>${d.model.lambda}</b></span><span>In-Sample MAPE: <b>${d.model.in_mape}%</b></span>`;
 
         const dRows = d.regime === 'pegged'
-          ? [['Regime Check', '—', 'Pegged / Fixed', 'text-pine-900/60 dark:text-mist/60']]
+          ? [[id ? 'Pemeriksaan Rezim' : 'Regime Check', '—', '■ Pegged', 'text-slate-600 dark:text-slate-300', id ? 'Variasi < 0,05%, kurs dipatok tetap terhadap USD.' : 'CV < 0.05%, currency pegged to USD.']]
           : [
-              ['ADF Unit Root (Level)', d.diagnostics.adf_level_p, d.diagnostics.adf_level_p >= 0.05 ? 'Non-Stationary' : 'Stationary', 'text-pine-900/75 dark:text-mist/75'],
-              ['ADF Unit Root (1st Diff)', d.diagnostics.adf_diff_p, d.diagnostics.adf_diff_p < 0.05 ? '✓ Stationary' : '! Check', d.diagnostics.adf_diff_p < 0.05 ? 'text-pine dark:text-verdigris' : 'text-ochre-600 dark:text-ochre-300'],
-              [`Box–Ljung White Noise (lag ${d.diagnostics.box_ljung_lag}, fitdf ${d.diagnostics.box_ljung_fitdf})`, d.diagnostics.box_ljung_p, d.diagnostics.white_noise_pass ? '✓ White Noise' : '! Autocorrelated', d.diagnostics.white_noise_pass ? 'text-pine dark:text-verdigris' : 'text-ochre-600 dark:text-ochre-300'],
-              ['Shapiro–Wilk Normality', d.diagnostics.shapiro_p, d.diagnostics.shapiro_p >= 0.05 ? '✓ Normal' : '! Heavy Tails', d.diagnostics.shapiro_p >= 0.05 ? 'text-pine dark:text-verdigris' : 'text-ochre-600 dark:text-ochre-300'],
-              ['Jarque–Bera Normality', d.diagnostics.jb_p, d.diagnostics.jb_p >= 0.05 ? '✓ Normal' : '! Skew/Kurt', d.diagnostics.jb_p >= 0.05 ? 'text-pine dark:text-verdigris' : 'text-ochre-600 dark:text-ochre-300'],
-              ['ARCH Effect (Box–Ljung e²)', d.diagnostics.arch_p, d.diagnostics.homoscedastic_pass ? '✓ Homoscedastic' : '! ARCH Volatility', d.diagnostics.homoscedastic_pass ? 'text-pine dark:text-verdigris' : 'text-ochre-600 dark:text-ochre-300']
+              [id ? 'Stasioneritas Awal (ADF Level)' : 'Level Stationarity (ADF)', d.diagnostics.adf_level_p, d.diagnostics.adf_level_p >= 0.05 ? (id ? 'Ada Tren' : 'Trending') : (id ? 'Stasioner' : 'Stationary'), 'text-pine-900/75 dark:text-mist/75', id ? 'Kurs mentah bergerak naik/turun bertren sehingga perlu differencing.' : 'Raw exchange rates trend over time and require differencing.'],
+              [id ? 'Stasioneritas Selisih (ADF d=1)' : 'Differenced Stationarity (ADF d=1)', d.diagnostics.adf_diff_p, d.diagnostics.adf_diff_p < 0.05 ? (id ? '✓ Stasioner' : '✓ Stationary') : '! Check', d.diagnostics.adf_diff_p < 0.05 ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300', id ? 'Perubahan harian sudah stabil di sekitar rata-rata (syarat ARIMA terpenuhi).' : 'Daily changes fluctuate stably around a constant mean.'],
+              [id ? `Bebas Autokorelasi (Box–Ljung lag ${d.diagnostics.box_ljung_lag})` : `White Noise (Box–Ljung lag ${d.diagnostics.box_ljung_lag})`, d.diagnostics.box_ljung_p, d.diagnostics.white_noise_pass ? (id ? '✓ Lolos' : '✓ Pass') : (id ? '! Tersisa Pola' : '! Correlated'), d.diagnostics.white_noise_pass ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300', d.diagnostics.white_noise_pass ? (id ? 'Residual bersih acak — batas Peta Kendali SPC sahih.' : 'Clean white-noise residuals — SPC limits are statistically valid.') : (id ? 'Masih ada korelasi sisa antar-hari pada residual.' : 'Some lag correlation remains in the residuals.')],
+              [id ? 'Normalitas Residual (Shapiro–Wilk)' : 'Residual Normality (Shapiro–Wilk)', d.diagnostics.shapiro_p, d.diagnostics.shapiro_p >= 0.05 ? (id ? '✓ Normal' : '✓ Normal') : (id ? '! Ekor Tebal' : '! Heavy Tails'), d.diagnostics.shapiro_p >= 0.05 ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300', d.diagnostics.shapiro_p >= 0.05 ? (id ? 'Peluang false alarm ±2σ & ±3σ sesuai teori normal.' : 'Theoretical ±2σ and ±3σ false-alarm probabilities hold.') : (id ? 'Ada beberapa lonjakan tajam khas pasar valas (ekor distribusi tebal).' : 'Fat tails from sudden market spikes—normal for live FX.')],
+              [id ? 'Stabilitas Varians (Uji ARCH e²)' : 'Variance Stability (ARCH e²)', d.diagnostics.arch_p, d.diagnostics.homoscedastic_pass ? (id ? '✓ Stabil' : '✓ Stable') : (id ? '! Volatil' : '! ARCH Effect'), d.diagnostics.homoscedastic_pass ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300', d.diagnostics.homoscedastic_pass ? (id ? 'Lebar fluktuasi residual konsisten sepanjang periode.' : 'Residual spread remains consistent over time.') : (id ? 'Periode gejolak cenderung berkelompok (kandidat ekspansi GARCH).' : 'Volatility comes in clusters (candidate for GARCH extension).')]
             ];
-        el('diag-table-body').innerHTML = dRows.map(([n, p, s, c]) => `
-          <tr>
-            <td class="py-1.5 pr-3 font-sans">${n}</td>
-            <td class="py-1.5 px-2 text-right">${p ?? '—'}</td>
-            <td class="py-1.5 pl-2 text-right font-semibold ${c}">${s}</td>
+        el('diag-table-body').innerHTML = dRows.map(([n, p, s, c, desc]) => `
+          <tr class="hover:bg-mist/35 dark:hover:bg-pine-800/40">
+            <td class="py-2.5 px-3.5 font-semibold text-pine-950 dark:text-alabaster whitespace-nowrap">${n}</td>
+            <td class="py-2.5 px-3 text-right font-mono-tabular">${p ?? '—'}</td>
+            <td class="py-2.5 px-3 font-semibold whitespace-nowrap ${c}">${s}</td>
+            <td class="py-2.5 px-3.5 text-xs text-pine-900/80 dark:text-mist/80 leading-snug">${desc}</td>
           </tr>`).join('');
 
+        // 3. Backtest Visual 3-Card Summary + Clean Table
         const bt = d.backtest;
-        const impTxt = bt.rmse_vs_rwd_pct >= 0 ? `✓ ${bt.rmse_vs_rwd_pct.toFixed(2)}% lower RMSE` : `${Math.abs(bt.rmse_vs_rwd_pct).toFixed(2)}% higher RMSE`;
+        const winBg = bt.beats_rwd ? 'border-emerald-600/35 bg-emerald-600/5' : 'border-pine/15 dark:border-verdigris/20 bg-alabaster dark:bg-pine-950';
+        el('backtest-cards').innerHTML = `
+          <div class="rounded-xl border ${winBg} p-4 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-pine dark:text-verdigris">${id ? 'Model Utama (ARIMA)' : 'Our Model (ARIMA)'}</span>
+              ${bt.beats_rwd && d.regime !== 'pegged' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/15 text-emerald-800 dark:text-emerald-300">★ ${id ? 'Terbaik' : 'Winner'}</span>` : ''}
+            </div>
+            <div class="font-mono-tabular text-2xl font-extrabold text-pine-950 dark:text-alabaster">${bt.arima_mape}%</div>
+            <div class="text-[11px] text-pine-900/65 dark:text-mist/65">${id ? 'Rata-rata kesalahan prediksi 1 hari' : 'Average 1-day-ahead error (MAPE)'}</div>
+          </div>
+          <div class="rounded-xl border border-pine/15 dark:border-verdigris/20 bg-alabaster dark:bg-pine-950 p-4 space-y-1">
+            <div class="text-[11px] font-bold text-pine-900/75 dark:text-mist/75">${id ? 'Pembanding 1: Random Walk + Drift' : 'Benchmark 1: Random Walk + Drift'}</div>
+            <div class="font-mono-tabular text-2xl font-extrabold text-pine-950 dark:text-alabaster">${bt.rwd_mape}%</div>
+            <div class="text-[11px] text-pine-900/65 dark:text-mist/65">${id ? 'Proyeksi sederhana mengikuti tren rata-rata' : 'Simple drift-adjusted baseline'}</div>
+          </div>
+          <div class="rounded-xl border border-pine/15 dark:border-verdigris/20 bg-alabaster dark:bg-pine-950 p-4 space-y-1">
+            <div class="text-[11px] font-bold text-pine-900/75 dark:text-mist/75">${id ? 'Pembanding 2: Kurs Kemarin (Naive)' : 'Benchmark 2: Yesterday Rate (Naive)'}</div>
+            <div class="font-mono-tabular text-2xl font-extrabold text-pine-950 dark:text-alabaster">${bt.naive_mape}%</div>
+            <div class="text-[11px] text-pine-900/65 dark:text-mist/65">${id ? 'Menganggap kurs besok = kurs hari ini' : 'Assumes tomorrow equals today'}</div>
+          </div>`;
+
+        const impTxt = d.regime === 'pegged'
+          ? 'Pegged'
+          : (bt.rmse_vs_rwd_pct >= 0
+              ? `✓ ${bt.rmse_vs_rwd_pct.toFixed(2)}% ${id ? 'lebih akurat dari RW+Drift' : 'lower RMSE vs RW+Drift'}`
+              : `${Math.abs(bt.rmse_vs_rwd_pct).toFixed(2)}% ${id ? 'di atas RW+Drift (pasar efisien)' : 'above RW+Drift (efficient market)'}`);
         el('backtest-table-body').innerHTML = `
-          <tr>
-            <td class="py-2 pr-3 font-bold">${d.model.label}</td>
-            <td class="py-2 px-3 text-right">${bt.arima_rmse}</td>
-            <td class="py-2 px-3 text-right">${bt.arima_mae}</td>
-            <td class="py-2 px-3 text-right">${bt.arima_mape}%</td>
-            <td class="py-2 pl-3 text-right font-semibold ${bt.beats_rwd ? 'text-pine dark:text-verdigris' : 'text-ochre-600 dark:text-ochre-300'}">${d.regime === 'pegged' ? 'Pegged' : impTxt}</td>
+          <tr class="bg-verdigris/5 font-medium">
+            <td class="py-3 px-3.5 font-bold text-pine-950 dark:text-alabaster">${d.model.label}</td>
+            <td class="py-3 px-3 text-right font-mono-tabular font-bold">${bt.arima_mape}%</td>
+            <td class="py-3 px-3 text-right font-mono-tabular">${bt.arima_mae}</td>
+            <td class="py-3 px-3 text-right font-mono-tabular">${bt.arima_rmse}</td>
+            <td class="py-3 px-3.5 text-right text-xs font-bold ${bt.beats_rwd ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}">${impTxt}</td>
           </tr>
           <tr>
-            <td class="py-2 pr-3 text-pine-900/70 dark:text-mist/70">Random Walk with Drift (Baseline)</td>
-            <td class="py-2 px-3 text-right">${bt.rwd_rmse}</td>
-            <td class="py-2 px-3 text-right">${bt.rwd_mae}</td>
-            <td class="py-2 px-3 text-right">${bt.rwd_mape}%</td>
-            <td class="py-2 pl-3 text-right text-pine-900/50 dark:text-mist/50">Benchmark</td>
+            <td class="py-2.5 px-3.5 text-pine-900/75 dark:text-mist/75">Random Walk + Drift</td>
+            <td class="py-2.5 px-3 text-right font-mono-tabular">${bt.rwd_mape}%</td>
+            <td class="py-2.5 px-3 text-right font-mono-tabular">${bt.rwd_mae}</td>
+            <td class="py-2.5 px-3 text-right font-mono-tabular">${bt.rwd_rmse}</td>
+            <td class="py-2.5 px-3.5 text-right text-xs text-pine-900/55 dark:text-mist/55">${id ? 'Pembanding' : 'Baseline'}</td>
           </tr>
           <tr>
-            <td class="py-2 pr-3 text-pine-900/70 dark:text-mist/70">Naive Random Walk (Baseline)</td>
-            <td class="py-2 px-3 text-right">${bt.naive_rmse}</td>
-            <td class="py-2 px-3 text-right">—</td>
-            <td class="py-2 px-3 text-right">${bt.naive_mape}%</td>
-            <td class="py-2 pl-3 text-right text-pine-900/50 dark:text-mist/50">Benchmark</td>
+            <td class="py-2.5 px-3.5 text-pine-900/75 dark:text-mist/75">${id ? 'Naive (Kurs Kemarin)' : 'Naive (Yesterday Rate)'}</td>
+            <td class="py-2.5 px-3 text-right font-mono-tabular">${bt.naive_mape}%</td>
+            <td class="py-2.5 px-3 text-right font-mono-tabular">—</td>
+            <td class="py-2.5 px-3 text-right font-mono-tabular">${bt.naive_rmse}</td>
+            <td class="py-2.5 px-3.5 text-right text-xs text-pine-900/55 dark:text-mist/55">${id ? 'Pembanding' : 'Baseline'}</td>
           </tr>`;
 
-        el('fc-table-body').innerHTML = d.forecast.dates.map((dt, i) => `
-          <tr>
-            <td class="py-1.5 pr-2 text-pine-900/50 dark:text-mist/50">+${i + 1}</td>
-            <td class="py-1.5 px-2">${dt}</td>
-            <td class="py-1.5 px-2 text-right font-bold">${fmtNum(d.forecast.point[i], d.digits)}</td>
-            <td class="py-1.5 px-2 text-right text-pine-900/70 dark:text-mist/70">${fmtNum(d.forecast.lo80[i], d.digits)} – ${fmtNum(d.forecast.hi80[i], d.digits)}</td>
-            <td class="py-1.5 px-2 text-right text-pine-900/55 dark:text-mist/55">${fmtNum(d.forecast.lo95[i], d.digits)} – ${fmtNum(d.forecast.hi95[i], d.digits)}</td>
-            <td class="py-1.5 pl-2 text-right text-pine-900/55 dark:text-mist/55">${fmtNum(d.forecast.rw_drift[i], d.digits)}</td>
-          </tr>`).join('');
+        // 4. 30-Step Forecast Table (Weekly 7 Milestones by Default OR All 30 Days)
+        const keySteps = new Set([0, 4, 9, 14, 19, 24, 29]);
+        const rowsIdx = state.fcTableMode === 'weekly'
+          ? d.forecast.dates.map((_, i) => i).filter((i) => keySteps.has(i))
+          : d.forecast.dates.map((_, i) => i);
+
+        el('fc-table-body').innerHTML = rowsIdx.map((i) => {
+          const dt = d.forecast.dates[i];
+          const pt = d.forecast.point[i];
+          const chg = ((pt - d.spot) / d.spot) * 100;
+          const chgCol = chg > 0.2 ? 'text-amber-700 dark:text-amber-300' : chg < -0.2 ? 'text-emerald-700 dark:text-emerald-300' : 'text-pine-900/60 dark:text-mist/60';
+          return `
+            <tr class="hover:bg-mist/35 dark:hover:bg-pine-800/40">
+              <td class="py-2.5 px-3 font-mono-tabular text-pine-900/60 dark:text-mist/60">${id ? `Hari +${i + 1}` : `Day +${i + 1}`}</td>
+              <td class="py-2.5 px-3 font-mono-tabular">${dt}</td>
+              <td class="py-2.5 px-3 text-right font-mono-tabular font-bold text-pine-950 dark:text-alabaster">${fmtNum(pt, d.digits)}</td>
+              <td class="py-2.5 px-3 text-right font-mono-tabular font-semibold ${chgCol}">${fmtPct(chg)}</td>
+              <td class="py-2.5 px-3 text-right font-mono-tabular text-xs text-pine-900/75 dark:text-mist/75">${fmtNum(d.forecast.lo80[i], d.digits)} – ${fmtNum(d.forecast.hi80[i], d.digits)}</td>
+              <td class="py-2.5 px-3.5 text-right font-mono-tabular text-xs text-pine-900/55 dark:text-mist/55">${fmtNum(d.forecast.lo95[i], d.digits)} – ${fmtNum(d.forecast.hi95[i], d.digits)}</td>
+            </tr>`;
+        }).join('');
       }
 
       /* ---------- Event Wiring ---------- */
@@ -1581,7 +1786,30 @@
           if (state.fxGlobe) state.fxGlobe.setTheme(isDark());
         });
 
-        // 3D Globe HUD buttons (Refocus & Auto-Spin toggle)
+        // 3D Globe HUD buttons (Layer Mode, SPC Traffic-Light Filter, Refocus & Auto-Spin)
+        document.querySelectorAll('.globe-layer-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.globeLayer = btn.dataset.globeLayer;
+            document.querySelectorAll('.globe-layer-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.globeLayer === state.globeLayer)));
+            if (state.fxGlobe) state.fxGlobe.setLayerMode(state.globeLayer);
+          });
+        });
+
+        document.querySelectorAll('.globe-spc-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.globeSpcFilter = btn.dataset.globeSpc;
+            document.querySelectorAll('.globe-spc-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.globeSpc === state.globeSpcFilter)));
+            if (state.fxGlobe) state.fxGlobe.setSpcFilter(state.globeSpcFilter);
+            // If user clicks Red (±3σ) or Orange (±2σ), automatically rotate to the top country in that zone!
+            if (state.summary && (state.globeSpcFilter === 'red' || state.globeSpcFilter === 'orange')) {
+              const target = [...state.summary.currencies]
+                .filter((c) => state.globeSpcFilter === 'red' ? c.spc_status === 'Action (±3σ)' : (c.spc_status === 'Warning (±2σ)' || c.spc_status === 'Watch (5d)'))
+                .sort((a, b) => Math.abs(b.latest_z) - Math.abs(a.latest_z))[0];
+              if (target) selectCurrency(target.code, false, true);
+            }
+          });
+        });
+
         el('globe-refocus-btn').addEventListener('click', () => {
           updateGlobeHud(state.selectedCode, true);
         });
@@ -1590,6 +1818,15 @@
           const next = !state.fxGlobe.getAutoSpin();
           state.fxGlobe.setAutoSpin(next);
           el('globe-spin-btn').setAttribute('aria-pressed', String(next));
+        });
+
+        // Forecast Table Weekly vs All 30 Days toggle
+        document.querySelectorAll('.fc-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.fcTableMode = btn.dataset.fcMode;
+            document.querySelectorAll('.fc-mode-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fcMode === state.fcTableMode)));
+            if (state.currentDetail) renderTables(state.currentDetail);
+          });
         });
 
         // Language toggle (ID / EN)
