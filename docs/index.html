@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global FX ARIMA–SPC Surveillance | 150+ Currencies · Daily 30-Step Forecast</title>
+  <meta name="description" content="Automated daily ARIMA forecasting (30 trading days ahead) and Residual Individual Control Chart (I-Chart) anomaly surveillance across 150+ sovereign fiat currencies." />
+
+  <!-- Typography: Fira Sans (UI) + Fira Code (Tabular Numbers & Technical Metadata) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS (CDN) + Apache ECharts 5 + Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Fira Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"Fira Code"', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      /* Light Mode — Warm Alabaster Editorial Instrument (harmonized with portfolio) */
+      --bg-canvas: #F5F4F0;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EEEDE7;
+      --bg-hover: #E7E6DF;
+      --border-hairline: #D6D5CC;
+      --border-strong: #B8B7AC;
+      --text-primary: #0F1F1C;
+      --text-secondary: #3F524E;
+      --text-muted: #647571;
+      --accent-primary: #14534B;
+      --accent-soft: rgba(20, 83, 75, 0.10);
+      --ok-color: #0F766E;
+      --ok-bg: rgba(15, 118, 110, 0.12);
+      --warn-color: #B45309;
+      --warn-bg: rgba(180, 83, 9, 0.12);
+      --alert-color: #B91C1C;
+      --alert-bg: rgba(185, 28, 28, 0.12);
+      --pegged-color: #475569;
+      --pegged-bg: rgba(71, 85, 105, 0.12);
+      --ring-focus: #14534B;
+    }
+
+    html.dark {
+      /* Dark OLED Mode — UI/UX Pro Max Verified Tokens */
+      --bg-canvas: #020617;
+      --bg-surface: #0B1222;
+      --bg-subtle: #111B30;
+      --bg-hover: #182540;
+      --border-hairline: #1E293B;
+      --border-strong: #334155;
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent-primary: #34D399;
+      --accent-soft: rgba(52, 211, 153, 0.12);
+      --ok-color: #22C55E;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --warn-color: #F59E0B;
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --alert-color: #F87171;
+      --alert-bg: rgba(239, 68, 68, 0.16);
+      --pegged-color: #94A3B8;
+      --pegged-bg: rgba(148, 163, 184, 0.14);
+      --ring-focus: #34D399;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: "Fira Sans", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+    }
+    .panel-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+    .hairline-b { border-bottom: 1px solid var(--border-hairline); }
+    .hairline-t { border-top: 1px solid var(--border-hairline); }
+    .hairline-r { border-right: 1px solid var(--border-hairline); }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 2px solid var(--ring-focus);
+      outline-offset: 2px;
+    }
+
+    /* Clean slender scrollbars for high-density watchlist */
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    .row-item {
+      transition: background-color 140ms ease, border-color 140ms ease;
+      cursor: pointer;
+    }
+    .row-item:hover { background-color: var(--bg-hover); }
+    .row-item[aria-selected="true"] {
+      background-color: var(--accent-soft);
+      border-left: 3px solid var(--accent-primary);
+    }
+
+    .pill-btn {
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+      cursor: pointer;
+    }
+    .pill-btn[aria-pressed="true"] {
+      background-color: var(--accent-primary);
+      color: #020617;
+      border-color: var(--accent-primary);
+      font-weight: 600;
+    }
+    html:not(.dark) .pill-btn[aria-pressed="true"] {
+      color: #FFFFFF;
+    }
+
+    .tab-btn {
+      transition: color 150ms ease, border-color 150ms ease;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn[aria-selected="true"] {
+      color: var(--accent-primary);
+      border-bottom-color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP COMMAND BAR ==================== -->
+  <header class="sticky top-0 z-30 panel hairline-b">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background: var(--accent-soft); border: 1px solid var(--border-strong);">
+          <i data-lucide="activity" class="w-4 h-4" style="color: var(--accent-primary);"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-mono text-sm sm:text-[15px] font-bold tracking-tight truncate">FX ARIMA–SPC Monitor</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-semibold" style="background: var(--ok-bg); color: var(--ok-color);">
+              <span class="w-1.5 h-1.5 rounded-full" style="background: var(--ok-color);"></span>
+              DAILY AUTO-REFIT
+            </span>
+          </div>
+          <p class="text-[11px] truncate" style="color: var(--text-muted);" id="meta-subtitle">
+            Loading global exchange-rate surveillance feed...
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Currencies + Utility Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden xl:flex items-center gap-1 mr-2" aria-label="Quick currency shortcuts">
+          <span class="text-[10px] font-mono uppercase mr-1" style="color: var(--text-muted);">Pin:</span>
+          <button type="button" data-quick-code="IDR" class="quick-pin px-2 py-1 rounded text-[11px] font-mono border border-transparent hover:border-[var(--border-strong)]" style="color: var(--text-secondary);">IDR</button>
+          <button type="button" data-quick-code="EUR" class="quick-pin px-2 py-1 rounded text-[11px] font-mono border border-transparent hover:border-[var(--border-strong)]" style="color: var(--text-secondary);">EUR</button>
+          <button type="button" data-quick-code="JPY" class="quick-pin px-2 py-1 rounded text-[11px] font-mono border border-transparent hover:border-[var(--border-strong)]" style="color: var(--text-secondary);">JPY</button>
+          <button type="button" data-quick-code="GBP" class="quick-pin px-2 py-1 rounded text-[11px] font-mono border border-transparent hover:border-[var(--border-strong)]" style="color: var(--text-secondary);">GBP</button>
+          <button type="button" data-quick-code="SGD" class="quick-pin px-2 py-1 rounded text-[11px] font-mono border border-transparent hover:border-[var(--border-strong)]" style="color: var(--text-secondary);">SGD</button>
+          <button type="button" data-quick-code="CNY" class="quick-pin px-2 py-1 rounded text-[11px] font-mono border border-transparent hover:border-[var(--border-strong)]" style="color: var(--text-secondary);">CNY</button>
+        </div>
+
+        <a href="https://github.com/Muhamad-Fadhli-Alfarizi/idr-usd-arima-control-chart" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium panel-subtle hover:bg-[var(--bg-hover)] transition"
+           aria-label="Open GitHub Repository">
+          <i data-lucide="github" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Repo</span>
+        </a>
+
+        <a href="https://muhamad-fadhli-alfarizi.github.io" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium panel-subtle hover:bg-[var(--bg-hover)] transition"
+           aria-label="Back to Portfolio">
+          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Portfolio</span>
+        </a>
+
+        <button id="theme-toggle" type="button"
+                class="w-8 h-8 rounded-md flex items-center justify-center panel-subtle hover:bg-[var(--bg-hover)] transition cursor-pointer"
+                aria-label="Toggle light and dark theme" title="Toggle theme">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== GLOBAL SURVEILLANCE KPI STRIP ==================== -->
+  <section aria-label="Global surveillance indicators" class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-4">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+      <div class="panel rounded-lg px-3.5 py-2.5">
+        <div class="flex items-center justify-between text-[11px] font-mono uppercase" style="color: var(--text-muted);">
+          <span>Monitored FX</span>
+          <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+        </div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="kpi-total" class="font-mono text-xl font-bold tabular">—</span>
+          <span id="kpi-total-sub" class="text-[11px] truncate" style="color: var(--text-muted);">— active · — pegged</span>
+        </div>
+      </div>
+
+      <button type="button" id="kpi-btn-today-ooc" class="panel rounded-lg px-3.5 py-2.5 text-left hover:border-[var(--warn-color)] transition cursor-pointer">
+        <div class="flex items-center justify-between text-[11px] font-mono uppercase" style="color: var(--text-muted);">
+          <span>Latest Day OOC</span>
+          <i data-lucide="alert-triangle" class="w-3.5 h-3.5" style="color: var(--warn-color);"></i>
+        </div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="kpi-today-ooc" class="font-mono text-xl font-bold tabular" style="color: var(--warn-color);">—</span>
+          <span id="kpi-today-sub" class="text-[11px] truncate" style="color: var(--text-muted);">— ±3σ · — ±2σ</span>
+        </div>
+      </button>
+
+      <button type="button" id="kpi-btn-5d-watch" class="panel rounded-lg px-3.5 py-2.5 text-left hover:border-[var(--accent-primary)] transition cursor-pointer">
+        <div class="flex items-center justify-between text-[11px] font-mono uppercase" style="color: var(--text-muted);">
+          <span>5-Day Active Watch</span>
+          <i data-lucide="radar" class="w-3.5 h-3.5" style="color: var(--accent-primary);"></i>
+        </div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="kpi-5d-watch" class="font-mono text-xl font-bold tabular">—</span>
+          <span class="text-[11px] truncate" style="color: var(--text-muted);">≥1 breach in 5d</span>
+        </div>
+      </button>
+
+      <div class="panel rounded-lg px-3.5 py-2.5">
+        <div class="flex items-center justify-between text-[11px] font-mono uppercase" style="color: var(--text-muted);">
+          <span>White-Noise Pass</span>
+          <i data-lucide="shield-check" class="w-3.5 h-3.5" style="color: var(--ok-color);"></i>
+        </div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="kpi-wn-pass" class="font-mono text-xl font-bold tabular" style="color: var(--ok-color);">—</span>
+          <span class="text-[11px] truncate" style="color: var(--text-muted);">Box–Ljung fitdf</span>
+        </div>
+      </div>
+
+      <div class="panel rounded-lg px-3.5 py-2.5 col-span-2 sm:col-span-1">
+        <div class="flex items-center justify-between text-[11px] font-mono uppercase" style="color: var(--text-muted);">
+          <span>Beats RW+Drift</span>
+          <i data-lucide="trending-up" class="w-3.5 h-3.5" style="color: var(--accent-primary);"></i>
+        </div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="kpi-rw-beat" class="font-mono text-xl font-bold tabular">—</span>
+          <span id="kpi-rw-sub" class="text-[11px] truncate" style="color: var(--text-muted);">14d rolling OOS</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN ASYMMETRIC APP SHELL (4 / 8 SPLIT) ==================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- LEFT RAIL (4 cols): GLOBAL CURRENCY WATCHLIST & ALERT SCANNER -->
+    <aside aria-label="Global currency watchlist" class="lg:col-span-4 panel rounded-lg flex flex-col overflow-hidden lg:sticky lg:top-[4.5rem] lg:max-h-[calc(100vh-5.5rem)]">
+      <!-- Search & Sort Header -->
+      <div class="p-3 hairline-b space-y-2.5">
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);"></i>
+            <input id="search-input" type="search" placeholder="Search currency (IDR, EUR, Yen)..."
+                   aria-label="Search currencies by ISO code, name, or region"
+                   class="w-full pl-8 pr-8 py-1.5 rounded-md text-xs panel-subtle placeholder:text-[var(--text-muted)]" />
+            <kbd class="hidden sm:inline-block absolute right-2 top-1/2 -translate-y-1/2 px-1 py-0.5 text-[10px] font-mono rounded"
+                 style="color: var(--text-muted); border: 1px solid var(--border-strong);">/</kbd>
+          </div>
+          <select id="sort-select" aria-label="Sort currency watchlist"
+                  class="px-2 py-1.5 rounded-md text-xs font-mono panel-subtle cursor-pointer">
+            <option value="severity">Sort: |z| Alert</option>
+            <option value="fc_abs">Sort: 30d Δ%</option>
+            <option value="chg_1d">Sort: 1d Δ%</option>
+            <option value="code">Sort: A–Z</option>
+          </select>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter currencies by status">
+          <button type="button" data-filter="all" aria-pressed="true" class="pill-btn px-2.5 py-1 rounded text-[11px] font-mono panel-subtle">All</button>
+          <button type="button" data-filter="ooc" aria-pressed="false" class="pill-btn px-2.5 py-1 rounded text-[11px] font-mono panel-subtle">Today OOC</button>
+          <button type="button" data-filter="watch" aria-pressed="false" class="pill-btn px-2.5 py-1 rounded text-[11px] font-mono panel-subtle">5d Watch</button>
+          <button type="button" data-filter="active" aria-pressed="false" class="pill-btn px-2.5 py-1 rounded text-[11px] font-mono panel-subtle">Floating</button>
+          <button type="button" data-filter="pegged" aria-pressed="false" class="pill-btn px-2.5 py-1 rounded text-[11px] font-mono panel-subtle">Pegged</button>
+          <span id="watchlist-count" class="ml-auto text-[11px] font-mono tabular" style="color: var(--text-muted);">—</span>
+        </div>
+      </div>
+
+      <!-- Column Header Strip -->
+      <div class="grid grid-cols-12 px-3 py-1.5 text-[10px] font-mono uppercase hairline-b" style="background: var(--bg-subtle); color: var(--text-muted);">
+        <div class="col-span-5">Currency (vs USD)</div>
+        <div class="col-span-3 text-right">Spot</div>
+        <div class="col-span-2 text-right">30d Δ%</div>
+        <div class="col-span-2 text-right">z / SPC</div>
+      </div>
+
+      <!-- Scrollable List -->
+      <div id="watchlist-body" role="listbox" aria-label="Monitored currencies" class="divide-y divide-[var(--border-hairline)] overflow-y-auto thin-scroll max-h-[340px] lg:max-h-none flex-1">
+        <div class="p-6 text-center text-xs" style="color: var(--text-muted);">Loading currencies...</div>
+      </div>
+    </aside>
+
+    <!-- RIGHT CANVAS (8 cols): SELECTED CURRENCY DEEP-DIVE -->
+    <section aria-label="Selected currency forecasting and SPC analysis" class="lg:col-span-8 space-y-4 min-w-0">
+
+      <!-- Selected Currency Header Bar -->
+      <div class="panel rounded-lg p-4 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="sel-code" class="font-mono text-2xl font-bold tracking-tight">IDR</span>
+              <span class="font-mono text-xs px-1.5 py-0.5 rounded panel-subtle" style="color: var(--text-muted);">/ USD</span>
+              <span id="sel-spc-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-semibold">—</span>
+              <span id="sel-region" class="text-xs" style="color: var(--text-muted);">—</span>
+            </div>
+            <h2 id="sel-name" class="text-sm font-medium" style="color: var(--text-secondary);">Loading currency...</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+            <div class="text-right">
+              <div class="text-[10px] font-mono uppercase" style="color: var(--text-muted);">Latest Spot</div>
+              <div id="sel-spot" class="font-mono text-xl font-bold tabular">—</div>
+              <div id="sel-chg-1d" class="font-mono text-[11px] tabular">—</div>
+            </div>
+            <div class="text-right pl-4 hairline-r border-r-0 border-l border-[var(--border-hairline)]">
+              <div class="text-[10px] font-mono uppercase" style="color: var(--text-muted);">30-Step Forecast</div>
+              <div id="sel-fc-30d" class="font-mono text-xl font-bold tabular">—</div>
+              <div id="sel-fc-delta" class="font-mono text-[11px] tabular">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Dynamic Model & Diagnostic Health Strip -->
+        <div class="pt-3 hairline-t flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-[11px] uppercase" style="color: var(--text-muted);">Active Model:</span>
+            <code id="sel-model-label" class="font-mono text-xs font-semibold px-2 py-0.5 rounded" style="background: var(--accent-soft); color: var(--accent-primary);">—</code>
+            <span id="sel-transform" class="text-[11px] font-mono" style="color: var(--text-muted);">—</span>
+          </div>
+          <div id="sel-diag-pills" class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Notice Banner (for Pegged or Log-transformed currencies) -->
+        <div id="sel-note-banner" class="hidden rounded-md px-3 py-2 text-xs flex items-start gap-2 panel-subtle">
+          <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--accent-primary);"></i>
+          <span id="sel-note-text" style="color: var(--text-secondary);"></span>
+        </div>
+      </div>
+
+      <!-- CHART 1: 30-STEP ARIMA FORECAST WITH 80% / 95% CI & RW+DRIFT BENCHMARK -->
+      <article class="panel rounded-lg p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-mono text-sm font-bold flex items-center gap-2">
+              <span>30-Trading-Day Dynamic ARIMA Forecast</span>
+            </h3>
+            <p id="fc-chart-sub" class="text-xs mt-0.5" style="color: var(--text-muted);">
+              Solid = observed rate · Dashed = ARIMA point forecast · Bands = 80% &amp; 95% prediction intervals
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="toggle-rw" aria-pressed="true" class="pill-btn px-2.5 py-1 rounded text-[11px] font-mono panel-subtle">RW+Drift</button>
+            <button type="button" data-window="60" aria-pressed="false" class="win-btn pill-btn px-2 py-1 rounded text-[11px] font-mono panel-subtle">60D</button>
+            <button type="button" data-window="all" aria-pressed="true" class="win-btn pill-btn px-2 py-1 rounded text-[11px] font-mono panel-subtle">All (~136D)</button>
+          </div>
+        </div>
+        <div id="chart-forecast" class="w-full h-[310px] sm:h-[340px]" role="img" aria-label="Interactive 30-day ARIMA exchange rate forecast chart"></div>
+      </article>
+
+      <!-- CHART 2: RESIDUAL INDIVIDUAL CONTROL CHART (I-CHART, DUAL ±2σ / ±3σ) -->
+      <article class="panel rounded-lg p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-mono text-sm font-bold flex items-center gap-2">
+              <span>Residual Individual Control Chart (SPC I-Chart)</span>
+            </h3>
+            <p id="spc-chart-sub" class="text-xs mt-0.5" style="color: var(--text-muted);">
+              Moving-Range robust σ (MR-bar / d₂) · Dashed = ±2σ Early Warning · Dotted = ±3σ Shewhart Action
+            </p>
+          </div>
+          <div id="spc-limits-readout" class="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+        <div id="chart-spc" class="w-full h-[270px] sm:h-[300px]" role="img" aria-label="Interactive ARIMA residual Individual Control Chart with ±2σ and ±3σ limits"></div>
+      </article>
+
+      <!-- TABBED EVIDENCE DECK: OOC LOG | DIAGNOSTICS | BACKTEST | 30D TABLE | METHODOLOGY -->
+      <article class="panel rounded-lg overflow-hidden">
+        <div class="flex overflow-x-auto thin-scroll hairline-b px-2" role="tablist" aria-label="Detailed statistical evidence tabs" style="background: var(--bg-subtle);">
+          <button type="button" role="tab" data-tab="ooc" aria-selected="true" class="tab-btn px-3.5 py-2.5 text-xs font-mono whitespace-nowrap">
+            OOC Signals <span id="tab-ooc-badge" class="ml-1 px-1.5 py-0.5 rounded text-[10px] panel">0</span>
+          </button>
+          <button type="button" role="tab" data-tab="diag" aria-selected="false" class="tab-btn px-3.5 py-2.5 text-xs font-mono whitespace-nowrap">
+            Model &amp; Diagnostics
+          </button>
+          <button type="button" role="tab" data-tab="backtest" aria-selected="false" class="tab-btn px-3.5 py-2.5 text-xs font-mono whitespace-nowrap">
+            14d OOS Backtest
+          </button>
+          <button type="button" role="tab" data-tab="forecast-tbl" aria-selected="false" class="tab-btn px-3.5 py-2.5 text-xs font-mono whitespace-nowrap">
+            30-Step Forecast Table
+          </button>
+          <button type="button" role="tab" data-tab="method" aria-selected="false" class="tab-btn px-3.5 py-2.5 text-xs font-mono whitespace-nowrap">
+            Methodology
+          </button>
+        </div>
+
+        <div class="p-4">
+          <!-- TAB 1: OOC EVENT LOG -->
+          <div id="panel-ooc" role="tabpanel" class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <p style="color: var(--text-secondary);">Every observation where the ARIMA innovation residual breached ±2σ (Early Warning) or ±3σ (Shewhart Action), sorted newest first.</p>
+              <span id="ooc-asymmetry-note" class="font-mono text-[11px]" style="color: var(--text-muted);"></span>
+            </div>
+            <div class="overflow-x-auto thin-scroll">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="hairline-b font-mono text-[10px] uppercase" style="color: var(--text-muted);">
+                    <th class="py-2 pr-3">Date</th>
+                    <th class="py-2 px-3 text-right">Spot Rate</th>
+                    <th class="py-2 px-3 text-right">1d Δ%</th>
+                    <th class="py-2 px-3 text-right">Residual</th>
+                    <th class="py-2 px-3 text-right">z-Score</th>
+                    <th class="py-2 px-3">Severity</th>
+                    <th class="py-2 pl-3">Direction</th>
+                  </tr>
+                </thead>
+                <tbody id="ooc-table-body" class="divide-y divide-[var(--border-hairline)] font-mono tabular"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 2: MODEL & DIAGNOSTICS -->
+          <div id="panel-diag" role="tabpanel" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2.5">
+              <h4 class="font-mono text-xs font-bold uppercase" style="color: var(--text-muted);">Estimated ARIMA Parameters</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr class="hairline-b font-mono text-[10px] uppercase" style="color: var(--text-muted);">
+                      <th class="py-1.5 pr-3">Term</th>
+                      <th class="py-1.5 px-2 text-right">Estimate</th>
+                      <th class="py-1.5 px-2 text-right">Std. Err</th>
+                      <th class="py-1.5 px-2 text-right">z</th>
+                      <th class="py-1.5 pl-2 text-right">p-value</th>
+                    </tr>
+                  </thead>
+                  <tbody id="params-table-body" class="divide-y divide-[var(--border-hairline)] font-mono tabular"></tbody>
+                </table>
+              </div>
+              <div id="fit-ic-strip" class="pt-2 flex flex-wrap gap-3 text-[11px] font-mono tabular" style="color: var(--text-muted);"></div>
+            </div>
+
+            <div class="space-y-2.5">
+              <h4 class="font-mono text-xs font-bold uppercase" style="color: var(--text-muted);">Stationarity &amp; Residual Checks</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr class="hairline-b font-mono text-[10px] uppercase" style="color: var(--text-muted);">
+                      <th class="py-1.5 pr-3">Diagnostic Test</th>
+                      <th class="py-1.5 px-2 text-right">p-value</th>
+                      <th class="py-1.5 pl-2 text-right">Result</th>
+                    </tr>
+                  </thead>
+                  <tbody id="diag-table-body" class="divide-y divide-[var(--border-hairline)] font-mono tabular"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: 14-DAY OOS BACKTEST -->
+          <div id="panel-backtest" role="tabpanel" class="hidden space-y-3">
+            <p class="text-xs" style="color: var(--text-secondary);">
+              Strict chronological zero-leakage evaluation: model parameters are estimated strictly on the training prefix, then rolled 1 step ahead across the final 14 trading days and benchmarked against <strong>Random Walk with Drift</strong> and <strong>Naive Random Walk</strong>.
+            </p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="hairline-b font-mono text-[10px] uppercase" style="color: var(--text-muted);">
+                    <th class="py-2 pr-3">Model (1-Step Rolling, 14d Holdout)</th>
+                    <th class="py-2 px-3 text-right">OOS RMSE</th>
+                    <th class="py-2 px-3 text-right">OOS MAE</th>
+                    <th class="py-2 px-3 text-right">OOS MAPE (%)</th>
+                    <th class="py-2 pl-3 text-right">Assessment</th>
+                  </tr>
+                </thead>
+                <tbody id="backtest-table-body" class="divide-y divide-[var(--border-hairline)] font-mono tabular"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 4: 30-STEP FORECAST TABLE -->
+          <div id="panel-forecast-tbl" role="tabpanel" class="hidden space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs" style="color: var(--text-secondary);">30 business-day ahead projections (base USD) with 80% and 95% prediction intervals.</p>
+              <button type="button" id="copy-fc-csv" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-mono panel-subtle hover:bg-[var(--bg-hover)] cursor-pointer">
+                <i data-lucide="copy" class="w-3 h-3"></i><span>Copy CSV</span>
+              </button>
+            </div>
+            <div class="overflow-x-auto thin-scroll max-h-[320px]">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="sticky top-0" style="background: var(--bg-surface);">
+                  <tr class="hairline-b font-mono text-[10px] uppercase" style="color: var(--text-muted);">
+                    <th class="py-2 pr-2">Step</th>
+                    <th class="py-2 px-2">Trading Date</th>
+                    <th class="py-2 px-2 text-right">ARIMA Point</th>
+                    <th class="py-2 px-2 text-right">80% Interval</th>
+                    <th class="py-2 px-2 text-right">95% Interval</th>
+                    <th class="py-2 pl-2 text-right">RW+Drift</th>
+                  </tr>
+                </thead>
+                <tbody id="fc-table-body" class="divide-y divide-[var(--border-hairline)] font-mono tabular"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 5: METHODOLOGY & PROVENANCE -->
+          <div id="panel-method" role="tabpanel" class="hidden space-y-3 text-xs leading-relaxed" style="color: var(--text-secondary);">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="panel-subtle rounded-md p-3.5 space-y-1.5">
+                <h4 class="font-mono text-xs font-bold" style="color: var(--text-primary);">1. Automated Daily Pipeline</h4>
+                <p>A GitHub Actions cron workflow runs daily at <code>02:00 UTC</code>, pulling the latest USD-quoted global FX snapshot via <code>fawazahmed0/currency-api</code> (with an optional commercial XE.com API adapter) across business days (Mon–Fri) to eliminate weekend carry-forward flat-line artifacts.</p>
+              </div>
+              <div class="panel-subtle rounded-md p-3.5 space-y-1.5">
+                <h4 class="font-mono text-xs font-bold" style="color: var(--text-primary);">2. Adaptive ARIMA &amp; Pegged Guard</h4>
+                <p>Near-zero-variance pegged currencies (CV &lt; 0.05%) are automatically isolated to prevent zero-division SPC distortion. Active floating currencies undergo Box–Cox screening (auto log-transform + bias adjustment when λ &lt; 0.35) and daily <code>auto.arima()</code> refitting.</p>
+              </div>
+              <div class="panel-subtle rounded-md p-3.5 space-y-1.5">
+                <h4 class="font-mono text-xs font-bold" style="color: var(--text-primary);">3. Residual SPC (Alwan &amp; Roberts)</h4>
+                <p>Instead of charting autocorrelated raw FX levels, the Individual Control Chart monitors ARIMA innovation residuals using the robust Shewhart Moving-Range estimator <code>σ̂ = MR̄ / 1.128</code>, separating <strong>±2σ Early Warning</strong> signals from <strong>±3σ Action</strong> breaches.</p>
+              </div>
+              <div class="panel-subtle rounded-md p-3.5 space-y-1.5">
+                <h4 class="font-mono text-xs font-bold" style="color: var(--text-primary);">4. Research Origin &amp; Citation</h4>
+                <p>Extended from <em>Alfarizi, M. F., &amp; Fadani, R. I. (2026)</em>, "Deteksi Sinyal Out-of-Control pada Peramalan Nilai Tukar Melalui Pendekatan ARIMA-Control Chart", Seminar Nasional Statistika XIV, Department of Statistics, Universitas Padjadjaran.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-4 hairline-t text-[11px] flex flex-wrap items-center justify-between gap-2" style="color: var(--text-muted);">
+    <div>Built by <strong style="color: var(--text-secondary);">Muhamad Fadhli Alfarizi</strong> · Department of Statistics, Universitas Padjadjaran</div>
+    <div id="footer-runtime" class="font-mono tabular">Static JAMstack · R forecast engine · Zero server cold-start</div>
+  </footer>
+
+  <!-- ==================== DASHBOARD APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      const state = {
+        summary: null,
+        filtered: [],
+        cache: new Map(),
+        selectedCode: 'IDR',
+        currentDetail: null,
+        filter: 'all',
+        sort: 'severity',
+        query: '',
+        showRW: true,
+        histWindow: 'all',
+        activeTab: 'ooc',
+        fcChart: null,
+        spcChart: null
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function isDark() {
+        return document.documentElement.classList.contains('dark');
+      }
+
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function fmtNum(val, digits = 4) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
+        return Number(val).toLocaleString('en-US', {
+          minimumFractionDigits: Math.min(digits, 4),
+          maximumFractionDigits: digits
+        });
+      }
+
+      function fmtPct(val, showSign = true) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
+        const n = Number(val);
+        const sign = showSign && n > 0 ? '+' : '';
+        return `${sign}${n.toFixed(2)}%`;
+      }
+
+      function spcBadgeStyle(status) {
+        if (status === 'Action (±3σ)') {
+          return { bg: 'var(--alert-bg)', color: 'var(--alert-color)', icon: '▲', short: '±3σ' };
+        }
+        if (status === 'Warning (±2σ)') {
+          return { bg: 'var(--warn-bg)', color: 'var(--warn-color)', icon: '◆', short: '±2σ' };
+        }
+        if (status === 'Watch (5d)') {
+          return { bg: 'var(--warn-bg)', color: 'var(--warn-color)', icon: '◈', short: '5d' };
+        }
+        if (status === 'Pegged') {
+          return { bg: 'var(--pegged-bg)', color: 'var(--pegged-color)', icon: '■', short: 'PEG' };
+        }
+        return { bg: 'var(--ok-bg)', color: 'var(--ok-color)', icon: '●', short: 'OK' };
+      }
+
+      function severityRank(item) {
+        if (item.spc_status === 'Action (±3σ)') return 4;
+        if (item.spc_status === 'Warning (±2σ)') return 3;
+        if (item.spc_status === 'Watch (5d)') return 2;
+        if (item.regime === 'active') return 1;
+        return 0;
+      }
+
+      /* ---------- Theme Toggle ---------- */
+      function initTheme() {
+        const saved = localStorage.getItem('fx-arima-theme');
+        if (saved === 'light') document.documentElement.classList.remove('dark');
+        else document.documentElement.classList.add('dark');
+        el('theme-toggle').addEventListener('click', () => {
+          document.documentElement.classList.toggle('dark');
+          localStorage.setItem('fx-arima-theme', isDark() ? 'dark' : 'light');
+          if (state.currentDetail) renderCharts(state.currentDetail);
+        });
+      }
+
+      /* ---------- Watchlist Filter, Sort & Render ---------- */
+      function applyFilters() {
+        if (!state.summary) return;
+        const q = state.query.trim().toLowerCase();
+        let list = state.summary.currencies.filter((c) => {
+          if (state.filter === 'ooc' && c.spc_status !== 'Action (±3σ)' && c.spc_status !== 'Warning (±2σ)') return false;
+          if (state.filter === 'watch' && c.ooc_last_5d <= 0) return false;
+          if (state.filter === 'active' && c.regime !== 'active') return false;
+          if (state.filter === 'pegged' && c.regime !== 'pegged') return false;
+          if (q) {
+            const hay = `${c.code} ${c.name} ${c.region} ${c.model_label}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list.sort((a, b) => {
+          if (state.sort === 'severity') {
+            const sr = severityRank(b) - severityRank(a);
+            if (sr !== 0) return sr;
+            return Math.abs(b.latest_z || 0) - Math.abs(a.latest_z || 0);
+          }
+          if (state.sort === 'fc_abs') {
+            return Math.abs(b.fc_30d_delta_pct || 0) - Math.abs(a.fc_30d_delta_pct || 0);
+          }
+          if (state.sort === 'chg_1d') {
+            return Math.abs(b.chg_1d_pct || 0) - Math.abs(a.chg_1d_pct || 0);
+          }
+          return a.code.localeCompare(b.code);
+        });
+
+        state.filtered = list;
+        renderWatchlist();
+      }
+
+      function renderWatchlist() {
+        const body = el('watchlist-body');
+        el('watchlist-count').textContent = `${state.filtered.length} shown`;
+
+        if (!state.filtered.length) {
+          body.innerHTML = `<div class="p-6 text-center text-xs" style="color: var(--text-muted);">No currencies match this filter.</div>`;
+          return;
+        }
+
+        const html = state.filtered.map((c) => {
+          const st = spcBadgeStyle(c.spc_status);
+          const selected = c.code === state.selectedCode;
+          const fcCol = c.fc_30d_delta_pct > 0.2 ? 'var(--warn-color)' : c.fc_30d_delta_pct < -0.2 ? 'var(--ok-color)' : 'var(--text-muted)';
+          const zTxt = c.regime === 'pegged' ? 'PEG' : `${c.latest_z >= 0 ? '+' : ''}${Number(c.latest_z).toFixed(2)}`;
+          return `
+            <div role="option" tabindex="0" data-code="${c.code}" aria-selected="${selected}"
+                 class="row-item grid grid-cols-12 items-center px-3 py-2 text-xs">
+              <div class="col-span-5 min-w-0 pr-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono font-bold">${c.code}</span>
+                  <span class="text-[10px] font-mono px-1 rounded" style="background: ${st.bg}; color: ${st.color};">${st.icon} ${st.short}</span>
+                </div>
+                <div class="text-[11px] truncate" style="color: var(--text-muted);">${c.name}</div>
+              </div>
+              <div class="col-span-3 text-right font-mono tabular text-[11px]">
+                ${fmtNum(c.spot, c.digits)}
+              </div>
+              <div class="col-span-2 text-right font-mono tabular text-[11px]" style="color: ${fcCol};">
+                ${fmtPct(c.fc_30d_delta_pct)}
+              </div>
+              <div class="col-span-2 text-right font-mono tabular text-[11px]" style="color: ${st.color};">
+                ${zTxt}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        body.innerHTML = html;
+      }
+
+      /* ---------- Currency Selection & Detail Fetch ---------- */
+      async function selectCurrency(code) {
+        state.selectedCode = code;
+        renderWatchlist();
+
+        // Update URL hash for deep-linking
+        if (window.location.hash !== `#${code}`) {
+          history.replaceState(null, '', `#${code}`);
+        }
+
+        // Highlight quick pins
+        document.querySelectorAll('.quick-pin').forEach((btn) => {
+          const active = btn.dataset.quickCode === code;
+          btn.style.background = active ? 'var(--accent-soft)' : 'transparent';
+          btn.style.color = active ? 'var(--accent-primary)' : 'var(--text-secondary)';
+        });
+
+        try {
+          let detail = state.cache.get(code);
+          if (!detail) {
+            const resp = await fetch(`data/currencies/${code}.json`);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            detail = await resp.json();
+            state.cache.set(code, detail);
+          }
+          state.currentDetail = detail;
+          renderDetail(detail);
+        } catch (err) {
+          console.error('Failed to load currency detail:', err);
+          el('sel-name').textContent = `Unable to load data for ${code}.`;
+        }
+      }
+
+      function renderDetail(d) {
+        const st = spcBadgeStyle(d.spc.status);
+        el('sel-code').textContent = d.code;
+        el('sel-name').textContent = d.name;
+        el('sel-region').textContent = `· ${d.region}`;
+
+        const badge = el('sel-spc-badge');
+        badge.style.background = st.bg;
+        badge.style.color = st.color;
+        badge.textContent = `${st.icon} ${d.spc.status}`;
+
+        el('sel-spot').textContent = fmtNum(d.spot, d.digits);
+        const chgEl = el('sel-chg-1d');
+        chgEl.textContent = `1d: ${fmtPct(d.chg_1d_pct)} · 1m: ${fmtPct(d.chg_30d_pct)}`;
+        chgEl.style.color = d.chg_1d_pct > 0 ? 'var(--warn-color)' : d.chg_1d_pct < 0 ? 'var(--ok-color)' : 'var(--text-muted)';
+
+        const fcEnd = d.forecast.point[d.forecast.point.length - 1];
+        const fcDelta = ((fcEnd - d.spot) / d.spot) * 100;
+        el('sel-fc-30d').textContent = fmtNum(fcEnd, d.digits);
+        const fcEl = el('sel-fc-delta');
+        fcEl.textContent = `${fmtPct(fcDelta)} by ${d.forecast.dates[d.forecast.dates.length - 1]}`;
+        fcEl.style.color = fcDelta > 0.2 ? 'var(--warn-color)' : fcDelta < -0.2 ? 'var(--ok-color)' : 'var(--text-muted)';
+
+        el('sel-model-label').textContent = d.model.label;
+        el('sel-transform').textContent = `· ${d.model.transform}`;
+
+        // Diagnostic Health Pills
+        const pillsWrap = el('sel-diag-pills');
+        if (d.regime === 'pegged') {
+          pillsWrap.innerHTML = `<span class="px-2 py-0.5 rounded" style="background: var(--pegged-bg); color: var(--pegged-color);">Pegged Guard Active</span>`;
+        } else {
+          const pill = (label, ok) => {
+            const bg = ok ? 'var(--ok-bg)' : 'var(--warn-bg)';
+            const col = ok ? 'var(--ok-color)' : 'var(--warn-color)';
+            const mark = ok ? '✓' : '!';
+            return `<span class="px-2 py-0.5 rounded" style="background: ${bg}; color: ${col};">${mark} ${label}</span>`;
+          };
+          pillsWrap.innerHTML =
+            pill('White Noise', d.diagnostics.white_noise_pass) +
+            pill('Normality', d.diagnostics.normality_pass) +
+            pill('No ARCH', d.diagnostics.homoscedastic_pass);
+        }
+
+        // Note banner for pegged or log-transformed models
+        const banner = el('sel-note-banner');
+        if (d.regime === 'pegged' || d.model.transform.startsWith('Log')) {
+          banner.classList.remove('hidden');
+          el('sel-note-text').textContent = d.model.note;
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        // SPC Limits Readout
+        const rDig = d.model.transform.startsWith('Log') ? 5 : Math.max(2, d.digits);
+        el('spc-limits-readout').innerHTML = `
+          <span class="px-2 py-0.5 rounded panel-subtle">CL: ${fmtNum(d.spc.cl, rDig)}</span>
+          <span class="px-2 py-0.5 rounded" style="background: var(--warn-bg); color: var(--warn-color);">±2σ: ${fmtNum(d.spc.lcl_2s, rDig)} / +${fmtNum(d.spc.ucl_2s, rDig)}</span>
+          <span class="px-2 py-0.5 rounded" style="background: var(--alert-bg); color: var(--alert-color);">±3σ: ${fmtNum(d.spc.lcl_3s, rDig)} / +${fmtNum(d.spc.ucl_3s, rDig)}</span>
+        `;
+
+        renderCharts(d);
+        renderTables(d);
+      }
+
+      function fmtShortDate(iso) {
+        if (!iso || iso.length < 10) return iso || '';
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const m = parseInt(iso.slice(5, 7), 10) - 1;
+        const d = iso.slice(8, 10);
+        return `${months[m] || iso.slice(5, 7)} ${d}`;
+      }
+
+      /* ---------- ECharts Interactive Visualizations ---------- */
+      function renderCharts(d) {
+        const dark = isDark();
+        const textMuted = cssVar('--text-muted');
+        const gridColor = dark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 31, 28, 0.10)';
+        const tooltipBg = dark ? '#0F172A' : '#FFFFFF';
+        const tooltipBorder = cssVar('--border-strong');
+        const textPrimary = cssVar('--text-primary');
+
+        // 1. FORECAST CHART
+        if (!state.fcChart) state.fcChart = echarts.init(el('chart-forecast'));
+
+        const nHist = d.series.dates.length;
+        const startIdx = state.histWindow === '60' ? Math.max(0, nHist - 60) : 0;
+        const hDates = d.series.dates.slice(startIdx);
+        const hVals = d.series.actual.slice(startIdx);
+        const fDates = d.forecast.dates;
+        const allDates = [...hDates, ...fDates];
+        const padHist = new Array(hDates.length - 1).fill(null);
+        const lastActual = hVals[hVals.length - 1];
+
+        const fcLine = [...padHist, lastActual, ...d.forecast.point];
+        const rwLine = [...padHist, lastActual, ...d.forecast.rw_drift];
+        const lo95 = [...padHist, lastActual, ...d.forecast.lo95];
+        const band95 = [...padHist, 0, ...d.forecast.hi95.map((hi, i) => hi - d.forecast.lo95[i])];
+        const lo80 = [...padHist, lastActual, ...d.forecast.lo80];
+        const band80 = [...padHist, 0, ...d.forecast.hi80.map((hi, i) => hi - d.forecast.lo80[i])];
+
+        const colActual = dark ? '#38BDF8' : '#14534B';
+        const colForecast = dark ? '#F59E0B' : '#C2742A';
+        const colRW = dark ? '#A78BFA' : '#6D28D9';
+        const colBand95 = dark ? 'rgba(56, 189, 248, 0.14)' : 'rgba(20, 83, 75, 0.12)';
+        const colBand80 = dark ? 'rgba(56, 189, 248, 0.24)' : 'rgba(20, 83, 75, 0.22)';
+
+        const fcSeries = [
+          {
+            name: '95% Lower', type: 'line', data: lo95, stack: 'ci95',
+            lineStyle: { opacity: 0 }, symbol: 'none', silent: true, tooltip: { show: false }
+          },
+          {
+            name: '95% Interval', type: 'line', data: band95, stack: 'ci95',
+            lineStyle: { opacity: 0 }, areaStyle: { color: colBand95 }, symbol: 'none', silent: true, tooltip: { show: false }
+          },
+          {
+            name: '80% Lower', type: 'line', data: lo80, stack: 'ci80',
+            lineStyle: { opacity: 0 }, symbol: 'none', silent: true, tooltip: { show: false }
+          },
+          {
+            name: '80% Interval', type: 'line', data: band80, stack: 'ci80',
+            lineStyle: { opacity: 0 }, areaStyle: { color: colBand80 }, symbol: 'none', silent: true, tooltip: { show: false }
+          },
+          {
+            name: 'Observed', type: 'line', data: hVals, symbol: 'none',
+            lineStyle: { color: colActual, width: 2.2 },
+            itemStyle: { color: colActual }
+          },
+          {
+            name: 'ARIMA Forecast', type: 'line', data: fcLine, symbol: 'none',
+            lineStyle: { color: colForecast, width: 2.4, type: 'dashed' },
+            itemStyle: { color: colForecast },
+            markLine: {
+              silent: true, symbol: 'none',
+              lineStyle: { color: textMuted, type: 'dotted', width: 1 },
+              label: { formatter: 'Forecast →', position: 'insideEndTop', distance: 4, color: textMuted, fontFamily: 'Fira Code', fontSize: 10 },
+              data: [{ xAxis: hDates[hDates.length - 1] }]
+            }
+          }
+        ];
+
+        if (state.showRW) {
+          fcSeries.push({
+            name: 'RW + Drift', type: 'line', data: rwLine, symbol: 'none',
+            lineStyle: { color: colRW, width: 1.6, type: 'dotted' },
+            itemStyle: { color: colRW }
+          });
+        }
+
+        state.fcChart.setOption({
+          animationDuration: 320,
+          grid: { left: 68, right: 28, top: 28, bottom: 32 },
+          tooltip: {
+            trigger: 'axis',
+            backgroundColor: tooltipBg,
+            borderColor: tooltipBorder,
+            textStyle: { color: textPrimary, fontFamily: 'Fira Code', fontSize: 11 },
+            formatter: (params) => {
+              const idx = params[0].dataIndex;
+              const dt = allDates[idx];
+              let rows = `<div style="font-weight:700;margin-bottom:4px;">${dt}</div>`;
+              if (idx < hDates.length) {
+                rows += `<div>Observed: <b>${fmtNum(hVals[idx], d.digits)}</b> ${d.code}</div>`;
+              }
+              if (idx >= hDates.length) {
+                const fIdx = idx - hDates.length;
+                rows += `<div>ARIMA Pt: <b>${fmtNum(d.forecast.point[fIdx], d.digits)}</b></div>`;
+                rows += `<div style="color:${textMuted};">80% PI: ${fmtNum(d.forecast.lo80[fIdx], d.digits)} – ${fmtNum(d.forecast.hi80[fIdx], d.digits)}</div>`;
+                rows += `<div style="color:${textMuted};">95% PI: ${fmtNum(d.forecast.lo95[fIdx], d.digits)} – ${fmtNum(d.forecast.hi95[fIdx], d.digits)}</div>`;
+                if (state.showRW) {
+                  rows += `<div>RW+Drift: ${fmtNum(d.forecast.rw_drift[fIdx], d.digits)}</div>`;
+                }
+              }
+              return rows;
+            }
+          },
+          xAxis: {
+            type: 'category', data: allDates, boundaryGap: false,
+            axisLine: { lineStyle: { color: gridColor } },
+            axisLabel: { color: textMuted, fontFamily: 'Fira Code', fontSize: 10, hideOverlap: true, margin: 10, formatter: fmtShortDate }
+          },
+          yAxis: {
+            type: 'value', scale: true,
+            splitLine: { lineStyle: { color: gridColor } },
+            axisLabel: { color: textMuted, fontFamily: 'Fira Code', fontSize: 10, formatter: (v) => fmtNum(v, Math.min(d.digits, 3)) }
+          },
+          series: fcSeries
+        }, true);
+
+        // 2. RESIDUAL SPC I-CHART
+        if (!state.spcChart) state.spcChart = echarts.init(el('chart-spc'));
+
+        const resDates = d.series.dates;
+        const resVals = d.series.residuals;
+        const zVals = d.series.z_scores;
+        const warnPts = [];
+        const actPts = [];
+        for (let i = 0; i < resVals.length; i++) {
+          const az = Math.abs(zVals[i]);
+          if (az > 3.0) actPts.push([resDates[i], resVals[i], zVals[i], d.series.actual[i]]);
+          else if (az > 2.0) warnPts.push([resDates[i], resVals[i], zVals[i], d.series.actual[i]]);
+        }
+
+        const rDig = d.model.transform.startsWith('Log') ? 5 : Math.max(2, d.digits);
+        const colLine = dark ? '#34D399' : '#14534B';
+        const colWarn = dark ? '#F59E0B' : '#B45309';
+        const colAlert = dark ? '#F87171' : '#B91C1C';
+        const rawMax = Math.max(Math.abs(d.spc.ucl_3s), Math.abs(d.spc.lcl_3s), ...resVals.map(Math.abs)) * 1.18 || 1;
+        const pow10 = Math.pow(10, Math.floor(Math.log10(rawMax)));
+        const yMax = Math.ceil(rawMax / (pow10 / 2)) * (pow10 / 2);
+
+        state.spcChart.setOption({
+          animationDuration: 320,
+          grid: { left: 68, right: 54, top: 24, bottom: 32 },
+          tooltip: {
+            trigger: 'axis',
+            backgroundColor: tooltipBg,
+            borderColor: tooltipBorder,
+            textStyle: { color: textPrimary, fontFamily: 'Fira Code', fontSize: 11 },
+            formatter: (params) => {
+              const i = params[0].dataIndex;
+              const z = zVals[i];
+              const sev = Math.abs(z) > 3 ? '▲ Action (±3σ)' : Math.abs(z) > 2 ? '◆ Warning (±2σ)' : '● In-Control';
+              return `
+                <div style="font-weight:700;margin-bottom:4px;">${resDates[i]}</div>
+                <div>Spot: <b>${fmtNum(d.series.actual[i], d.digits)}</b> ${d.code}</div>
+                <div>Residual: <b>${resVals[i] >= 0 ? '+' : ''}${fmtNum(resVals[i], rDig)}</b></div>
+                <div>z-Score: <b>${z >= 0 ? '+' : ''}${Number(z).toFixed(2)}σ</b> (${sev})</div>
+              `;
+            }
+          },
+          xAxis: {
+            type: 'category', data: resDates, boundaryGap: false,
+            axisLine: { lineStyle: { color: gridColor } },
+            axisLabel: { color: textMuted, fontFamily: 'Fira Code', fontSize: 10, hideOverlap: true, margin: 10, formatter: fmtShortDate }
+          },
+          yAxis: {
+            type: 'value', min: -yMax, max: yMax, splitNumber: 4,
+            splitLine: { lineStyle: { color: gridColor } },
+            axisLabel: { color: textMuted, fontFamily: 'Fira Code', fontSize: 10, hideOverlap: true, formatter: (v) => fmtNum(v, Math.min(rDig, 4)) }
+          },
+          series: [
+            {
+              name: 'Residual', type: 'line', data: resVals, symbol: 'circle', symbolSize: 3.5,
+              lineStyle: { color: colLine, width: 1.4 },
+              itemStyle: { color: colLine },
+              markArea: {
+                silent: true,
+                itemStyle: { color: dark ? 'rgba(52, 211, 153, 0.06)' : 'rgba(20, 83, 75, 0.06)' },
+                data: [[{ yAxis: d.spc.lcl_2s }, { yAxis: d.spc.ucl_2s }]]
+              },
+              markLine: {
+                silent: true, symbol: 'none',
+                label: { position: 'end', fontFamily: 'Fira Code', fontSize: 10 },
+                data: [
+                  { yAxis: d.spc.ucl_3s, lineStyle: { color: colAlert, type: 'dotted', width: 1.5 }, label: { formatter: '+3σ', color: colAlert } },
+                  { yAxis: d.spc.ucl_2s, lineStyle: { color: colWarn, type: 'dashed', width: 1.5 }, label: { formatter: '+2σ', color: colWarn } },
+                  { yAxis: d.spc.cl, lineStyle: { color: colLine, type: 'solid', width: 1.2 }, label: { formatter: 'CL', color: colLine } },
+                  { yAxis: d.spc.lcl_2s, lineStyle: { color: colWarn, type: 'dashed', width: 1.5 }, label: { formatter: '-2σ', color: colWarn } },
+                  { yAxis: d.spc.lcl_3s, lineStyle: { color: colAlert, type: 'dotted', width: 1.5 }, label: { formatter: '-3σ', color: colAlert } }
+                ]
+              }
+            },
+            {
+              name: '±2σ Warning', type: 'scatter', data: warnPts,
+              symbol: 'diamond', symbolSize: 10, z: 5,
+              itemStyle: { color: colWarn, borderColor: tooltipBg, borderWidth: 1 }
+            },
+            {
+              name: '±3σ Action', type: 'scatter', data: actPts,
+              symbol: 'triangle', symbolSize: 12, z: 6,
+              itemStyle: { color: colAlert, borderColor: tooltipBg, borderWidth: 1 }
+            }
+          ]
+        }, true);
+      }
+
+      /* ---------- Render All Evidence Tables ---------- */
+      function renderTables(d) {
+        const events = d.spc.events || [];
+        el('tab-ooc-badge').textContent = events.length;
+
+        const depCnt = events.filter((e) => e.z_score > 0).length;
+        const appCnt = events.length - depCnt;
+        el('ooc-asymmetry-note').textContent = events.length
+          ? `${depCnt} depreciation (+) · ${appCnt} appreciation (−)`
+          : 'Zero breaches detected in window';
+
+        // 1. OOC Log Table
+        const oocBody = el('ooc-table-body');
+        if (!events.length) {
+          oocBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center font-sans" style="color: var(--text-muted);">All innovation residuals remained within ±2σ control limits across the rolling window.</td></tr>`;
+        } else {
+          oocBody.innerHTML = events.map((ev) => {
+            const isAct = ev.severity.includes('3σ');
+            const bg = isAct ? 'var(--alert-bg)' : 'var(--warn-bg)';
+            const col = isAct ? 'var(--alert-color)' : 'var(--warn-color)';
+            const sym = isAct ? '▲' : '◆';
+            return `
+              <tr>
+                <td class="py-2 pr-3">${ev.date}</td>
+                <td class="py-2 px-3 text-right">${fmtNum(ev.spot, d.digits)}</td>
+                <td class="py-2 px-3 text-right">${fmtPct(ev.chg_1d_pct)}</td>
+                <td class="py-2 px-3 text-right">${ev.residual >= 0 ? '+' : ''}${ev.residual}</td>
+                <td class="py-2 px-3 text-right font-semibold" style="color:${col};">${ev.z_score >= 0 ? '+' : ''}${ev.z_score.toFixed(2)}σ</td>
+                <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px]" style="background:${bg};color:${col};">${sym} ${ev.severity}</span></td>
+                <td class="py-2 pl-3">${ev.direction}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // 2. Parameters & Diagnostics Tables
+        const pBody = el('params-table-body');
+        if (!d.model.params || !d.model.params.length) {
+          pBody.innerHTML = `<tr><td colspan="5" class="py-4 text-center font-sans" style="color: var(--text-muted);">Pure random walk / pegged specification (no AR/MA terms).</td></tr>`;
+        } else {
+          pBody.innerHTML = d.model.params.map((p) => `
+            <tr>
+              <td class="py-1.5 pr-3 font-semibold">${p.name}</td>
+              <td class="py-1.5 px-2 text-right">${p.estimate}</td>
+              <td class="py-1.5 px-2 text-right" style="color:var(--text-muted);">${p.se}</td>
+              <td class="py-1.5 px-2 text-right">${p.z}</td>
+              <td class="py-1.5 pl-2 text-right" style="color:${p.p_value < 0.05 ? 'var(--ok-color)' : 'var(--text-muted)'};">${p.p_value}</td>
+            </tr>
+          `).join('');
+        }
+        el('fit-ic-strip').innerHTML = d.regime === 'pegged'
+          ? '<span>Bypassed for fixed-rate currency</span>'
+          : `<span>AIC: <b>${d.model.aic}</b></span><span>BIC: <b>${d.model.bic}</b></span><span>Box-Cox λ: <b>${d.model.lambda}</b></span><span>In-Sample MAPE: <b>${d.model.in_mape}%</b></span>`;
+
+        const diagRows = d.regime === 'pegged'
+          ? [['Regime Check', '—', 'Pegged / Fixed', 'var(--pegged-color)']]
+          : [
+              ['ADF Unit Root (Level)', d.diagnostics.adf_level_p, d.diagnostics.adf_level_p >= 0.05 ? 'Non-Stationary' : 'Stationary', 'var(--text-secondary)'],
+              ['ADF Unit Root (1st Diff)', d.diagnostics.adf_diff_p, d.diagnostics.adf_diff_p < 0.05 ? '✓ Stationary' : '! Check', d.diagnostics.adf_diff_p < 0.05 ? 'var(--ok-color)' : 'var(--warn-color)'],
+              [`Box–Ljung White Noise (lag ${d.diagnostics.box_ljung_lag}, fitdf ${d.diagnostics.box_ljung_fitdf})`, d.diagnostics.box_ljung_p, d.diagnostics.white_noise_pass ? '✓ White Noise' : '! Autocorrelated', d.diagnostics.white_noise_pass ? 'var(--ok-color)' : 'var(--warn-color)'],
+              ['Shapiro–Wilk Normality', d.diagnostics.shapiro_p, d.diagnostics.shapiro_p >= 0.05 ? '✓ Normal' : '! Heavy Tails', d.diagnostics.shapiro_p >= 0.05 ? 'var(--ok-color)' : 'var(--warn-color)'],
+              ['Jarque–Bera Normality', d.diagnostics.jb_p, d.diagnostics.jb_p >= 0.05 ? '✓ Normal' : '! Skew/Kurt', d.diagnostics.jb_p >= 0.05 ? 'var(--ok-color)' : 'var(--warn-color)'],
+              ['ARCH Effect (Box–Ljung e²)', d.diagnostics.arch_p, d.diagnostics.homoscedastic_pass ? '✓ Homoscedastic' : '! ARCH Volatility', d.diagnostics.homoscedastic_pass ? 'var(--ok-color)' : 'var(--warn-color)']
+            ];
+        el('diag-table-body').innerHTML = diagRows.map(([name, pv, status, col]) => `
+          <tr>
+            <td class="py-1.5 pr-3 font-sans">${name}</td>
+            <td class="py-1.5 px-2 text-right">${pv === null || pv === undefined ? '—' : pv}</td>
+            <td class="py-1.5 pl-2 text-right font-semibold" style="color:${col};">${status}</td>
+          </tr>
+        `).join('');
+
+        // 3. Backtest Table
+        const bt = d.backtest;
+        const impTxt = bt.rmse_vs_rwd_pct >= 0
+          ? `✓ ${bt.rmse_vs_rwd_pct.toFixed(2)}% lower RMSE vs RW+Drift`
+          : `${Math.abs(bt.rmse_vs_rwd_pct).toFixed(2)}% higher RMSE vs RW+Drift`;
+        el('backtest-table-body').innerHTML = `
+          <tr>
+            <td class="py-2 pr-3 font-semibold">${d.model.label}</td>
+            <td class="py-2 px-3 text-right">${bt.arima_rmse}</td>
+            <td class="py-2 px-3 text-right">${bt.arima_mae}</td>
+            <td class="py-2 px-3 text-right">${bt.arima_mape}%</td>
+            <td class="py-2 pl-3 text-right" style="color:${bt.beats_rwd ? 'var(--ok-color)' : 'var(--warn-color)'};">${d.regime === 'pegged' ? 'Pegged' : impTxt}</td>
+          </tr>
+          <tr>
+            <td class="py-2 pr-3" style="color:var(--text-secondary);">Random Walk with Drift (Benchmark)</td>
+            <td class="py-2 px-3 text-right">${bt.rwd_rmse}</td>
+            <td class="py-2 px-3 text-right">${bt.rwd_mae}</td>
+            <td class="py-2 px-3 text-right">${bt.rwd_mape}%</td>
+            <td class="py-2 pl-3 text-right" style="color:var(--text-muted);">Baseline</td>
+          </tr>
+          <tr>
+            <td class="py-2 pr-3" style="color:var(--text-secondary);">Naive Random Walk (Benchmark)</td>
+            <td class="py-2 px-3 text-right">${bt.naive_rmse}</td>
+            <td class="py-2 px-3 text-right">—</td>
+            <td class="py-2 px-3 text-right">${bt.naive_mape}%</td>
+            <td class="py-2 pl-3 text-right" style="color:var(--text-muted);">Baseline</td>
+          </tr>
+        `;
+
+        // 4. 30-Step Forecast Table
+        el('fc-table-body').innerHTML = d.forecast.dates.map((dt, i) => `
+          <tr>
+            <td class="py-1.5 pr-2" style="color:var(--text-muted);">+${i + 1}</td>
+            <td class="py-1.5 px-2">${dt}</td>
+            <td class="py-1.5 px-2 text-right font-semibold">${fmtNum(d.forecast.point[i], d.digits)}</td>
+            <td class="py-1.5 px-2 text-right" style="color:var(--text-secondary);">${fmtNum(d.forecast.lo80[i], d.digits)} – ${fmtNum(d.forecast.hi80[i], d.digits)}</td>
+            <td class="py-1.5 px-2 text-right" style="color:var(--text-muted);">${fmtNum(d.forecast.lo95[i], d.digits)} – ${fmtNum(d.forecast.hi95[i], d.digits)}</td>
+            <td class="py-1.5 pl-2 text-right" style="color:var(--text-muted);">${fmtNum(d.forecast.rw_drift[i], d.digits)}</td>
+          </tr>
+        `).join('');
+      }
+
+      /* ---------- Event Wiring ---------- */
+      function wireEvents() {
+        // Search + `/` keyboard shortcut
+        const search = el('search-input');
+        search.addEventListener('input', (e) => {
+          state.query = e.target.value;
+          applyFilters();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === '/' && document.activeElement !== search) {
+            e.preventDefault();
+            search.focus();
+          }
+        });
+
+        // Sort
+        el('sort-select').addEventListener('change', (e) => {
+          state.sort = e.target.value;
+          applyFilters();
+        });
+
+        // Filter pills
+        const setFilter = (f) => {
+          state.filter = f;
+          document.querySelectorAll('[data-filter]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b.dataset.filter === f));
+          });
+          applyFilters();
+        };
+        document.querySelectorAll('[data-filter]').forEach((btn) => {
+          btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+        });
+        el('kpi-btn-today-ooc').addEventListener('click', () => setFilter('ooc'));
+        el('kpi-btn-5d-watch').addEventListener('click', () => setFilter('watch'));
+
+        // Quick pin buttons
+        document.querySelectorAll('.quick-pin').forEach((btn) => {
+          btn.addEventListener('click', () => selectCurrency(btn.dataset.quickCode));
+        });
+
+        // Watchlist click & keyboard selection
+        const wl = el('watchlist-body');
+        wl.addEventListener('click', (e) => {
+          const row = e.target.closest('[data-code]');
+          if (row) selectCurrency(row.dataset.code);
+        });
+        wl.addEventListener('keydown', (e) => {
+          const row = e.target.closest('[data-code]');
+          if (!row) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectCurrency(row.dataset.code);
+          }
+        });
+
+        // Forecast controls
+        el('toggle-rw').addEventListener('click', (e) => {
+          state.showRW = !state.showRW;
+          e.currentTarget.setAttribute('aria-pressed', String(state.showRW));
+          if (state.currentDetail) renderCharts(state.currentDetail);
+        });
+        document.querySelectorAll('.win-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.histWindow = btn.dataset.window;
+            document.querySelectorAll('.win-btn').forEach((b) => {
+              b.setAttribute('aria-pressed', String(b.dataset.window === state.histWindow));
+            });
+            if (state.currentDetail) renderCharts(state.currentDetail);
+          });
+        });
+
+        // Tabs
+        document.querySelectorAll('[data-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const t = btn.dataset.tab;
+            state.activeTab = t;
+            document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+            ['ooc', 'diag', 'backtest', 'forecast-tbl', 'method'].forEach((p) => {
+              el(`panel-${p}`).classList.toggle('hidden', p !== t);
+            });
+          });
+        });
+
+        // Copy Forecast CSV
+        el('copy-fc-csv').addEventListener('click', async () => {
+          const d = state.currentDetail;
+          if (!d) return;
+          const lines = ['step,date,point,lo80,hi80,lo95,hi95,rw_drift'];
+          d.forecast.dates.forEach((dt, i) => {
+            lines.push([i + 1, dt, d.forecast.point[i], d.forecast.lo80[i], d.forecast.hi80[i], d.forecast.lo95[i], d.forecast.hi95[i], d.forecast.rw_drift[i]].join(','));
+          });
+          try {
+            await navigator.clipboard.writeText(lines.join('\n'));
+            el('copy-fc-csv').querySelector('span').textContent = 'Copied!';
+            setTimeout(() => { el('copy-fc-csv').querySelector('span').textContent = 'Copy CSV'; }, 1600);
+          } catch (_) {}
+        });
+
+        // Responsive chart resize
+        window.addEventListener('resize', () => {
+          if (state.fcChart) state.fcChart.resize();
+          if (state.spcChart) state.spcChart.resize();
+        });
+      }
+
+      /* ---------- Bootstrap ---------- */
+      async function boot() {
+        lucide.createIcons();
+        initTheme();
+        wireEvents();
+
+        try {
+          const resp = await fetch('data/summary.json');
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          state.summary = data;
+
+          const m = data.meta;
+          el('meta-subtitle').textContent = `Latest FX: ${m.history_end} · Forecast to ${m.forecast_end} (${m.business_days}d window) · ${m.provider}`;
+          el('kpi-total').textContent = m.total_currencies;
+          el('kpi-total-sub').textContent = `${m.active_models} active · ${m.pegged_currencies} pegged`;
+          el('kpi-today-ooc').textContent = m.today_action_alerts + m.today_warn_alerts;
+          el('kpi-today-sub').textContent = `${m.today_action_alerts} ±3σ · ${m.today_warn_alerts} ±2σ`;
+          el('kpi-5d-watch').textContent = m.recent_5d_alerts;
+          el('kpi-wn-pass').textContent = `${m.white_noise_pass_pct}%`;
+          el('kpi-rw-beat').textContent = `${m.beats_rw_pct}%`;
+          el('kpi-rw-sub').textContent = `${m.beats_rw_count}/${m.active_models} beat RW+Drift`;
+          el('footer-runtime').textContent = `Updated ${m.updated_at_utc} · R refit ${m.runtime_seconds}s · ${m.total_currencies} currencies`;
+
+          const hashCode = (window.location.hash || '').replace('#', '').toUpperCase();
+          const validCodes = new Set(data.currencies.map((c) => c.code));
+          const initialCode = validCodes.has(hashCode) ? hashCode : (validCodes.has('IDR') ? 'IDR' : data.currencies[0].code);
+
+          applyFilters();
+          await selectCurrency(initialCode);
+        } catch (err) {
+          console.error('Failed to bootstrap dashboard:', err);
+          el('meta-subtitle').textContent = 'Error loading summary.json — run R/02_global_fx_pipeline.R first.';
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

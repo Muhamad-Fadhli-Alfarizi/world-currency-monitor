@@ -1,0 +1,56 @@
+name: Daily Global FX ARIMA-SPC Update
+
+on:
+  schedule:
+    # Run daily at 02:00 UTC (09:00 WIB) to refresh spot rates, refit ARIMA models & SPC I-Charts
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-global-fx:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up R (with Posit RSPM binaries for fast install)
+        uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.4'
+          use-public-rspm: true
+
+      - name: Install R packages (forecast, tseries, lmtest, jsonlite)
+        run: |
+          Rscript -e 'install.packages(c("forecast", "tseries", "lmtest", "jsonlite"))'
+
+      - name: Fetch latest daily FX rates (150+ sovereign fiat currencies)
+        env:
+          XE_ACCOUNT_ID: ${{ secrets.XE_ACCOUNT_ID }}
+          XE_API_KEY: ${{ secrets.XE_API_KEY }}
+        run: |
+          python3 scripts/fetch_global_fx.py
+
+      - name: Run automated R ARIMA-SPC engine & export dashboard JSONs
+        run: |
+          Rscript R/02_global_fx_pipeline.R
+
+      - name: Commit & push daily updated forecasts and SPC alerts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/global_fx_history.csv data/currency_meta.json docs/data/
+          if git diff --staged --quiet; then
+            echo "No new FX updates to commit."
+          else
+            DATE_UTC=$(date -u +"%Y-%m-%d")
+            git commit -m "data: daily global FX ARIMA-SPC update (${DATE_UTC})"
+            git push
+          fi

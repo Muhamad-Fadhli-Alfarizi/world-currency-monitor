@@ -3,8 +3,12 @@
 **An Integrated ARIMA–Control Chart (SPC) Early-Warning Framework**
 
 [![R](https://img.shields.io/badge/R-4.5%2B-14534B?style=flat-square&logo=r&logoColor=white)](https://www.r-project.org/)
+[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-151%20Currencies-22C55E?style=flat-square&logo=githubpages&logoColor=0F172A)](https://muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart/)
 [![Conference](https://img.shields.io/badge/Seminar%20Nasional%20Statistika%20XIV-2026-C2742A?style=flat-square)](http://prosiding.statistics.unpad.ac.id)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3B9C8D?style=flat-square)](./LICENSE)
+
+> **Live Interactive Global Dashboard:** [muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart](https://muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart/)
+> Automatically refits ARIMA models and Residual I-Charts across **151 sovereign fiat currencies every day** via GitHub Actions, projecting **30 trading days ahead** with real-time `±2σ` / `±3σ` out-of-control alerts.
 
 This repository implements and extends the statistical modeling pipeline from *"Deteksi Sinyal Out-of-Control pada Peramalan Nilai Tukar Melalui Pendekatan ARIMA-Control Chart"* (Seminar Nasional Statistika XIV, 2026 — Department of Statistics, Universitas Padjadjaran).
 
@@ -147,46 +151,64 @@ In-sample `MAPE = 0.17%` measures historical fit, not predictive generalization.
 
 ---
 
-## 6. Repository Structure & Reproducibility
+## 6. Global Daily Surveillance Dashboard Extension (151 Currencies)
+
+Beyond the core IDR/USD conference paper, this repository powers a **zero-server, auto-updating Global FX Surveillance Dashboard** hosted on GitHub Pages (`docs/`):
+
+- **Daily Automation (`.github/workflows/daily-fx-update.yml`):** Runs automatically at `02:00 UTC` every day to pull the latest USD-quoted global FX snapshot via `fawazahmed0/currency-api` (jsDelivr CDN + Cloudflare fallback) across business days (Mon–Fri, preventing weekend carry-forward flat-line distortion). An optional **XE.com Commercial Currency Data API adapter** is built into `scripts/fetch_global_fx.py` and activates automatically if `XE_ACCOUNT_ID` and `XE_API_KEY` secrets are configured.
+- **Automated Statistical Guardrails (`R/02_global_fx_pipeline.R`):**
+  - **Pegged/Fixed Currency Guard:** Detects near-zero-variance regimes ($\text{CV} < 0.05\%$, e.g., AED, SAR, QAR, BHD) and isolates them from SPC to prevent zero-division distortion.
+  - **Adaptive Variance Stabilization:** Applies Box–Cox screening per currency—automatically switching to bias-adjusted log transformation ($\lambda = 0$) when $\lambda < 0.35$ so high-volatility currencies maintain strictly positive prediction bands.
+  - **Dynamic Daily Refit & Robust SPC:** Re-selects `auto.arima()` orders daily across a rolling ~136 business-day window, monitors innovation residuals with a Moving-Range I-Chart ($\hat{\sigma} = \overline{MR}/d_2$) at dual `±2σ` / `±3σ` thresholds, forecasts **30 trading days ahead**, and benchmarks every active model on a strict **14-day 1-step-ahead rolling OOS holdout** against Random Walk with Drift.
+- **Anti-Slop Interactive UI (`docs/index.html`):** Built as a fast static App Shell with Apache ECharts canvases, Dark/Light theme parity, instant search across 151 currencies (`/` shortcut), OOC severity sorting, accessible non-color-only markers (`●` / `◆` / `▲`), and full diagnostic/forecast evidence tables.
+
+---
+
+## 7. Repository Structure & Reproducibility
 
 ```text
 idr-usd-arima-control-chart/
+├── .github/workflows/
+│   └── daily-fx-update.yml                 # Daily 02:00 UTC cron: fetch -> R refit -> commit -> Pages
+├── scripts/
+│   └── fetch_global_fx.py                  # Daily global FX ingestion (151 ISO fiat + optional XE API)
 ├── data/
-│   └── idr-usd.csv                         # 148 daily IDR/USD observations (Jan 1 – May 28, 2026)
+│   ├── idr-usd.csv                         # Paper dataset: 148 daily IDR/USD obs (Jan 1 – May 28, 2026)
+│   ├── global_fx_history.csv               # Rolling ~136 business-day global FX history (auto-updated)
+│   └── currency_meta.json                  # ISO-4217 names, regions, & ingestion metadata
 ├── R/
-│   └── 01_arima_control_chart.R            # End-to-end reproducible pipeline (stats, backtest, 300-DPI plots)
+│   ├── 01_arima_control_chart.R            # Paper reproduction + IDR/USD extensions & 300-DPI figures
+│   └── 02_global_fx_pipeline.R             # Automated 151-currency ARIMA + SPC engine -> JSON exports
+├── docs/                                   # GitHub Pages root (Live Dashboard)
+│   ├── index.html                          # Interactive ECharts FX Surveillance Dashboard
+│   └── data/
+│       ├── summary.json                    # Global KPIs & 151-currency watchlist feed
+│       └── currencies/<CODE>.json          # Per-currency history, 30d forecast, SPC & diagnostics
 ├── outputs/
-│   ├── figures/
-│   │   ├── 01_series_and_stationarity.png  # Raw level vs. 1st difference (ADF & KPSS verified)
-│   │   ├── 02_naive_vs_residual_ichart.png # Proof of why raw SPC fails vs. residual I-Chart
-│   │   ├── 03_residual_ichart_dual_limits.png # Dual ±2σ / ±3σ I-Chart with all 9 OOC dates
-│   │   ├── 04_forecast_30day.png           # 30-day ARIMA(0,1,3)+Drift forecast with 80%/95% PI
-│   │   └── 05_oos_backtest.png             # 30-day holdout & 1-step rolling out-of-sample backtest
-│   └── tables/
-│       ├── descriptive_stats.csv
-│       ├── model_comparison.csv
-│       ├── parameter_estimates.csv
-│       ├── diagnostics_summary.csv
-│       ├── ooc_signals.csv
-│       ├── forecast_30d.csv
-│       └── oos_backtest_metrics.csv
+│   ├── figures/                            # 5 publication-grade 300-DPI PNG charts (paper study)
+│   └── tables/                             # 7 reproducible CSV tables (paper study)
 ├── LICENSE
 └── README.md
 ```
 
 ### How to Reproduce
 
-1. Ensure **R (≥ 4.2)** is installed with the following CRAN packages:
+1. Ensure **R (≥ 4.2)** and **Python 3.10+** are installed, with the following CRAN packages:
    ```r
-   install.packages(c("forecast", "tseries", "lmtest", "ggplot2", "scales", "qcc"))
+   install.packages(c("forecast", "tseries", "lmtest", "ggplot2", "scales", "qcc", "jsonlite"))
    ```
-2. Clone the repository and run the full pipeline from the repository root:
+2. Reproduce the **IDR/USD paper study & 300-DPI figures**:
    ```bash
    git clone https://github.com/Muhamad-Fadhli-Alfarizi/idr-usd-arima-control-chart.git
    cd idr-usd-arima-control-chart
    Rscript R/01_arima_control_chart.R
    ```
-   All summary tables (`outputs/tables/*.csv`) and 300-DPI figures (`outputs/figures/*.png`) will be regenerated deterministically.
+3. Refresh the **151-currency global dashboard data** locally and preview:
+   ```bash
+   python scripts/fetch_global_fx.py
+   Rscript R/02_global_fx_pipeline.R
+   python -m http.server 8000 --directory docs
+   ```
 
 ---
 

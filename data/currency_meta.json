@@ -1,0 +1,615 @@
+{
+  "provider": "fawazahmed0/currency-api (jsDelivr CDN)",
+  "base_currency": "USD",
+  "updated_at_utc": "2026-12-22T16:02:52Z",
+  "start_date": "2026-06-15",
+  "end_date": "2026-12-22",
+  "n_business_days": 136,
+  "n_currencies": 151,
+  "currencies": {
+    "AED": {
+      "name": "UAE Dirham",
+      "region": "Middle East & Africa"
+    },
+    "AFN": {
+      "name": "Afghan Afghani",
+      "region": "Asia-Pacific"
+    },
+    "ALL": {
+      "name": "Albanian Lek",
+      "region": "Europe"
+    },
+    "AMD": {
+      "name": "Armenian Dram",
+      "region": "Europe"
+    },
+    "ANG": {
+      "name": "Netherlands Antillean Guilder",
+      "region": "Americas"
+    },
+    "AOA": {
+      "name": "Angolan Kwanza",
+      "region": "Middle East & Africa"
+    },
+    "ARS": {
+      "name": "Argentine Peso",
+      "region": "Americas"
+    },
+    "AUD": {
+      "name": "Australian Dollar",
+      "region": "Asia-Pacific"
+    },
+    "AWG": {
+      "name": "Aruban Florin",
+      "region": "Americas"
+    },
+    "AZN": {
+      "name": "Azerbaijani Manat",
+      "region": "Europe"
+    },
+    "BAM": {
+      "name": "Bosnia-Herzegovina Mark",
+      "region": "Europe"
+    },
+    "BBD": {
+      "name": "Barbadian Dollar",
+      "region": "Americas"
+    },
+    "BDT": {
+      "name": "Bangladeshi Taka",
+      "region": "Asia-Pacific"
+    },
+    "BGN": {
+      "name": "Bulgarian Lev",
+      "region": "Europe"
+    },
+    "BHD": {
+      "name": "Bahraini Dinar",
+      "region": "Middle East & Africa"
+    },
+    "BIF": {
+      "name": "Burundian Franc",
+      "region": "Middle East & Africa"
+    },
+    "BMD": {
+      "name": "Bermudian Dollar",
+      "region": "Americas"
+    },
+    "BND": {
+      "name": "Brunei Dollar",
+      "region": "Asia-Pacific"
+    },
+    "BOB": {
+      "name": "Bolivian Boliviano",
+      "region": "Americas"
+    },
+    "BRL": {
+      "name": "Brazilian Real",
+      "region": "Americas"
+    },
+    "BSD": {
+      "name": "Bahamian Dollar",
+      "region": "Americas"
+    },
+    "BTN": {
+      "name": "Bhutanese Ngultrum",
+      "region": "Asia-Pacific"
+    },
+    "BWP": {
+      "name": "Botswana Pula",
+      "region": "Middle East & Africa"
+    },
+    "BYN": {
+      "name": "Belarusian Ruble",
+      "region": "Europe"
+    },
+    "BZD": {
+      "name": "Belize Dollar",
+      "region": "Americas"
+    },
+    "CAD": {
+      "name": "Canadian Dollar",
+      "region": "Americas"
+    },
+    "CDF": {
+      "name": "Congolese Franc",
+      "region": "Middle East & Africa"
+    },
+    "CHF": {
+      "name": "Swiss Franc",
+      "region": "Europe"
+    },
+    "CLP": {
+      "name": "Chilean Peso",
+      "region": "Americas"
+    },
+    "CNY": {
+      "name": "Chinese Yuan Renminbi",
+      "region": "Asia-Pacific"
+    },
+    "COP": {
+      "name": "Colombian Peso",
+      "region": "Americas"
+    },
+    "CRC": {
+      "name": "Costa Rican Colon",
+      "region": "Americas"
+    },
+    "CUP": {
+      "name": "Cuban Peso",
+      "region": "Americas"
+    },
+    "CVE": {
+      "name": "Cape Verdean Escudo",
+      "region": "Middle East & Africa"
+    },
+    "CZK": {
+      "name": "Czech Koruna",
+      "region": "Europe"
+    },
+    "DJF": {
+      "name": "Djiboutian Franc",
+      "region": "Middle East & Africa"
+    },
+    "DKK": {
+      "name": "Danish Krone",
+      "region": "Europe"
+    },
+    "DOP": {
+      "name": "Dominican Peso",
+      "region": "Americas"
+    },
+    "DZD": {
+      "name": "Algerian Dinar",
+      "region": "Middle East & Africa"
+    },
+    "EGP": {
+      "name": "Egyptian Pound",
+      "region": "Middle East & Africa"
+    },
+    "ERN": {
+      "name": "Eritrean Nakfa",
+      "region": "Middle East & Africa"
+    },
+    "ETB": {
+      "name": "Ethiopian Birr",
+      "region": "Middle East & Africa"
+    },
+    "EUR": {
+      "name": "Euro",
+      "region": "Europe"
+    },
+    "FJD": {
+      "name": "Fijian Dollar",
+      "region": "Asia-Pacific"
+    },
+    "FKP": {
+      "name": "Falkland Islands Pound",
+      "region": "Americas"
+    },
+    "GBP": {
+      "name": "British Pound Sterling",
+      "region": "Europe"
+    },
+    "GEL": {
+      "name": "Georgian Lari",
+      "region": "Europe"
+    },
+    "GHS": {
+      "name": "Ghanaian Cedi",
+      "region": "Middle East & Africa"
+    },
+    "GIP": {
+      "name": "Gibraltar Pound",
+      "region": "Europe"
+    },
+    "GMD": {
+      "name": "Gambian Dalasi",
+      "region": "Middle East & Africa"
+    },
+    "GNF": {
+      "name": "Guinean Franc",
+      "region": "Middle East & Africa"
+    },
+    "GTQ": {
+      "name": "Guatemalan Quetzal",
+      "region": "Americas"
+    },
+    "GYD": {
+      "name": "Guyanese Dollar",
+      "region": "Americas"
+    },
+    "HKD": {
+      "name": "Hong Kong Dollar",
+      "region": "Asia-Pacific"
+    },
+    "HNL": {
+      "name": "Honduran Lempira",
+      "region": "Americas"
+    },
+    "HTG": {
+      "name": "Haitian Gourde",
+      "region": "Americas"
+    },
+    "HUF": {
+      "name": "Hungarian Forint",
+      "region": "Europe"
+    },
+    "IDR": {
+      "name": "Indonesian Rupiah",
+      "region": "Asia-Pacific"
+    },
+    "ILS": {
+      "name": "Israeli New Shekel",
+      "region": "Middle East & Africa"
+    },
+    "INR": {
+      "name": "Indian Rupee",
+      "region": "Asia-Pacific"
+    },
+    "IQD": {
+      "name": "Iraqi Dinar",
+      "region": "Middle East & Africa"
+    },
+    "IRR": {
+      "name": "Iranian Rial",
+      "region": "Middle East & Africa"
+    },
+    "ISK": {
+      "name": "Icelandic Krona",
+      "region": "Europe"
+    },
+    "JMD": {
+      "name": "Jamaican Dollar",
+      "region": "Americas"
+    },
+    "JOD": {
+      "name": "Jordanian Dinar",
+      "region": "Middle East & Africa"
+    },
+    "JPY": {
+      "name": "Japanese Yen",
+      "region": "Asia-Pacific"
+    },
+    "KES": {
+      "name": "Kenyan Shilling",
+      "region": "Middle East & Africa"
+    },
+    "KGS": {
+      "name": "Kyrgystani Som",
+      "region": "Asia-Pacific"
+    },
+    "KHR": {
+      "name": "Cambodian Riel",
+      "region": "Asia-Pacific"
+    },
+    "KMF": {
+      "name": "Comorian Franc",
+      "region": "Middle East & Africa"
+    },
+    "KRW": {
+      "name": "South Korean Won",
+      "region": "Asia-Pacific"
+    },
+    "KWD": {
+      "name": "Kuwaiti Dinar",
+      "region": "Middle East & Africa"
+    },
+    "KYD": {
+      "name": "Cayman Islands Dollar",
+      "region": "Americas"
+    },
+    "KZT": {
+      "name": "Kazakhstani Tenge",
+      "region": "Asia-Pacific"
+    },
+    "LAK": {
+      "name": "Lao Kip",
+      "region": "Asia-Pacific"
+    },
+    "LBP": {
+      "name": "Lebanese Pound",
+      "region": "Middle East & Africa"
+    },
+    "LKR": {
+      "name": "Sri Lankan Rupee",
+      "region": "Asia-Pacific"
+    },
+    "LRD": {
+      "name": "Liberian Dollar",
+      "region": "Middle East & Africa"
+    },
+    "LSL": {
+      "name": "Lesotho Loti",
+      "region": "Middle East & Africa"
+    },
+    "LYD": {
+      "name": "Libyan Dinar",
+      "region": "Middle East & Africa"
+    },
+    "MAD": {
+      "name": "Moroccan Dirham",
+      "region": "Middle East & Africa"
+    },
+    "MDL": {
+      "name": "Moldovan Leu",
+      "region": "Europe"
+    },
+    "MGA": {
+      "name": "Malagasy Ariary",
+      "region": "Middle East & Africa"
+    },
+    "MKD": {
+      "name": "Macedonian Denar",
+      "region": "Europe"
+    },
+    "MMK": {
+      "name": "Myanmar Kyat",
+      "region": "Asia-Pacific"
+    },
+    "MNT": {
+      "name": "Mongolian Tugrik",
+      "region": "Asia-Pacific"
+    },
+    "MOP": {
+      "name": "Macanese Pataca",
+      "region": "Asia-Pacific"
+    },
+    "MRU": {
+      "name": "Mauritanian Ouguiya",
+      "region": "Middle East & Africa"
+    },
+    "MUR": {
+      "name": "Mauritian Rupee",
+      "region": "Middle East & Africa"
+    },
+    "MVR": {
+      "name": "Maldivian Rufiyaa",
+      "region": "Asia-Pacific"
+    },
+    "MWK": {
+      "name": "Malawian Kwacha",
+      "region": "Middle East & Africa"
+    },
+    "MXN": {
+      "name": "Mexican Peso",
+      "region": "Americas"
+    },
+    "MYR": {
+      "name": "Malaysian Ringgit",
+      "region": "Asia-Pacific"
+    },
+    "MZN": {
+      "name": "Mozambican Metical",
+      "region": "Middle East & Africa"
+    },
+    "NAD": {
+      "name": "Namibian Dollar",
+      "region": "Middle East & Africa"
+    },
+    "NGN": {
+      "name": "Nigerian Naira",
+      "region": "Middle East & Africa"
+    },
+    "NIO": {
+      "name": "Nicaraguan Cordoba",
+      "region": "Americas"
+    },
+    "NOK": {
+      "name": "Norwegian Krone",
+      "region": "Europe"
+    },
+    "NPR": {
+      "name": "Nepalese Rupee",
+      "region": "Asia-Pacific"
+    },
+    "NZD": {
+      "name": "New Zealand Dollar",
+      "region": "Asia-Pacific"
+    },
+    "OMR": {
+      "name": "Omani Rial",
+      "region": "Middle East & Africa"
+    },
+    "PAB": {
+      "name": "Panamanian Balboa",
+      "region": "Americas"
+    },
+    "PEN": {
+      "name": "Peruvian Sol",
+      "region": "Americas"
+    },
+    "PGK": {
+      "name": "Papua New Guinean Kina",
+      "region": "Asia-Pacific"
+    },
+    "PHP": {
+      "name": "Philippine Peso",
+      "region": "Asia-Pacific"
+    },
+    "PKR": {
+      "name": "Pakistani Rupee",
+      "region": "Asia-Pacific"
+    },
+    "PLN": {
+      "name": "Polish Zloty",
+      "region": "Europe"
+    },
+    "PYG": {
+      "name": "Paraguayan Guarani",
+      "region": "Americas"
+    },
+    "QAR": {
+      "name": "Qatari Riyal",
+      "region": "Middle East & Africa"
+    },
+    "RON": {
+      "name": "Romanian Leu",
+      "region": "Europe"
+    },
+    "RSD": {
+      "name": "Serbian Dinar",
+      "region": "Europe"
+    },
+    "RUB": {
+      "name": "Russian Ruble",
+      "region": "Europe"
+    },
+    "RWF": {
+      "name": "Rwandan Franc",
+      "region": "Middle East & Africa"
+    },
+    "SAR": {
+      "name": "Saudi Riyal",
+      "region": "Middle East & Africa"
+    },
+    "SBD": {
+      "name": "Solomon Islands Dollar",
+      "region": "Asia-Pacific"
+    },
+    "SCR": {
+      "name": "Seychellois Rupee",
+      "region": "Middle East & Africa"
+    },
+    "SDG": {
+      "name": "Sudanese Pound",
+      "region": "Middle East & Africa"
+    },
+    "SEK": {
+      "name": "Swedish Krona",
+      "region": "Europe"
+    },
+    "SGD": {
+      "name": "Singapore Dollar",
+      "region": "Asia-Pacific"
+    },
+    "SHP": {
+      "name": "Saint Helena Pound",
+      "region": "Middle East & Africa"
+    },
+    "SLE": {
+      "name": "Sierra Leonean Leone (New)",
+      "region": "Middle East & Africa"
+    },
+    "SLL": {
+      "name": "Sierra Leonean Leone",
+      "region": "Middle East & Africa"
+    },
+    "SOS": {
+      "name": "Somali Shilling",
+      "region": "Middle East & Africa"
+    },
+    "SRD": {
+      "name": "Surinamese Dollar",
+      "region": "Americas"
+    },
+    "SSP": {
+      "name": "South Sudanese Pound",
+      "region": "Middle East & Africa"
+    },
+    "STN": {
+      "name": "Sao Tome & Principe Dobra",
+      "region": "Middle East & Africa"
+    },
+    "SZL": {
+      "name": "Swazi Lilangeni",
+      "region": "Middle East & Africa"
+    },
+    "THB": {
+      "name": "Thai Baht",
+      "region": "Asia-Pacific"
+    },
+    "TJS": {
+      "name": "Tajikistani Somoni",
+      "region": "Asia-Pacific"
+    },
+    "TMT": {
+      "name": "Turkmenistani Manat",
+      "region": "Asia-Pacific"
+    },
+    "TND": {
+      "name": "Tunisian Dinar",
+      "region": "Middle East & Africa"
+    },
+    "TOP": {
+      "name": "Tongan Pa'anga",
+      "region": "Asia-Pacific"
+    },
+    "TRY": {
+      "name": "Turkish Lira",
+      "region": "Europe"
+    },
+    "TTD": {
+      "name": "Trinidad & Tobago Dollar",
+      "region": "Americas"
+    },
+    "TWD": {
+      "name": "New Taiwan Dollar",
+      "region": "Asia-Pacific"
+    },
+    "TZS": {
+      "name": "Tanzanian Shilling",
+      "region": "Middle East & Africa"
+    },
+    "UAH": {
+      "name": "Ukrainian Hryvnia",
+      "region": "Europe"
+    },
+    "UGX": {
+      "name": "Ugandan Shilling",
+      "region": "Middle East & Africa"
+    },
+    "UYU": {
+      "name": "Uruguayan Peso",
+      "region": "Americas"
+    },
+    "UZS": {
+      "name": "Uzbekistani Som",
+      "region": "Asia-Pacific"
+    },
+    "VES": {
+      "name": "Venezuelan Bolivar",
+      "region": "Americas"
+    },
+    "VND": {
+      "name": "Vietnamese Dong",
+      "region": "Asia-Pacific"
+    },
+    "VUV": {
+      "name": "Vanuatu Vatu",
+      "region": "Asia-Pacific"
+    },
+    "WST": {
+      "name": "Samoan Tala",
+      "region": "Asia-Pacific"
+    },
+    "XAF": {
+      "name": "Central African CFA Franc",
+      "region": "Middle East & Africa"
+    },
+    "XCD": {
+      "name": "East Caribbean Dollar",
+      "region": "Americas"
+    },
+    "XOF": {
+      "name": "West African CFA Franc",
+      "region": "Middle East & Africa"
+    },
+    "XPF": {
+      "name": "CFP Franc",
+      "region": "Asia-Pacific"
+    },
+    "YER": {
+      "name": "Yemeni Rial",
+      "region": "Middle East & Africa"
+    },
+    "ZAR": {
+      "name": "South African Rand",
+      "region": "Middle East & Africa"
+    },
+    "ZMW": {
+      "name": "Zambian Kwacha",
+      "region": "Middle East & Africa"
+    }
+  }
+}
