@@ -758,7 +758,7 @@
     </section>
   </main>
 
-  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 pb-20 mt-4 border-t border-pine/15 dark:border-verdigris/15 text-xs flex flex-wrap items-center justify-between gap-3 text-pine-900/65 dark:text-mist/65">
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 mt-4 border-t border-pine/15 dark:border-verdigris/15 text-xs flex flex-wrap items-center justify-between gap-3 text-pine-900/65 dark:text-mist/65">
     <div class="flex items-center gap-2">
       <span class="brand-f text-lg text-pine dark:text-verdigris">f</span>
       <span>Built by <strong class="text-pine-950 dark:text-alabaster">Muhamad Fadhli Alfarizi</strong> · Department of Statistics, Universitas Padjadjaran</span>
@@ -934,7 +934,6 @@
 
         if (state.summary) renderGlobalNarrative();
         if (state.currentDetail) renderDetail(state.currentDetail);
-        if (window.FX_BOT_SYNC_LANG) window.FX_BOT_SYNC_LANG();
       }
 
       /* ---------- Auto-Generated Global Market Pulse Narrative ---------- */
@@ -1711,16 +1710,8 @@
         }
       }
 
-      window.FX_PULSE_API = {
-        getSummary: () => state.summary,
-        getSelectedDetail: () => state.currentDetail,
-        getLang: () => state.lang,
-        selectCurrency: (code, scroll) => selectCurrency(code, scroll)
-      };
-
       boot();
     })();
   </script>
-  <script src="fx-bot.js"></script>
 </body>
 </html>
