@@ -15,6 +15,8 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -278,91 +280,122 @@
 
   <main id="top" class="flex-1">
 
-    <!-- ==================== 01. ARCHITECTURAL CURRENCY HERO (PORTFOLIO-INSPIRED) ==================== -->
-    <section id="overview" class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-6 space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+    <!-- ==================== 01. ARCHITECTURAL CURRENCY HERO + 3D INTERACTIVE GLOBE ==================== -->
+    <section id="overview" class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-6 space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch">
 
-        <!-- Left Editorial Copy (7 cols) -->
-        <div class="lg:col-span-7 space-y-5">
-          <div class="flex flex-wrap items-center gap-2.5 text-xs">
-            <span class="font-mono-tabular text-[11px] uppercase tracking-[0.22em] font-semibold text-ochre-600 dark:text-ochre-300">
-              01 · global currency observatory
-            </span>
-            <span class="text-pine/30 dark:text-verdigris/30">|</span>
-            <span id="hero-updated-pill" class="font-mono-tabular text-[11px] text-pine-900/65 dark:text-mist/70">
-              Updated daily via R + GitHub Actions
-            </span>
-          </div>
-
-          <h1 class="font-display text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-[-0.03em] leading-[0.98] text-pine-950 dark:text-alabaster">
-            <span id="hero-h1-line1" class="block">Forecasting the world's</span>
-            <span id="hero-h1-line2" class="block text-ochre-600 dark:text-ochre-300">currencies, spotting shocks<span class="text-pine dark:text-verdigris">.</span></span>
-          </h1>
-
-          <p id="hero-subtitle" class="text-sm sm:text-base text-pine-900/80 dark:text-mist/80 leading-relaxed max-w-2xl">
-            Setiap hari, sistem ini memodelkan ulang 151 mata uang dunia dengan ARIMA untuk memproyeksikan arah kurs 30 hari bursa ke depan, lalu memantau residualnya dengan Peta Kendali (SPC) agar lonjakan abnormal langsung terbaca—lengkap dengan penjelasan yang mudah dipahami.
-          </p>
-
-          <!-- Primary CTA & Quick Currency Jump Strip -->
-          <div class="flex flex-wrap items-center gap-2.5 pt-1">
-            <a href="#desk" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-pine hover:bg-pine-700 dark:bg-verdigris dark:hover:bg-alabaster text-alabaster dark:text-pine-950 transition shadow-sm">
-              <span id="cta-explore">Buka Meja Analisis</span>
-              <i data-lucide="arrow-down" class="w-4 h-4"></i>
-            </a>
-            <a href="https://github.com/Muhamad-Fadhli-Alfarizi/idr-usd-arima-control-chart" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-pine/20 dark:border-verdigris/25 bg-white/85 dark:bg-pine-900 hover:border-ochre transition">
-              <i data-lucide="github" class="w-4 h-4"></i>
-              <span>GitHub Repo</span>
-            </a>
-            <button type="button" id="btn-jump-top-alert"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-ochre/35 dark:border-ochre-300/35 bg-ochre/10 dark:bg-ochre/15 text-ochre-700 dark:text-ochre-300 hover:bg-ochre/20 transition cursor-pointer">
-              <i data-lucide="zap" class="w-3.5 h-3.5"></i>
-              <span id="cta-top-alert">Lihat Anomali Terbesar Hari Ini</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Right Currency-Themed Architectural Collage Card (5 cols) -->
-        <div class="lg:col-span-5">
-          <div class="relative rounded-2xl border border-pine/15 dark:border-verdigris/20 bg-white/95 dark:bg-pine-900/95 p-5 sm:p-6 shadow-sm overflow-hidden space-y-5">
-            <!-- Architectural Currency Monogram Collage Strip -->
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <button type="button" data-quick-code="IDR" class="hero-coin w-10 h-10 rounded-xl bg-pine text-alabaster font-display font-extrabold text-sm flex items-center justify-center shadow-sm hover:-translate-y-0.5 transition cursor-pointer" title="Indonesian Rupiah (IDR)">Rp</button>
-                <button type="button" data-quick-code="EUR" class="hero-coin w-10 h-10 rounded-xl bg-ochre-600 text-alabaster font-display font-extrabold text-base flex items-center justify-center shadow-sm hover:-translate-y-0.5 transition cursor-pointer" title="Euro (EUR)">€</button>
-                <button type="button" data-quick-code="JPY" class="hero-coin w-10 h-10 rounded-xl bg-pine-950 dark:bg-pine-800 text-verdigris font-display font-extrabold text-base flex items-center justify-center shadow-sm hover:-translate-y-0.5 transition cursor-pointer" title="Japanese Yen (JPY)">¥</button>
-                <button type="button" data-quick-code="GBP" class="hero-coin w-10 h-10 rounded-xl bg-mist dark:bg-pine-800 text-pine-950 dark:text-alabaster border border-pine/15 dark:border-verdigris/25 font-display font-extrabold text-base flex items-center justify-center hover:-translate-y-0.5 transition cursor-pointer" title="British Pound (GBP)">£</button>
-                <button type="button" data-quick-code="SGD" class="hero-coin w-10 h-10 rounded-xl bg-mist dark:bg-pine-800 text-pine-950 dark:text-alabaster border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-bold text-xs flex items-center justify-center hover:-translate-y-0.5 transition cursor-pointer" title="Singapore Dollar (SGD)">S$</button>
-              </div>
-              <span class="font-mono-tabular text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-mist dark:bg-pine-800 text-pine dark:text-verdigris font-semibold">
-                BASE · USD
+        <!-- Left Editorial Copy + Daily Market Pulse (6 cols) -->
+        <div class="lg:col-span-6 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center gap-2.5 text-xs">
+              <span class="font-mono-tabular text-[11px] uppercase tracking-[0.22em] font-semibold text-ochre-600 dark:text-ochre-300">
+                01 · global currency observatory
+              </span>
+              <span class="text-pine/30 dark:text-verdigris/30">|</span>
+              <span id="hero-updated-pill" class="font-mono-tabular text-[11px] text-pine-900/65 dark:text-mist/70">
+                Updated daily via R + GitHub Actions
               </span>
             </div>
 
-            <!-- Auto-Generated Daily Global Market Pulse Narrative -->
-            <div class="space-y-2 pt-3 border-t border-pine/10 dark:border-verdigris/15">
-              <div class="flex items-center justify-between">
-                <span id="pulse-card-label" class="font-mono-tabular text-[10px] uppercase tracking-wider font-bold text-ochre-600 dark:text-ochre-300">Ringkasan Pasar Valas Hari Ini</span>
-                <span id="pulse-date" class="font-mono-tabular text-[11px] text-pine-900/60 dark:text-mist/60">—</span>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-[52px] font-extrabold tracking-[-0.03em] leading-[0.98] text-pine-950 dark:text-alabaster">
+              <span id="hero-h1-line1" class="block">Forecasting the world's</span>
+              <span id="hero-h1-line2" class="block text-ochre-600 dark:text-ochre-300">currencies, spotting shocks<span class="text-pine dark:text-verdigris">.</span></span>
+            </h1>
+
+            <p id="hero-subtitle" class="text-sm sm:text-[15px] text-pine-900/80 dark:text-mist/80 leading-relaxed max-w-xl">
+              Setiap hari, sistem ini memodelkan ulang 151 mata uang dunia dengan ARIMA untuk memproyeksikan arah kurs 30 hari bursa ke depan, lalu memantau residualnya dengan Peta Kendali (SPC) agar lonjakan abnormal langsung terbaca—lengkap dengan penjelasan yang mudah dipahami.
+            </p>
+
+            <!-- Primary CTA Strip -->
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <a href="#desk" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-pine hover:bg-pine-700 dark:bg-verdigris dark:hover:bg-alabaster text-alabaster dark:text-pine-950 transition shadow-sm">
+                <span id="cta-explore">Buka Meja Analisis</span>
+                <i data-lucide="arrow-down" class="w-4 h-4"></i>
+              </a>
+              <a href="https://github.com/Muhamad-Fadhli-Alfarizi/idr-usd-arima-control-chart" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-pine/20 dark:border-verdigris/25 bg-white/85 dark:bg-pine-900 hover:border-ochre transition">
+                <i data-lucide="github" class="w-4 h-4"></i>
+                <span>GitHub Repo</span>
+              </a>
+              <button type="button" id="btn-jump-top-alert"
+                      class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-ochre/35 dark:border-ochre-300/35 bg-ochre/10 dark:bg-ochre/15 text-ochre-700 dark:text-ochre-300 hover:bg-ochre/20 transition cursor-pointer">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                <span id="cta-top-alert">Lihat Anomali Terbesar Hari Ini</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Daily Global Market Pulse Card -->
+          <div class="rounded-2xl border border-pine/15 dark:border-verdigris/20 bg-white/95 dark:bg-pine-900/95 p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="pulse-card-label" class="font-mono-tabular text-[10px] uppercase tracking-wider font-bold text-ochre-600 dark:text-ochre-300">Ringkasan Pasar Valas Hari Ini</span>
+              <span id="pulse-date" class="font-mono-tabular text-[11px] text-pine-900/60 dark:text-mist/60">—</span>
+            </div>
+            <p id="global-pulse-narrative" class="text-xs sm:text-[13px] leading-relaxed text-pine-900/85 dark:text-mist/85">
+              Memuat ringkasan dinamika nilai tukar global terbaru...
+            </p>
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <div class="rounded-xl bg-alabaster dark:bg-pine-950 border border-pine/10 dark:border-verdigris/15 px-3 py-2">
+                <div id="mini-lbl-1" class="font-mono-tabular text-[9px] uppercase text-pine-900/55 dark:text-mist/55">Mata Uang</div>
+                <div id="mini-total" class="font-mono-tabular text-base font-bold text-pine-950 dark:text-alabaster">—</div>
               </div>
-              <p id="global-pulse-narrative" class="text-xs sm:text-[13px] leading-relaxed text-pine-900/85 dark:text-mist/85">
-                Memuat ringkasan dinamika nilai tukar global terbaru...
-              </p>
+              <button type="button" id="mini-btn-ooc" class="text-left rounded-xl bg-ochre/10 dark:bg-ochre/15 border border-ochre/25 px-3 py-2 hover:border-ochre transition cursor-pointer">
+                <div id="mini-lbl-2" class="font-mono-tabular text-[9px] uppercase text-ochre-700 dark:text-ochre-300">Anomali Hari Ini</div>
+                <div id="mini-ooc" class="font-mono-tabular text-base font-bold text-ochre-700 dark:text-ochre-300">—</div>
+              </button>
+              <div class="rounded-xl bg-verdigris/15 dark:bg-verdigris/10 border border-verdigris/25 px-3 py-2">
+                <div id="mini-lbl-3" class="font-mono-tabular text-[9px] uppercase text-pine dark:text-verdigris">Lolos White Noise</div>
+                <div id="mini-wn" class="font-mono-tabular text-base font-bold text-pine dark:text-verdigris">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive 3D WebGL Cartographic Globe Stage (6 cols) -->
+        <div class="lg:col-span-6 flex">
+          <div class="relative w-full rounded-2xl border border-pine/15 dark:border-verdigris/20 bg-white/95 dark:bg-pine-900/95 shadow-sm overflow-hidden flex flex-col justify-between min-h-[420px] sm:min-h-[465px]">
+            <!-- Top Globe HUD: Active Country Lock & Spin Controls -->
+            <div class="relative z-10 px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-ochre-600 dark:bg-verdigris shrink-0"></span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span id="globe-hud-pair" class="font-mono-tabular text-xs font-bold text-pine-950 dark:text-alabaster">USD → IDR</span>
+                    <span id="globe-hud-loc" class="text-xs text-pine-900/70 dark:text-mist/75 truncate">Jakarta, Indonesia</span>
+                  </div>
+                  <div id="globe-hud-coords" class="font-mono-tabular text-[10px] text-pine-900/55 dark:text-mist/55">6.2°S, 106.8°E · Drag or click any pin</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="globe-refocus-btn" title="Rotate globe to selected currency"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-mono-tabular font-semibold border border-pine/15 dark:border-verdigris/25 bg-alabaster dark:bg-pine-950 hover:border-ochre transition cursor-pointer">
+                  <i data-lucide="crosshair" class="w-3 h-3 text-ochre-600 dark:text-ochre-300"></i>
+                  <span>Focus</span>
+                </button>
+                <button type="button" id="globe-spin-btn" aria-pressed="true" title="Toggle auto-rotation"
+                        class="pill-toggle inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-mono-tabular font-semibold border border-pine/15 dark:border-verdigris/25 bg-alabaster dark:bg-pine-950">
+                  <i data-lucide="orbit" class="w-3 h-3"></i>
+                  <span id="globe-spin-label">Spin</span>
+                </button>
+              </div>
             </div>
 
-            <!-- Compact 3-Stat Pulse Strip -->
-            <div class="grid grid-cols-3 gap-2.5 pt-1">
-              <div class="rounded-xl bg-alabaster dark:bg-pine-950 border border-pine/10 dark:border-verdigris/15 p-2.5">
-                <div id="mini-lbl-1" class="font-mono-tabular text-[9px] uppercase text-pine-900/55 dark:text-mist/55">Mata Uang</div>
-                <div id="mini-total" class="font-mono-tabular text-lg font-bold text-pine-950 dark:text-alabaster mt-0.5">—</div>
+            <!-- 3D Three.js WebGL Canvas Container -->
+            <div id="fx-globe-canvas" class="relative flex-1 w-full min-h-[300px] sm:min-h-[345px]" aria-label="Interactive 3D global currency map"></div>
+
+            <!-- Bottom Globe HUD: Quick Currency Coins + SPC Pin Legend -->
+            <div class="relative z-10 px-4 py-3 border-t border-pine/10 dark:border-verdigris/15 bg-alabaster/75 dark:bg-pine-950/75 backdrop-blur-sm flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-quick-code="IDR" aria-pressed="true" class="hero-coin pill-toggle px-2.5 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer" title="Fly to Indonesia (IDR)">Rp · IDR</button>
+                <button type="button" data-quick-code="EUR" aria-pressed="false" class="hero-coin pill-toggle px-2 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer" title="Fly to Eurozone (EUR)">€ EUR</button>
+                <button type="button" data-quick-code="JPY" aria-pressed="false" class="hero-coin pill-toggle px-2 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer" title="Fly to Japan (JPY)">¥ JPY</button>
+                <button type="button" data-quick-code="GBP" aria-pressed="false" class="hero-coin pill-toggle px-2 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer" title="Fly to UK (GBP)">£ GBP</button>
+                <button type="button" data-quick-code="BRL" aria-pressed="false" class="hero-coin pill-toggle hidden sm:inline-flex px-2 py-1 rounded-lg bg-white dark:bg-pine-900 border border-pine/15 dark:border-verdigris/25 font-mono-tabular font-semibold text-[11px] hover:border-ochre transition cursor-pointer" title="Fly to Brazil (BRL)">R$ BRL</button>
               </div>
-              <button type="button" id="mini-btn-ooc" class="text-left rounded-xl bg-ochre/10 dark:bg-ochre/15 border border-ochre/25 p-2.5 hover:border-ochre transition cursor-pointer">
-                <div id="mini-lbl-2" class="font-mono-tabular text-[9px] uppercase text-ochre-700 dark:text-ochre-300">Anomali Hari Ini</div>
-                <div id="mini-ooc" class="font-mono-tabular text-lg font-bold text-ochre-700 dark:text-ochre-300 mt-0.5">—</div>
-              </button>
-              <div class="rounded-xl bg-verdigris/15 dark:bg-verdigris/10 border border-verdigris/25 p-2.5">
-                <div id="mini-lbl-3" class="font-mono-tabular text-[9px] uppercase text-pine dark:text-verdigris">Lolos White Noise</div>
-                <div id="mini-wn" class="font-mono-tabular text-lg font-bold text-pine dark:text-verdigris mt-0.5">—</div>
+              <div class="flex items-center gap-2.5 font-mono-tabular text-[10px] text-pine-900/65 dark:text-mist/65">
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-pine dark:bg-verdigris"></span>Normal</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-ochre-600 dark:bg-ochre-300"></span>±2σ</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-600 dark:bg-red-400"></span>±3σ</span>
               </div>
             </div>
           </div>
@@ -766,7 +799,8 @@
     <div id="footer-runtime" class="font-mono-tabular text-[11px]">Automated Daily R Pipeline · GitHub Pages</div>
   </footer>
 
-  <!-- ==================== INTERACTIVE STORYTELLING ENGINE ==================== -->
+  <!-- ==================== 3D GLOBE + INTERACTIVE STORYTELLING ENGINE ==================== -->
+  <script src="fx-globe.js"></script>
   <script>
     (function () {
       const state = {
@@ -790,7 +824,8 @@
         simUsd: 1000,
         activeTab: 'ooc',
         fcChart: null,
-        spcChart: null
+        spcChart: null,
+        fxGlobe: null
       };
 
       const I18N = {
@@ -1146,10 +1181,26 @@
       }
 
       /* ---------- Select Currency & Render Full View ---------- */
-      async function selectCurrency(code, scrollToDesk = false) {
+      function updateGlobeHud(code, pauseSpin = false) {
+        if (!state.fxGlobe) return;
+        const geo = state.fxGlobe.focusCurrency(code, pauseSpin);
+        el('globe-hud-pair').textContent = `USD → ${code}`;
+        if (geo) {
+          el('globe-hud-loc').textContent = `${geo.city}, ${geo.country}`;
+          el('globe-hud-coords').textContent = `${geo.coordStr} · Drag or click any pin`;
+        }
+        const spinBtn = el('globe-spin-btn');
+        if (spinBtn) spinBtn.setAttribute('aria-pressed', String(state.fxGlobe.getAutoSpin()));
+      }
+
+      async function selectCurrency(code, scrollToDesk = false, pauseSpin = true) {
         state.selectedCode = code;
         applyFilters();
         if (window.location.hash !== `#${code}`) history.replaceState(null, '', `#${code}`);
+        document.querySelectorAll('.hero-coin').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.quickCode === code));
+        });
+        updateGlobeHud(code, pauseSpin);
 
         try {
           let detail = state.cache.get(code);
@@ -1527,6 +1578,18 @@
           document.documentElement.classList.toggle('dark');
           localStorage.setItem('fx-pulse-theme', isDark() ? 'dark' : 'light');
           if (state.currentDetail) renderCharts(state.currentDetail);
+          if (state.fxGlobe) state.fxGlobe.setTheme(isDark());
+        });
+
+        // 3D Globe HUD buttons (Refocus & Auto-Spin toggle)
+        el('globe-refocus-btn').addEventListener('click', () => {
+          updateGlobeHud(state.selectedCode, true);
+        });
+        el('globe-spin-btn').addEventListener('click', () => {
+          if (!state.fxGlobe) return;
+          const next = !state.fxGlobe.getAutoSpin();
+          state.fxGlobe.setAutoSpin(next);
+          el('globe-spin-btn').setAttribute('aria-pressed', String(next));
         });
 
         // Language toggle (ID / EN)
@@ -1572,17 +1635,26 @@
         el('mini-btn-ooc').addEventListener('click', () => { setFilter('ooc'); el('desk').scrollIntoView({ behavior: 'smooth' }); });
         el('kpi-btn-watch').addEventListener('click', () => { setFilter('watch'); el('desk').scrollIntoView({ behavior: 'smooth' }); });
 
+        const REGION_ANCHOR = {
+          'Asia-Pacific': 'IDR',
+          'Europe': 'EUR',
+          'Americas': 'BRL',
+          'Middle East & Africa': 'SAR'
+        };
         document.querySelectorAll('.reg-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.region = btn.dataset.region;
             document.querySelectorAll('.reg-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.region === state.region)));
             applyFilters();
+            if (state.fxGlobe && REGION_ANCHOR[state.region]) {
+              state.fxGlobe.focusCurrency(REGION_ANCHOR[state.region], false);
+            }
           });
         });
 
-        // Hero coins, ticker clicks, top alert CTA
+        // Hero coins (spin globe right in view without scrolling away!), ticker clicks, top alert CTA
         document.querySelectorAll('.hero-coin').forEach((btn) => {
-          btn.addEventListener('click', () => selectCurrency(btn.dataset.quickCode, true));
+          btn.addEventListener('click', () => selectCurrency(btn.dataset.quickCode, false));
         });
         el('currency-ticker').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-ticker-code]');
@@ -1700,10 +1772,18 @@
           renderGlobalNarrative();
           renderTicker();
 
+          // Initialize 3D WebGL Cartographic Globe
+          if (typeof window.createFXGlobe === 'function') {
+            state.fxGlobe = window.createFXGlobe('fx-globe-canvas', {
+              onSelectCurrency: (code) => selectCurrency(code, false)
+            });
+            if (state.fxGlobe) state.fxGlobe.setCurrencies(data.currencies);
+          }
+
           const hash = (window.location.hash || '').replace('#', '').toUpperCase();
           const valid = new Set(data.currencies.map((c) => c.code));
           const initial = valid.has(hash) ? hash : (valid.has('IDR') ? 'IDR' : data.currencies[0].code);
-          await selectCurrency(initial, false);
+          await selectCurrency(initial, false, false);
         } catch (err) {
           console.error('Bootstrap error:', err);
           el('global-pulse-narrative').textContent = 'Failed to load data/summary.json.';
