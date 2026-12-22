@@ -1,0 +1,8 @@
+"Evaluation_Mode","Model","RMSE","MAE","MAPE"
+"30-Day Multi-Step Holdout","ARIMA(0,1,3) with Drift (Train-fit)",249.91,209.96,1.1899
+"30-Day Multi-Step Holdout","Train auto.arima: ARIMA(0,1,3) with drift",249.91,209.96,1.1899
+"30-Day Multi-Step Holdout","Random Walk with Drift (Benchmark)",243.15,202.28,1.1462
+"30-Day Multi-Step Holdout","Naive Random Walk (Benchmark)",326.31,276.3,1.5661
+"1-Day-Ahead Rolling Origin (30 steps)","ARIMA(0,1,3) with Drift (Rolling 1-step)",48.16,35.78,0.2041
+"1-Day-Ahead Rolling Origin (30 steps)","Random Walk with Drift (Rolling 1-step)",51.2,39.99,0.228
+"1-Day-Ahead Rolling Origin (30 steps)","Naive Random Walk (Rolling 1-step)",52.88,40.43,0.2305

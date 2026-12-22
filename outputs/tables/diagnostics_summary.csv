@@ -1,0 +1,13 @@
+"Check","Statistic","DF","P_Value","Pass_5pct"
+"Normality: Kolmogorov-Smirnov (Paper)",0.0733500176326041,NA,0.403393882837779,TRUE
+"Normality: Shapiro-Wilk (Extension)",0.985718310160337,NA,0.130397367763316,TRUE
+"Normality: Jarque-Bera (Extension)",1.4809431900328,2,0.476888964023392,TRUE
+"White Noise: Box-Ljung Lag 6 (df = lag, Paper)",2.03570934091813,6,0.916385276088548,TRUE
+"White Noise: Box-Ljung Lag 12 (df = lag, Paper)",5.26542354926231,12,0.948520880093919,TRUE
+"White Noise: Box-Ljung Lag 24 (df = lag, Paper)",15.6103082108367,24,0.901625727686365,TRUE
+"White Noise: Box-Ljung Lag 6 (df = lag - 3, Adjusted)",2.03570934091813,3,0.565028275473934,TRUE
+"White Noise: Box-Ljung Lag 12 (df = lag - 3, Adjusted)",5.26542354926231,9,0.810583986514918,TRUE
+"White Noise: Box-Ljung Lag 24 (df = lag - 3, Adjusted)",15.6103082108367,21,0.79113117922132,TRUE
+"Homoscedasticity: Box-Ljung e^2 Lag 6",2.97697398579652,6,0.81173124687449,TRUE
+"Homoscedasticity: Box-Ljung e^2 Lag 12",17.6598351143477,12,0.126416218097067,TRUE
+"Homoscedasticity: Box-Ljung e^2 Lag 24",29.1439824531061,24,0.214759130443172,TRUE
