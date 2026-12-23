@@ -2677,13 +2677,14 @@ body.is-cover-open #scroll-progress {
 
 .cover-screen {
   position: relative;
-  min-height: 100dvh;
+  height: 100dvh;
+  max-height: 100dvh;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 78% 58% at 50% 82%, var(--accent-soft) 0%, transparent 72%),
+    radial-gradient(ellipse 85% 60% at 50% 92%, var(--accent-soft) 0%, transparent 72%),
     var(--bg-canvas);
   transition: opacity 0.36s var(--ease-calm), transform 0.36s var(--ease-calm);
 }
@@ -2702,15 +2703,16 @@ body.is-cover-open #scroll-progress {
     linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
     linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
   background-size: 64px 64px;
-  opacity: 0.24;
-  mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 10%, transparent 80%);
-  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 10%, transparent 80%);
+  opacity: 0.22;
+  mask-image: radial-gradient(ellipse 75% 68% at 50% 42%, #000 10%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 68% at 50% 42%, #000 10%, transparent 78%);
 }
 
 .cover-topbar {
   position: relative;
-  z-index: 10;
+  z-index: 20;
   height: 62px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2728,51 +2730,64 @@ body.is-cover-open #scroll-progress {
   gap: 0.75rem;
 }
 
+/* Centered Typography Floating Gracefully Above & In Front of Translucent Half-Globe */
 .cover-center {
   position: relative;
-  z-index: 6;
+  z-index: 12;
   width: 100%;
   max-width: 1040px;
   margin: 0 auto;
-  padding: clamp(0.85rem, 2.1vh, 1.45rem) clamp(16px, 3vw, 32px) 0;
+  padding: clamp(2.2rem, 8vh, 5.5rem) clamp(16px, 3vw, 32px) 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 0.68rem;
+  gap: 0.85rem;
+  pointer-events: none;
+}
+
+.cover-center button,
+.cover-center a,
+.cover-actions,
+.cover-telemetry {
+  pointer-events: auto;
 }
 
 .cover-kicker {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.28rem 0.8rem;
+  padding: 0.28rem 0.85rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--accent-border);
-  background: var(--bg-surface);
+  background: var(--tooltip-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   font-family: var(--font-mono);
   font-size: 0.7rem;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent-text);
 }
 
 .cover-title {
   font-family: var(--font-display);
-  font-size: clamp(2.15rem, 5vw, 3.85rem);
+  font-size: clamp(2.35rem, 5.4vw, 4.35rem);
   font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
+  letter-spacing: -0.038em;
+  line-height: 1.03;
   color: var(--text-primary);
   text-wrap: balance;
+  text-shadow: 0 2px 24px var(--bg-canvas);
   margin: 0;
 }
 
 .cover-subtitle {
   max-width: 660px;
-  font-size: clamp(0.9rem, 1.4vw, 1.02rem);
+  font-size: clamp(0.92rem, 1.45vw, 1.06rem);
   line-height: 1.5;
   color: var(--text-secondary);
+  text-shadow: 0 1px 16px var(--bg-canvas);
   margin: 0;
 }
 
@@ -2782,23 +2797,23 @@ body.is-cover-open #scroll-progress {
   justify-content: center;
   gap: 0.75rem;
   flex-wrap: wrap;
-  margin-top: 0.35rem;
+  margin-top: 0.4rem;
 }
 
 .cover-cta {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.78rem 1.65rem;
+  padding: 0.82rem 1.75rem;
   border-radius: var(--radius-pill);
   background: var(--accent-strong);
   color: var(--accent-on);
   font-family: var(--font-sans);
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   border: 1px solid var(--accent-border);
-  box-shadow: 0 10px 28px -10px rgba(20, 83, 75, 0.55);
+  box-shadow: 0 12px 30px -10px rgba(20, 83, 75, 0.58);
   cursor: pointer;
   transition: transform var(--dur-fast) var(--ease-calm), background-color var(--dur-fast) var(--ease-calm), box-shadow var(--dur-fast) var(--ease-calm);
 }
@@ -2806,7 +2821,7 @@ body.is-cover-open #scroll-progress {
 .cover-cta:hover {
   background: var(--accent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 14px 32px -10px rgba(20, 83, 75, 0.68);
+  box-shadow: 0 16px 36px -10px rgba(20, 83, 75, 0.72);
 }
 
 .cover-cta:active {
@@ -2819,10 +2834,12 @@ body.is-cover-open #scroll-progress {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem 1.25rem;
-  margin-top: 0.2rem;
-  padding: 0.42rem 1rem;
+  margin-top: 0.25rem;
+  padding: 0.44rem 1.05rem;
   border-radius: var(--radius-pill);
-  background: var(--bg-surface);
+  background: var(--tooltip-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-subtle);
   font-size: 0.76rem;
   color: var(--text-secondary);
@@ -2837,37 +2854,36 @@ body.is-cover-open #scroll-progress {
   opacity: 0.35;
 }
 
-/* Bottom-Center Interactive 3D Globe Showcase */
-.cover-globe-area {
-  position: relative;
-  z-index: 5;
-  width: 100%;
-  max-width: 960px;
-  margin: auto auto 0;
-  padding: 0.5rem clamp(12px, 3vw, 28px) clamp(14px, 2.4vh, 24px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* Massive Translucent Interactive Half-Globe Horizon (Bottom-Center Behind Text) */
+.cover-globe-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .cover-globe-frame {
-  position: relative;
-  width: 100%;
-  max-width: 760px;
-  height: clamp(310px, 46dvh, 468px);
+  --cover-globe-size: clamp(720px, 76vw, 1140px);
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--cover-globe-size) * -0.44);
+  transform: translateX(-50%);
+  width: var(--cover-globe-size);
+  height: var(--cover-globe-size);
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: auto;
 }
 
-/* Subtle futuristic orbital rings around the bottom-center globe */
 .cover-orbital-svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  opacity: 0.42;
+  opacity: 0.34;
 }
 
 .globe-mount-slot {
@@ -2893,22 +2909,46 @@ body.is-cover-open #scroll-progress {
   cursor: grabbing;
 }
 
+/* Refined Translucent Aesthetic Strictly on Cover Half-Globe (Interactive & Crisp!) */
+#cover-globe-mount #currency-globe-canvas > canvas {
+  opacity: 0.66;
+  transition: opacity 0.32s var(--ease-calm);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.88) 28%, rgba(0, 0, 0, 1) 60%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.88) 28%, rgba(0, 0, 0, 1) 60%);
+}
+
+#cover-globe-mount:hover #currency-globe-canvas > canvas,
+#cover-globe-mount:active #currency-globe-canvas > canvas {
+  opacity: 0.86;
+}
+
+/* Keep Cover half-globe clean & unobstructed (hide pin clutter & zoom stack on Cover only; kept in Full Dashboard!) */
+#cover-globe-mount .globe-pin-layer,
+#cover-globe-mount .globe-zoom-stack,
+#cover-globe-mount .globe-contact-shadow {
+  display: none !important;
+}
+
 .cover-dock {
-  position: relative;
-  z-index: 8;
+  position: absolute;
+  left: 50%;
+  bottom: clamp(14px, 2.4vh, 24px);
+  transform: translateX(-50%);
+  z-index: 20;
+  width: max-content;
+  max-width: calc(100vw - 24px);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0.55rem 0.9rem;
-  margin-top: 0.35rem;
-  padding: 0.48rem 0.85rem;
+  gap: 0.5rem 0.85rem;
+  padding: 0.46rem 0.88rem;
   border-radius: var(--radius-pill);
   background: var(--tooltip-bg);
   border: 1px solid var(--border-subtle);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-md);
 }
 
 .cover-dock__hint {
@@ -2930,8 +2970,12 @@ body.is-cover-open #scroll-progress {
 }
 
 @media (max-width: 640px) {
+  .cover-center {
+    padding-top: clamp(1.4rem, 5vh, 2.8rem);
+  }
   .cover-globe-frame {
-    height: clamp(285px, 43dvh, 380px);
+    --cover-globe-size: clamp(490px, 132vw, 660px);
+    bottom: calc(var(--cover-globe-size) * -0.45);
   }
   .cover-telemetry {
     gap: 0.35rem 0.9rem;
@@ -2941,7 +2985,8 @@ body.is-cover-open #scroll-progress {
   }
   .cover-dock {
     border-radius: var(--radius-lg);
-    padding: 0.5rem 0.65rem;
+    padding: 0.46rem 0.65rem;
+    bottom: 12px;
   }
   .cover-dock__hint {
     border-left: none;
