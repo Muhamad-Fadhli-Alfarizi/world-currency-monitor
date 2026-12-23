@@ -12,9 +12,9 @@ import {
   getGeoInfo,
   checkDataFreshness,
   statusMeta
-} from './data.js';
-import { createEditorialGlobe } from './globe.js?v=5';
-import { createForecastChart, createControlChart } from './charts.js?v=5';
+} from './data.js?v=7';
+import { createEditorialGlobe } from './globe.js?v=7';
+import { createForecastChart, createControlChart } from './charts.js?v=7';
 import {
   el,
   renderKpisAndBriefing,
@@ -25,7 +25,7 @@ import {
   renderSpotlight,
   renderSimulator,
   renderTables
-} from './ui.js?v=5';
+} from './ui.js?v=7';
 import { icon } from './icons.js';
 
 const THEME_KEY = 'currency-monitor-theme';
@@ -44,7 +44,7 @@ const state = {
   showCI: true,
   showRW: true,
   showFitted: false,
-  histWindow: 'all',
+  histWindow: '180',
   spcUnit: 'z',
   show3s: true,
   simUsd: 1000,
@@ -121,7 +121,8 @@ function renderAllCharts(d) {
   if (state.spcChart) {
     state.spcChart.render(d, {
       spcUnit: state.spcUnit,
-      show3s: state.show3s
+      show3s: state.show3s,
+      histWindow: state.histWindow
     });
   }
 }
@@ -161,7 +162,8 @@ async function selectCurrency(code, scrollToDesk = false, pauseSpin = false) {
     if (state.spcChart) {
       state.spcChart.render(detail, {
         spcUnit: state.spcUnit,
-        show3s: state.show3s
+        show3s: state.show3s,
+        histWindow: state.histWindow
       });
     }
     await yieldFrame();
@@ -412,6 +414,8 @@ function wireEvents() {
       document.querySelectorAll('.spc-unit-btn').forEach((b) => {
         b.setAttribute('aria-pressed', String(b.dataset.spcUnit === state.spcUnit));
       });
+      const toggle3s = el('toggle-3s');
+      if (toggle3s) toggle3s.classList.toggle('is-hidden', state.spcUnit !== 'z');
       if (state.currentDetail) {
         renderSpotlight(state.currentDetail, getGeoInfo(state.currentDetail.code), state);
         renderAllCharts(state.currentDetail);

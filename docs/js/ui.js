@@ -12,8 +12,8 @@ import {
   severityRank,
   buildNarratives,
   describeDriver
-} from './data.js';
-import { renderSparklineSvg } from './charts.js';
+} from './data.js?v=7';
+import { renderSparklineSvg } from './charts.js?v=7';
 
 export const el = (id) => document.getElementById(id);
 
@@ -48,30 +48,33 @@ export function renderKpisAndBriefing(summary, enriched) {
     .filter((c) => c.regime === 'active')
     .sort((a, b) => Math.abs(b.latest_z) - Math.abs(a.latest_z))[0];
 
-  el('nav-meta').textContent = `${m.total_currencies} Currencies · ${m.history_end}`;
-  el('hero-date-tag').textContent = `${m.history_end} → ${m.forecast_end}`;
+  el('nav-meta').textContent = `${m.total_currencies} Currencies · ${m.business_days}d · ${m.history_end}`;
+  el('hero-date-tag').textContent = `${m.history_start} → ${m.forecast_end} (${m.business_days}d)`;
   el('pulse-date').textContent = m.history_end;
   el('mini-total').textContent = m.total_currencies;
   el('mini-ooc').textContent = oocToday;
-  el('mini-wn').textContent = `${m.white_noise_pass_pct}%`;
+  el('mini-wn').textContent = `${m.median_oos_mape_1d ?? '—'}%`;
 
   el('global-pulse-narrative').innerHTML = `
-    Out of <strong>${m.active_models} market-driven currencies</strong> updated on <strong>${m.history_end}</strong> (${m.pegged_currencies} fixed-rate separated),
-    <strong>${oocToday} currencies triggered unusual-move alerts today</strong> (${m.today_action_alerts} critical ±3σ, ${m.today_warn_alerts} warning ±2σ).
-    The sharpest surprise was in <strong>${top.country} (${top.code})</strong> at <strong>${top.latest_z >= 0 ? '+' : ''}${top.latest_z.toFixed(2)}σ</strong>, while <strong>${m.white_noise_pass_pct}%</strong> of active models passed white-noise checks.
+    Modeled across <strong>${m.business_days} trading days (~2 years)</strong> for <strong>${m.active_models} active currencies</strong> (<strong>${m.garch_upgraded_count ?? 0}</strong> upgraded to <strong>ARIMA–GARCH-t</strong>),
+    <strong>${oocToday} currencies triggered shock alerts today</strong> (${m.today_action_alerts} critical ±3σ, ${m.today_warn_alerts} warning ±2σ, plus <strong>${m.today_ewma_alerts ?? 0} EWMA drift</strong> alerts).
+    Sharpest surprise: <strong>${top.country} (${top.code})</strong> at <strong>${top.latest_z >= 0 ? '+' : ''}${top.latest_z.toFixed(2)}σ</strong> · Median OOS MAPE: <strong>${m.median_oos_mape_1d ?? '—'}%</strong> (1d) / <strong>${m.median_oos_mape_30d ?? '—'}%</strong> (30d).
   `;
 
   // KPI Cards + Calm Count-Up + Subtle Distribution Sparklines
   animateCountUp(el('kpi-total'), m.total_currencies);
-  el('kpi-total-sub').textContent = `${m.active_models} floating · ${m.pegged_currencies} fixed · ${safeCount} safe`;
+  el('kpi-total-sub').textContent = `${m.garch_upgraded_count ?? 0} GARCH-t · ${(m.active_models - (m.garch_upgraded_count ?? 0))} ARIMA · ${m.pegged_currencies} fixed`;
 
   animateCountUp(el('kpi-today-ooc'), oocToday);
-  el('kpi-today-sub').textContent = `${m.today_action_alerts} critical · ${m.today_warn_alerts} warning`;
+  el('kpi-today-sub').textContent = `${m.today_action_alerts} critical · ${m.today_warn_alerts} warn · ${m.today_ewma_alerts ?? 0} EWMA`;
 
   animateCountUp(el('kpi-5d-watch'), m.recent_5d_alerts);
-  animateCountUp(el('kpi-wn-pass'), m.white_noise_pass_pct, '%', 1);
-  animateCountUp(el('kpi-rw-beat'), m.beats_rw_pct, '%', 1);
-  el('kpi-rw-sub').textContent = `${m.beats_rw_count} of ${m.active_models} beat baseline`;
+  animateCountUp(el('kpi-wn-pass'), m.arch_pass_pct ?? m.white_noise_pass_pct, '%', 1);
+  const wnSub = el('kpi-wn-sub');
+  if (wnSub) wnSub.textContent = `ARCH-clean · ${m.all_diag_pass_pct}% pass all 3/3`;
+
+  animateCountUp(el('kpi-rw-beat'), m.median_oos_mape_1d ?? 0, '%', 2);
+  el('kpi-rw-sub').textContent = `1d OOS MAPE · ${m.median_oos_mape_30d ?? '—'}% over 30d`;
 
   // Subtle summary sparklines derived from real cross-sectional currency metrics
   const sortedZ = enriched.filter((c) => c.regime === 'active').map((c) => Math.abs(c.latest_z || 0)).sort((a, b) => a - b);
@@ -278,11 +281,15 @@ export function renderSpotlight(d, geo, state) {
   if (d.regime === 'pegged') {
     pillsWrap.innerHTML = `<span class="micro-tag">Fixed-Rate Guard</span>`;
   } else {
+    const bt = d.backtest || {};
+    const m1 = bt.selected_mape ?? bt.arima_mape;
+    const m30 = bt.mape_30d_sel ?? bt.mape_30d_arima;
     const mk = (lbl, ok) => `<span class="micro-tag ${ok ? 'micro-tag--ok' : 'micro-tag--warn'}">${ok ? '✓' : '!'} ${lbl}</span>`;
     pillsWrap.innerHTML =
-      mk('Clean Noise', d.diagnostics.white_noise_pass) +
-      mk('Normal', d.diagnostics.normality_pass) +
-      mk('Steady Spread', d.diagnostics.homoscedastic_pass);
+      `<span class="micro-tag">1d MAPE ${m1}%</span>` +
+      (m30 !== undefined ? `<span class="micro-tag">30d MAPE ${m30}%</span>` : '') +
+      mk('White Noise', d.diagnostics.white_noise_pass) +
+      mk(d.model.garch_used ? 'ARCH-Clean' : 'Steady σ', d.diagnostics.homoscedastic_pass);
   }
 
   const narr = buildNarratives(d, geo);
@@ -292,15 +299,26 @@ export function renderSpotlight(d, geo, state) {
   el('explain-diag').innerHTML = narr.explainDiag;
   el('explain-backtest').innerHTML = narr.explainBt;
 
-  const rDig = d.model.transform.startsWith('Log') ? 5 : Math.max(2, d.digits);
-  el('spc-limits-readout').innerHTML = state.spcUnit === 'z'
-    ? `<span class="micro-tag">Center = 0.00σ</span>
+  const sigToday = d.series.sigma_pct ? d.series.sigma_pct[d.series.sigma_pct.length - 1] : null;
+  if (state.spcUnit === 'ewma') {
+    el('spc-limits-readout').innerHTML =
+      `<span class="micro-tag">λ = ${d.spc.ewma_lambda ?? 0.20} · L = ${d.spc.ewma_L ?? 2.814}</span>
+       <span class="status-badge ${d.spc.ewma_alert ? 'status-badge--crit' : 'status-badge--safe'}">${d.spc.ewma_alert ? '▲ Active Drift Alert' : '● Normal Drift'}</span>
+       <span class="micro-tag">Latest Et = ${d.spc.ewma_latest >= 0 ? '+' : ''}${d.spc.ewma_latest ?? 0} (Limit ±${d.spc.ewma_ucl ?? 0.94})</span>
+       <span class="micro-tag">${d.spc.ewma_ooc_cnt ?? 0} total drift days</span>`;
+  } else if (state.spcUnit === 'vol') {
+    const g = d.model.garch;
+    el('spc-limits-readout').innerHTML =
+      `<span class="micro-tag">Daily σ̂t = ${sigToday !== null ? `${sigToday}%` : '—'}</span>
+       <span class="micro-tag">Annualized ≈ ${sigToday !== null ? `${(sigToday * Math.sqrt(252)).toFixed(1)}%` : '—'}</span>
+       ${g ? `<span class="status-badge status-badge--safe">GARCH(1,1)-t · α₁+β₁ = ${g.persistence} · df ν = ${g.df_student}</span>` : '<span class="micro-tag">20-Day Rolling Realized Volatility</span>'}`;
+  } else {
+    el('spc-limits-readout').innerHTML =
+      `<span class="micro-tag">${d.spc.is_garch_std ? 'Dynamic zt = εt / σ̂t' : 'Center = 0.00σ'}</span>
        <span class="status-badge status-badge--warn"><span class="status-badge__glyph">◆</span>±2σ Warning</span>
        <span class="status-badge status-badge--crit"><span class="status-badge__glyph">▲</span>±3σ Critical</span>
-       <span class="micro-tag">Spread σ̂ = ${fmtNum(d.spc.sigma_mr, rDig)}</span>`
-    : `<span class="micro-tag">Center: ${fmtNum(d.spc.cl, rDig)}</span>
-       <span class="status-badge status-badge--warn"><span class="status-badge__glyph">◆</span>±2σ: ${fmtNum(d.spc.lcl_2s, rDig)} / +${fmtNum(d.spc.ucl_2s, rDig)}</span>
-       <span class="status-badge status-badge--crit"><span class="status-badge__glyph">▲</span>±3σ: ${fmtNum(d.spc.lcl_3s, rDig)} / +${fmtNum(d.spc.ucl_3s, rDig)}</span>`;
+       <span class="micro-tag">Today σ̂t = ${sigToday !== null ? `${sigToday}%` : '—'}</span>`;
+  }
 
   renderSimulator(d, state.simUsd);
 }
@@ -380,14 +398,20 @@ export function renderTables(d, fcTableMode) {
     ? ''
     : `<span>AIC: <strong>${d.model.aic}</strong></span> · <span>BIC: <strong>${d.model.bic}</strong></span> · <span>Box-Cox λ: <strong>${d.model.lambda}</strong></span>`;
 
+  const lm = d.model.long_memory || {};
+  const archBeforeStr = d.diagnostics.arch_p_before !== undefined && d.model.garch_used
+    ? `${d.diagnostics.arch_p_before} → ${d.diagnostics.arch_p}`
+    : (d.diagnostics.arch_p ?? '—');
+
   const dRows = d.regime === 'pegged'
     ? [['Exchange Regime', '—', '■ Fixed Rate', 'status-badge--fixed', 'Variation is under 0.05% against the US Dollar.']]
     : [
         ['Raw Trend Check (ADF Level)', d.diagnostics.adf_level_p, d.diagnostics.adf_level_p >= 0.05 ? 'Trending' : 'Flat', 'status-badge--fixed', 'Confirms raw exchange rates wander over time and require differencing.'],
         ['Daily Change Stability (ADF d=1)', d.diagnostics.adf_diff_p, d.diagnostics.adf_diff_p < 0.05 ? '✓ Stable' : '! Check', d.diagnostics.adf_diff_p < 0.05 ? 'status-badge--safe' : 'status-badge--warn', 'Daily price changes settle cleanly around a steady mean.'],
         ['Leftover Pattern Check (Box–Ljung)', d.diagnostics.box_ljung_p, d.diagnostics.white_noise_pass ? '✓ Clean' : '! Pattern Left', d.diagnostics.white_noise_pass ? 'status-badge--safe' : 'status-badge--warn', d.diagnostics.white_noise_pass ? 'No predictable signal left behind — safe for control-chart limits.' : 'Some short-term correlation remains in residuals.'],
-        ['Bell-Curve Check (Shapiro–Wilk)', d.diagnostics.shapiro_p, d.diagnostics.shapiro_p >= 0.05 ? '✓ Normal' : '! Fat Tails', d.diagnostics.shapiro_p >= 0.05 ? 'status-badge--safe' : 'status-badge--warn', d.diagnostics.shapiro_p >= 0.05 ? 'Standard ±2σ and ±3σ odds apply cleanly.' : 'Sudden swings create heavier tails than a normal curve.'],
-        ['Volatility Stability (ARCH Check)', d.diagnostics.arch_p, d.diagnostics.homoscedastic_pass ? '✓ Steady' : '! Bursting', d.diagnostics.homoscedastic_pass ? 'status-badge--safe' : 'status-badge--warn', d.diagnostics.homoscedastic_pass ? 'Daily volatility stays evenly paced across the window.' : 'Turbulent sessions group together (GARCH candidate).']
+        ['Volatility Clustering (ARCH-LM)', archBeforeStr, d.diagnostics.homoscedastic_pass ? '✓ Resolved' : '! Bursting', d.diagnostics.homoscedastic_pass ? 'status-badge--safe' : 'status-badge--warn', d.model.garch_used ? 'GARCH(1,1) Student-t dynamically absorbed volatility bursts (before → after p-value).' : 'Volatility stays evenly paced across the 2-year window.'],
+        ['Tail Shape (Shapiro–Wilk / Student-t)', d.diagnostics.shapiro_p, d.model.garch_used ? '✓ Student-t Fit' : (d.diagnostics.shapiro_p >= 0.05 ? '✓ Normal' : '! Fat Tails'), d.diagnostics.normality_pass ? 'status-badge--safe' : 'status-badge--warn', d.model.garch_used ? `Heavy tails explicitly modeled via Student-t distribution (df ν = ${d.model.garch?.df_student ?? '—'}).` : 'Standard Gaussian ±2σ / ±3σ bounds apply cleanly.'],
+        ['Long Memory (GPH d: Returns / |Vol|)', `${lm.d_ret ?? '—'} / ${lm.d_vol ?? '—'}`, lm.sig_vol ? 'Vol Memory' : 'Short Memory', lm.sig_vol ? 'status-badge--warn' : 'status-badge--fixed', lm.sig_vol ? 'Significant long memory detected in volatility |rt| (supports GARCH over plain ARIMA).' : 'No statistically significant fractional long memory in daily returns.']
       ];
   el('diag-table-body').innerHTML = dRows.map(([n, p, s, cls, desc]) => `
     <tr>
@@ -397,55 +421,85 @@ export function renderTables(d, fcTableMode) {
       <td>${desc}</td>
     </tr>`).join('');
 
-  // 3. Backtest Cards & Table
+  // 3. Backtest Cards & Full 6-Model MAPE Comparison Table (30-Day Holdout)
   const bt = d.backtest;
+  const selMape1d = bt.selected_mape ?? bt.arima_mape;
+  const selMape30d = bt.mape_30d_sel ?? bt.mape_30d_arima ?? 0;
   const win = bt.beats_rwd && d.regime !== 'pegged';
   el('backtest-cards').innerHTML = `
     <div class="mini-card ${win ? 'mini-card--accent' : ''}">
       <div class="mini-card__head">
-        <span class="mini-card__title">ARIMA Model</span>
-        ${win ? '<span class="status-badge status-badge--safe">★ Best</span>' : ''}
+        <span class="mini-card__title">1-Day Rolling OOS MAPE</span>
+        ${win ? '<span class="status-badge status-badge--safe">★ Beats RW</span>' : ''}
       </div>
-      <div class="mini-card__metric">${bt.arima_mape}%</div>
-      <div class="mini-card__desc">Average 1-day-ahead error</div>
+      <div class="mini-card__metric">${selMape1d}%</div>
+      <div class="mini-card__desc">${d.model.family || 'Selected Model'} (${bt.horizon_days}d holdout)</div>
     </div>
     <div class="mini-card">
-      <div class="mini-card__title">Trend Baseline</div>
+      <div class="mini-card__title">30-Day Horizon OOS MAPE</div>
+      <div class="mini-card__metric">${selMape30d}%</div>
+      <div class="mini-card__desc">Full 30-trading-day path error</div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-card__title">Random Walk + Drift MAPE</div>
       <div class="mini-card__metric">${bt.rwd_mape}%</div>
-      <div class="mini-card__desc">Random Walk with Drift</div>
-    </div>
-    <div class="mini-card">
-      <div class="mini-card__title">Yesterday's Rate</div>
-      <div class="mini-card__metric">${bt.naive_mape}%</div>
-      <div class="mini-card__desc">Naive no-change benchmark</div>
+      <div class="mini-card__desc">1d baseline · ${bt.mape_30d_rwd ?? '—'}% over 30d</div>
     </div>`;
 
   const verdict = d.regime === 'pegged'
     ? 'Fixed Rate'
-    : (bt.rmse_vs_rwd_pct >= 0 ? `✓ ${bt.rmse_vs_rwd_pct.toFixed(2)}% more accurate` : `${Math.abs(bt.rmse_vs_rwd_pct).toFixed(2)}% above baseline`);
+    : (bt.rmse_vs_rwd_pct >= 0 ? `✓ ${bt.rmse_vs_rwd_pct.toFixed(2)}% better RMSE` : `${Math.abs(bt.rmse_vs_rwd_pct).toFixed(2)}% vs RW`);
 
-  el('backtest-table-body').innerHTML = `
-    <tr class="row-highlight">
-      <td class="cell-strong">${d.model.label}</td>
-      <td class="num cell-strong">${bt.arima_mape}%</td>
-      <td class="num">${bt.arima_mae}</td>
-      <td class="num">${bt.arima_rmse}</td>
+  const rowsBt = [
+    `<tr class="row-highlight">
+      <td class="cell-strong">${d.model.label} <span class="code-tag" style="margin-left:4px;">Active</span></td>
+      <td class="num cell-strong">${selMape1d}%</td>
+      <td class="num cell-strong">${selMape30d}%</td>
+      <td class="num">${bt.selected_rmse ?? bt.arima_rmse}</td>
       <td class="num cell-strong" style="color:${bt.beats_rwd ? 'var(--status-safe)' : 'var(--status-warn)'};">${verdict}</td>
-    </tr>
-    <tr>
+    </tr>`
+  ];
+  if (d.model.garch_used) {
+    rowsBt.push(`
+      <tr>
+        <td>Pure ARIMA (Constant Variance)</td>
+        <td class="num">${bt.arima_mape}%</td>
+        <td class="num">${bt.mape_30d_arima ?? '—'}%</td>
+        <td class="num">${bt.arima_rmse}</td>
+        <td class="num" style="color:var(--text-muted);">Baseline</td>
+      </tr>`);
+  }
+  rowsBt.push(
+    `<tr>
+      <td>ETS (Exponential Smoothing)</td>
+      <td class="num">${bt.ets_mape ?? '—'}%</td>
+      <td class="num">${bt.mape_30d_ets ?? '—'}%</td>
+      <td class="num">—</td>
+      <td class="num" style="color:var(--text-muted);">Benchmark</td>
+    </tr>`,
+    `<tr>
+      <td>Ensemble (50% ARIMA + 50% ETS)</td>
+      <td class="num">${bt.ensemble_mape ?? '—'}%</td>
+      <td class="num">${bt.mape_30d_ens ?? '—'}%</td>
+      <td class="num">—</td>
+      <td class="num" style="color:var(--text-muted);">Benchmark</td>
+    </tr>`,
+    `<tr>
       <td>Random Walk with Drift</td>
       <td class="num">${bt.rwd_mape}%</td>
-      <td class="num">${bt.rwd_mae}</td>
+      <td class="num">${bt.mape_30d_rwd ?? '—'}%</td>
       <td class="num">${bt.rwd_rmse}</td>
-      <td class="num" style="color:var(--text-muted);">Baseline</td>
-    </tr>
-    <tr>
-      <td>Naive (Yesterday's Closing Rate)</td>
+      <td class="num" style="color:var(--text-muted);">Econometric Ref</td>
+    </tr>`,
+    `<tr>
+      <td>Naive (Yesterday's Rate)</td>
       <td class="num">${bt.naive_mape}%</td>
-      <td class="num">—</td>
+      <td class="num">${bt.mape_30d_naive ?? '—'}%</td>
       <td class="num">${bt.naive_rmse}</td>
-      <td class="num" style="color:var(--text-muted);">Baseline</td>
-    </tr>`;
+      <td class="num" style="color:var(--text-muted);">No-Change Ref</td>
+    </tr>`
+  );
+  el('backtest-table-body').innerHTML = rowsBt.join('');
 
   // 4. 30-Day Schedule (Weekly Key Dates vs All 30 Days)
   const keySteps = new Set([0, 4, 9, 14, 19, 24, 29]);

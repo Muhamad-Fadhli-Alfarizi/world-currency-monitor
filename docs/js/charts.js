@@ -4,7 +4,7 @@
  * for instantaneous Light/Dark theme synchronization and publication-grade typography.
  */
 
-import { fmtNum, fmtShortDate } from './data.js';
+import { fmtNum, fmtShortDate } from './data.js?v=7';
 
 function readChartTokens() {
   const cs = getComputedStyle(document.documentElement);
@@ -101,7 +101,10 @@ export function createForecastChart(containerId) {
     const { ctx, w, h } = setupHiDpiCanvas(canvas, container);
 
     const nHist = d.series.dates.length;
-    const winN = opts.histWindow === '30' ? 30 : opts.histWindow === '60' ? 60 : nHist;
+    const winN = opts.histWindow === '60' ? 60
+      : opts.histWindow === '180' ? 180
+      : opts.histWindow === '260' ? 260
+      : nHist;
     const startIdx = Math.max(0, nHist - winN);
 
     const hDates = d.series.dates.slice(startIdx);
@@ -359,7 +362,7 @@ export function createForecastChart(containerId) {
 }
 
 /* ==========================================================================
-   2. DAILY SHOCK & STABILITY CONTROL CHART (SPC RESIDUAL I-CHART)
+   2. DUAL SPC CONTROL CHART (Shewhart I-Chart | EWMA Drift | GARCH Volatility)
    ========================================================================== */
 export function createControlChart(containerId) {
   const container = document.getElementById(containerId);
@@ -369,7 +372,7 @@ export function createControlChart(containerId) {
   const canvas = document.createElement('canvas');
   canvas.className = 'chart-canvas';
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'Daily shock and stability control chart');
+  canvas.setAttribute('aria-label', 'Daily shock, EWMA drift, and volatility control chart');
   const tooltip = document.createElement('div');
   tooltip.className = 'chart-tooltip mono';
   container.appendChild(canvas);
@@ -385,104 +388,211 @@ export function createControlChart(containerId) {
     const t = readChartTokens();
     const { ctx, w, h } = setupHiDpiCanvas(canvas, container);
 
-    const useZ = opts.spcUnit === 'z';
-    const dates = d.series.dates;
-    const vals = useZ ? d.series.z_scores : d.series.residuals;
-    const zArr = d.series.z_scores;
-    const cl = useZ ? 0 : d.spc.cl;
-    const u2 = useZ ? 2 : d.spc.ucl_2s;
-    const l2 = useZ ? -2 : d.spc.lcl_2s;
-    const u3 = useZ ? 3 : d.spc.ucl_3s;
-    const l3 = useZ ? -3 : d.spc.lcl_3s;
-    const rDig = useZ ? 1 : (d.model.transform.startsWith('Log') ? 5 : Math.max(2, d.digits));
+    const mode = opts.spcUnit || 'z'; // 'z' (I-Chart) | 'ewma' (EWMA Drift) | 'vol' (Daily Volatility %)
+    const nAll = d.series.dates.length;
+    const winN = opts.histWindow === '60' ? 60
+      : opts.histWindow === '180' ? 180
+      : opts.histWindow === '260' ? 260
+      : nAll;
+    const startIdx = Math.max(0, nAll - winN);
 
-    const maxAbs = Math.max(
-      opts.show3s ? Math.abs(u3) : Math.abs(u2),
-      ...vals.map((v) => Math.abs(v || 0))
-    ) * 1.18 || 3.5;
-    const pow10 = Math.pow(10, Math.floor(Math.log10(maxAbs)));
-    const yMax = Math.ceil(maxAbs / (pow10 / 2)) * (pow10 / 2);
+    const dates = d.series.dates.slice(startIdx);
+    const actualSlice = d.series.actual.slice(startIdx);
+    const zArr = d.series.z_scores.slice(startIdx);
+    const ewArr = (d.series.ewma || d.series.z_scores.map(() => 0)).slice(startIdx);
+    const ewUclArr = (d.series.ewma_ucl || d.series.z_scores.map(() => 0.94)).slice(startIdx);
+    const volArr = (d.series.sigma_pct || d.series.z_scores.map(() => 0)).slice(startIdx);
+    const resArr = d.series.residuals.slice(startIdx);
+    const totalN = dates.length;
 
-    const padL = useZ ? 46 : 64;
-    const padR = 40;
+    const padL = 52;
+    const padR = 44;
     const padT = 18;
     const padB = 30;
     const plotW = Math.max(80, w - padL - padR);
     const plotH = Math.max(80, h - padT - padB);
-    const totalN = dates.length;
-
     const xAt = (i) => padL + (i / Math.max(1, totalN - 1)) * plotW;
+
+    if (mode === 'vol') {
+      const maxV = Math.max(...volArr, 0.05) * 1.15;
+      const { lo, hi, ticks } = niceTicks(0, maxV, 5);
+      const yAt = (v) => padT + (1 - (v - lo) / Math.max(1e-9, hi - lo)) * plotH;
+      layout = { d, mode, dates, actualSlice, zArr, ewArr, ewUclArr, volArr, resArr, padL, padR, padT, padB, plotW, plotH, totalN, xAt, yAt };
+
+      ctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'right';
+      for (const tv of ticks) {
+        const y = Math.round(yAt(tv)) + 0.5;
+        if (y < padT - 4 || y > padT + plotH + 4) continue;
+        ctx.strokeStyle = t.grid; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+        ctx.fillStyle = t.axis;
+        ctx.fillText(`${tv.toFixed(2)}%`, padL - 7, y);
+      }
+
+      const maxLabels = Math.max(3, Math.floor(plotW / 76));
+      const stepX = Math.max(1, Math.ceil((totalN - 1) / (maxLabels - 1)));
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = t.axis;
+      for (let i = 0; i < totalN; i += stepX) ctx.fillText(fmtShortDate(dates[i]), xAt(i), padT + plotH + 10);
+
+      // Soft volatility area + ochre curve
+      if (volArr.length > 1) {
+        const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+        grad.addColorStop(0, t.band80);
+        grad.addColorStop(1, 'rgba(194,116,42,0)');
+        ctx.beginPath();
+        ctx.moveTo(xAt(0), yAt(volArr[0]));
+        for (let i = 1; i < totalN; i++) ctx.lineTo(xAt(i), yAt(volArr[i]));
+        ctx.lineTo(xAt(totalN - 1), padT + plotH);
+        ctx.lineTo(xAt(0), padT + plotH);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(xAt(0), yAt(volArr[0]));
+        for (let i = 1; i < totalN; i++) ctx.lineTo(xAt(i), yAt(volArr[i]));
+        ctx.strokeStyle = t.forecast;
+        ctx.lineWidth = 1.8;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      }
+
+      if (hoverIdx >= 0 && hoverIdx < totalN) {
+        const cx = xAt(hoverIdx), cy = yAt(volArr[hoverIdx]);
+        ctx.save(); ctx.strokeStyle = t.crosshair; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke(); ctx.restore();
+        ctx.beginPath(); ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = t.forecast; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = t.surface; ctx.stroke();
+      }
+      return;
+    }
+
+    if (mode === 'ewma') {
+      const uclEnd = ewUclArr[ewUclArr.length - 1] || 0.94;
+      const maxEw = ewArr.reduce((m, v) => Math.max(m, Math.abs(v || 0)), 0);
+      const maxAbs = Math.max(uclEnd * 1.35, maxEw * 1.18, 1.2);
+      const yMax = Math.ceil(maxAbs * 4) / 4;
+      const yAt = (v) => padT + (1 - (v + yMax) / (2 * yMax)) * plotH;
+      layout = { d, mode, dates, actualSlice, zArr, ewArr, ewUclArr, volArr, resArr, padL, padR, padT, padB, plotW, plotH, totalN, xAt, yAt };
+
+      // Safe EWMA corridor polygon
+      ctx.beginPath();
+      ctx.moveTo(xAt(0), yAt(ewUclArr[0]));
+      for (let i = 1; i < totalN; i++) ctx.lineTo(xAt(i), yAt(ewUclArr[i]));
+      for (let i = totalN - 1; i >= 0; i--) ctx.lineTo(xAt(i), yAt(-ewUclArr[i]));
+      ctx.closePath();
+      ctx.fillStyle = t.zoneSafe;
+      ctx.fill();
+
+      const ySteps = [-yMax, -yMax / 2, 0, yMax / 2, yMax];
+      ctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+      for (const v of ySteps) {
+        const y = Math.round(yAt(v)) + 0.5;
+        ctx.strokeStyle = t.grid; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+        ctx.fillStyle = t.axis;
+        ctx.fillText(v.toFixed(2), padL - 7, y);
+      }
+
+      const maxLabels = Math.max(3, Math.floor(plotW / 76));
+      const stepX = Math.max(1, Math.ceil((totalN - 1) / (maxLabels - 1)));
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = t.axis;
+      for (let i = 0; i < totalN; i += stepX) ctx.fillText(fmtShortDate(dates[i]), xAt(i), padT + plotH + 10);
+
+      // Center & ±UCL EWMA curves
+      const yCL = Math.round(yAt(0)) + 0.5;
+      ctx.strokeStyle = t.safe; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(padL, yCL); ctx.lineTo(padL + plotW, yCL); ctx.stroke();
+      ctx.fillStyle = t.safe; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText('CL', padL + plotW + 6, yCL);
+
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = t.warn; ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      for (let i = 0; i < totalN; i++) (i === 0 ? ctx.moveTo : ctx.lineTo).call(ctx, xAt(i), yAt(ewUclArr[i]));
+      ctx.stroke();
+      ctx.beginPath();
+      for (let i = 0; i < totalN; i++) (i === 0 ? ctx.moveTo : ctx.lineTo).call(ctx, xAt(i), yAt(-ewUclArr[i]));
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = t.warn; ctx.font = '600 9.5px "JetBrains Mono", ui-monospace, monospace';
+      ctx.fillText('+UCL', padL + plotW + 5, yAt(uclEnd));
+      ctx.fillText('-LCL', padL + plotW + 5, yAt(-uclEnd));
+
+      // EWMA line
+      ctx.beginPath();
+      for (let i = 0; i < totalN; i++) (i === 0 ? ctx.moveTo : ctx.lineTo).call(ctx, xAt(i), yAt(ewArr[i]));
+      ctx.strokeStyle = t.spcLine; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke();
+
+      // Drift breach points
+      for (let i = 0; i < totalN; i++) {
+        if (Math.abs(ewArr[i]) <= ewUclArr[i]) continue;
+        const cx = xAt(i), cy = yAt(ewArr[i]);
+        ctx.beginPath(); ctx.arc(cx, cy, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = t.crit; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = t.surface; ctx.stroke();
+      }
+
+      if (hoverIdx >= 0 && hoverIdx < totalN) {
+        const cx = xAt(hoverIdx), cy = yAt(ewArr[hoverIdx]);
+        ctx.save(); ctx.strokeStyle = t.crosshair; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke(); ctx.restore();
+        ctx.beginPath(); ctx.arc(cx, cy, 4.4, 0, Math.PI * 2);
+        ctx.fillStyle = Math.abs(ewArr[hoverIdx]) > ewUclArr[hoverIdx] ? t.crit : t.spcLine;
+        ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = t.surface; ctx.stroke();
+      }
+      return;
+    }
+
+    // Default mode: 'z' (Shewhart Residual I-Chart ±2σ / ±3σ)
+    const vals = zArr;
+    const cl = 0, u2 = 2, l2 = -2, u3 = 3, l3 = -3;
+    const maxAbs = Math.max(opts.show3s ? 3 : 2, ...vals.map((v) => Math.abs(v || 0))) * 1.15 || 3.5;
+    const pow10 = Math.pow(10, Math.floor(Math.log10(maxAbs)));
+    const yMax = Math.ceil(maxAbs / (pow10 / 2)) * (pow10 / 2);
     const yAt = (v) => padT + (1 - (v + yMax) / (2 * yMax)) * plotH;
 
-    layout = { d, opts, useZ, dates, vals, zArr, padL, padR, padT, padB, plotW, plotH, totalN, xAt, yAt };
+    layout = { d, mode, dates, actualSlice, zArr, ewArr, ewUclArr, volArr, resArr, padL, padR, padT, padB, plotW, plotH, totalN, xAt, yAt };
 
-    // Soft Background SPC Zones (Safe, Warning, Critical)
     const clampY = (y) => Math.max(padT, Math.min(padT + plotH, y));
-    const yU2 = clampY(yAt(u2));
-    const yL2 = clampY(yAt(l2));
-    const yU3 = clampY(yAt(u3));
-    const yL3 = clampY(yAt(l3));
+    const yU2 = clampY(yAt(u2)), yL2 = clampY(yAt(l2)), yU3 = clampY(yAt(u3)), yL3 = clampY(yAt(l3));
 
     ctx.fillStyle = t.zoneSafe;
     ctx.fillRect(padL, yU2, plotW, yL2 - yU2);
-
     if (opts.show3s) {
       ctx.fillStyle = t.zoneWarn;
       ctx.fillRect(padL, yU3, plotW, yU2 - yU3);
       ctx.fillRect(padL, yL2, plotW, yL3 - yL2);
-
       ctx.fillStyle = t.zoneCrit;
       ctx.fillRect(padL, padT, plotW, yU3 - padT);
       ctx.fillRect(padL, yL3, plotW, padT + plotH - yL3);
     }
 
-    // Subtle Y Gridlines & Labels
     const ySteps = [-yMax, -yMax / 2, 0, yMax / 2, yMax];
     ctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
     for (const v of ySteps) {
       const y = Math.round(yAt(v)) + 0.5;
-      ctx.strokeStyle = t.grid;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(padL, y);
-      ctx.lineTo(padL + plotW, y);
-      ctx.stroke();
-
+      ctx.strokeStyle = t.grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
       ctx.fillStyle = t.axis;
-      const lbl = useZ ? `${Number(v.toFixed(1))}σ` : fmtNum(v, Math.min(rDig, 4));
-      ctx.fillText(lbl, padL - 7, y);
+      ctx.fillText(`${Number(v.toFixed(1))}σ`, padL - 7, y);
     }
 
-    // X Axis Labels
     const maxLabels = Math.max(3, Math.floor(plotW / 76));
     const stepX = Math.max(1, Math.ceil((totalN - 1) / (maxLabels - 1)));
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillStyle = t.axis;
-    for (let i = 0; i < totalN; i += stepX) {
-      ctx.fillText(fmtShortDate(dates[i]), xAt(i), padT + plotH + 10);
-    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = t.axis;
+    for (let i = 0; i < totalN; i += stepX) ctx.fillText(fmtShortDate(dates[i]), xAt(i), padT + plotH + 10);
 
-    // Control Limit Reference Lines + Direct Right Labels
     const drawLimit = (val, color, dash, label) => {
       const y = Math.round(yAt(val)) + 0.5;
       if (y < padT - 2 || y > padT + plotH + 2) return;
-      ctx.save();
-      ctx.setLineDash(dash);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.15;
-      ctx.beginPath();
-      ctx.moveTo(padL, y);
-      ctx.lineTo(padL + plotW, y);
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.fillStyle = color;
-      ctx.font = '600 9.5px "JetBrains Mono", ui-monospace, monospace';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
+      ctx.save(); ctx.setLineDash(dash); ctx.strokeStyle = color; ctx.lineWidth = 1.15;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = color; ctx.font = '600 9.5px "JetBrains Mono", ui-monospace, monospace';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(label, padL + plotW + 6, y);
     };
 
@@ -494,75 +604,38 @@ export function createControlChart(containerId) {
       drawLimit(l3, t.crit, [2, 3], '-3σ');
     }
 
-    // Residual / Z-Score Series Line
     if (vals.length > 1) {
       ctx.beginPath();
       ctx.moveTo(xAt(0), yAt(vals[0]));
       for (let i = 1; i < vals.length; i++) ctx.lineTo(xAt(i), yAt(vals[i]));
-      ctx.strokeStyle = t.spcLine;
-      ctx.lineWidth = 1.5;
-      ctx.lineJoin = 'round';
-      ctx.stroke();
+      ctx.strokeStyle = t.spcLine; ctx.lineWidth = 1.45; ctx.lineJoin = 'round'; ctx.stroke();
     }
 
-    // Out-of-Control Markers (Distinct Shapes: Diamond ±2σ, Triangle ±3σ)
     for (let i = 0; i < vals.length; i++) {
       const az = Math.abs(zArr[i]);
       if (az <= 2) continue;
-      const cx = xAt(i);
-      const cy = yAt(vals[i]);
-      ctx.save();
-      ctx.lineWidth = 1.4;
-      ctx.strokeStyle = t.surface;
+      const cx = xAt(i), cy = yAt(vals[i]);
+      ctx.save(); ctx.lineWidth = 1.3; ctx.strokeStyle = t.surface;
       if (az > 3) {
-        // Triangle for Critical (±3σ)
-        const r = 5.6;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - r);
-        ctx.lineTo(cx + r, cy + r * 0.85);
-        ctx.lineTo(cx - r, cy + r * 0.85);
-        ctx.closePath();
-        ctx.fillStyle = t.crit;
-        ctx.fill();
-        ctx.stroke();
+        const r = 5.4;
+        ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy + r * 0.85); ctx.lineTo(cx - r, cy + r * 0.85); ctx.closePath();
+        ctx.fillStyle = t.crit; ctx.fill(); ctx.stroke();
       } else {
-        // Diamond for Warning (±2σ)
-        const r = 4.8;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - r);
-        ctx.lineTo(cx + r, cy);
-        ctx.lineTo(cx, cy + r);
-        ctx.lineTo(cx - r, cy);
-        ctx.closePath();
-        ctx.fillStyle = t.warn;
-        ctx.fill();
-        ctx.stroke();
+        const r = 4.5;
+        ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r, cy); ctx.closePath();
+        ctx.fillStyle = t.warn; ctx.fill(); ctx.stroke();
       }
       ctx.restore();
     }
 
-    // Active Crosshair & Focus Dot
     if (hoverIdx >= 0 && hoverIdx < totalN) {
-      const cx = xAt(hoverIdx);
-      const cy = yAt(vals[hoverIdx]);
-      ctx.save();
-      ctx.strokeStyle = t.crosshair;
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(cx, padT);
-      ctx.lineTo(cx, padT + plotH);
-      ctx.stroke();
-      ctx.restore();
-
+      const cx = xAt(hoverIdx), cy = yAt(vals[hoverIdx]);
+      ctx.save(); ctx.strokeStyle = t.crosshair; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke(); ctx.restore();
       const az = Math.abs(zArr[hoverIdx]);
-      ctx.beginPath();
-      ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
       ctx.fillStyle = az > 3 ? t.crit : az > 2 ? t.warn : t.spcLine;
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = t.surface;
-      ctx.stroke();
+      ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = t.surface; ctx.stroke();
     }
   }
 
@@ -581,25 +654,34 @@ export function createControlChart(containerId) {
       hoverIdx = idx;
       draw();
     }
-    const { d, dates, zArr } = layout;
+    const { d, mode, dates, actualSlice, zArr, ewArr, ewUclArr, volArr } = layout;
     const z = Number(zArr[idx]);
-    const sev = Math.abs(z) > 3 ? '▲ Critical (±3σ)' : Math.abs(z) > 2 ? '◆ Warning (±2σ)' : '● Safe Zone';
-    tooltip.innerHTML = `
-      <div class="chart-tooltip__date">${dates[idx]}</div>
-      <div class="chart-tooltip__row"><span class="chart-tooltip__k">Rate</span><span class="chart-tooltip__v">${fmtNum(d.series.actual[idx], d.digits)} ${d.code}</span></div>
-      <div class="chart-tooltip__row"><span class="chart-tooltip__k">Shock</span><span class="chart-tooltip__v">${z >= 0 ? '+' : ''}${z.toFixed(2)}σ</span></div>
-      <div class="chart-tooltip__row"><span class="chart-tooltip__k">Status</span><span>${sev}</span></div>
-      <div class="chart-tooltip__row"><span class="chart-tooltip__k">Raw Error</span><span>${d.series.residuals[idx] >= 0 ? '+' : ''}${d.series.residuals[idx]}</span></div>
-    `;
+    const ew = Number(ewArr[idx]);
+    const ucl = Number(ewUclArr[idx]);
+    const vol = Number(volArr[idx]);
+    let rowsHtml = `<div class="chart-tooltip__date">${dates[idx]}</div>`;
+    rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">Rate</span><span class="chart-tooltip__v">${fmtNum(actualSlice[idx], d.digits)} ${d.code}</span></div>`;
+    if (mode === 'vol') {
+      rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">Daily σ̂t</span><span class="chart-tooltip__v" style="color:var(--accent-warm)">${vol.toFixed(3)}%</span></div>`;
+      rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">Annualized</span><span>${(vol * Math.sqrt(252)).toFixed(1)}%</span></div>`;
+    } else if (mode === 'ewma') {
+      const ewSev = Math.abs(ew) > ucl ? '▲ Persistent Drift' : '● Normal Trend';
+      rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">EWMA (Et)</span><span class="chart-tooltip__v">${ew >= 0 ? '+' : ''}${ew.toFixed(3)}</span></div>`;
+      rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">Limit (±UCL)</span><span>±${ucl.toFixed(3)}</span></div>`;
+      rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">Status</span><span>${ewSev}</span></div>`;
+    } else {
+      const sev = Math.abs(z) > 3 ? '▲ Critical (±3σ)' : Math.abs(z) > 2 ? '◆ Warning (±2σ)' : '● Safe Zone';
+      rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">Shock (zt)</span><span class="chart-tooltip__v">${z >= 0 ? '+' : ''}${z.toFixed(2)}σ</span></div>`;
+      rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">Status</span><span>${sev}</span></div>`;
+      rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">Daily σ̂t</span><span>${vol.toFixed(3)}%</span></div>`;
+    }
+    tooltip.innerHTML = rowsHtml;
     tooltip.classList.add('is-visible');
     positionTooltip(tooltip, container, mx, my);
   }
 
   function clearHover() {
-    if (hoverIdx !== -1) {
-      hoverIdx = -1;
-      draw();
-    }
+    if (hoverIdx !== -1) { hoverIdx = -1; draw(); }
     tooltip.classList.remove('is-visible');
   }
 
@@ -616,7 +698,7 @@ export function createControlChart(containerId) {
       tooltip.classList.remove('is-visible');
       canvas.setAttribute(
         'aria-label',
-        `${d.name} (${d.code}) residual control chart: latest surprise ${d.spc.latest_z} sigma, ${d.spc.events.length} out-of-control events recorded.`
+        `${d.name} (${d.code}) dual SPC control chart: latest shock ${d.spc.latest_z} sigma, EWMA ${d.spc.ewma_latest ?? 0}.`
       );
       draw();
     },

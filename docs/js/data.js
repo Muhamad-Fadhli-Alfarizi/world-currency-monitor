@@ -376,42 +376,75 @@ export function buildNarratives(d, geo) {
   }
 
   const hasDrift = d.model.label.includes('Drift');
+  const isGarch = Boolean(d.model.garch_used);
   const explainFc = d.regime === 'pegged'
     ? 'Because this currency is pegged to the US Dollar, both the projected line and its uncertainty bands stay flat.'
-    : `The dashed terracotta line shows today's ${d.model.label} projection${hasDrift ? ', incorporating a steady daily drift' : ', centered around the current level without persistent drift'}. The shaded 80% and 95% ribbons naturally widen further out as uncertainty accumulates. Toggle "Baseline" to compare against a Random Walk.`;
+    : `The dashed ochre curve shows today's ${d.model.label} projection${hasDrift ? ', incorporating a steady daily drift' : ', centered around the current level without persistent drift'}. ${
+      isGarch
+        ? `Because 2-year data revealed volatility clustering or heavy tails, the shaded 80% and 95% ribbons use dynamic GARCH(1,1) Student-t volatility (df = ${d.model.garch?.df_student ?? '—'}) so intervals adapt to current market turbulence.`
+        : 'The shaded 80% and 95% ribbons widen naturally as uncertainty accumulates across longer horizons.'
+    } Toggle "Baseline" to compare against a Random Walk.`;
+
+  const ewAlertTxt = d.spc.ewma_alert
+    ? ` Additionally, the EWMA chart is flagging an active persistent multi-day drift (E = ${d.spc.ewma_latest >= 0 ? '+' : ''}${d.spc.ewma_latest} vs ±${d.spc.ewma_ucl}).`
+    : ` Meanwhile, the EWMA drift monitor sits inside normal bounds (E = ${d.spc.ewma_latest >= 0 ? '+' : ''}${d.spc.ewma_latest} vs ±${d.spc.ewma_ucl}).`;
 
   const explainSpc = d.regime === 'pegged'
     ? 'No residual surprises are charted because this currency does not float freely against the US Dollar.'
-    : `Each point plots the pure daily surprise left after removing predictable momentum. ${
-      events.length === 0
-        ? 'Zero trading days crossed the ±2σ warning band — this currency has traded calmly across the full window.'
-        : `${events.length} ${events.length === 1 ? 'day' : 'days'} breached ±2σ (${d.spc.ooc_3s_count} critical ±3σ ${d.spc.ooc_3s_count === 1 ? 'shock' : 'shocks'}): ${depCnt} weakening ${depCnt === 1 ? 'spike' : 'spikes'} (+) and ${appCnt} strengthening ${appCnt === 1 ? 'jump' : 'jumps'} (−).`
-    } Switch between "Shock Score (σ)" and "Raw Error" above to inspect standardized vs nominal scale.`;
+    : `${isGarch ? 'Residuals are dynamically standardized by daily GARCH(1,1)-t volatility (εt / σ̂t) so alarms reflect true surprises relative to current market conditions.' : 'Each point plots the pure daily surprise left after removing predictable momentum.'} Across the 2-year window, ${events.length} recent ${events.length === 1 ? 'day' : 'days'} breached ±2σ (${d.spc.ooc_3s_count} total ±3σ shocks).${ewAlertTxt} Switch between "I-Chart (σ)", "EWMA Drift", and "Volatility (%)" above.`;
+
+  const lm = d.model.long_memory || {};
+  const lmText = lm.sig_vol
+    ? ` Long-memory screening detected significant volatility persistence (GPH d = ${lm.d_vol} on |returns|), which GARCH(1,1)-t captures dynamically.`
+    : ` Long-memory screening found no persistent return memory (GPH d = ${lm.d_ret ?? '—'} on returns, ${lm.d_vol ?? '—'} on |returns|).`;
 
   const explainDiag = d.regime === 'pegged'
     ? 'Quality checks are bypassed because this currency operates under a fixed/pegged exchange-rate regime.'
     : `<strong>Model Health Verdict (${d.diagnostics.pass_count}/3 checks passed):</strong> ` +
+      (isGarch
+        ? `Upgraded to <strong>ARIMA–GARCH(1,1) Student-t</strong> (ARCH-LM p improved from ${d.diagnostics.arch_p_before ?? '—'} → ${d.diagnostics.arch_p ?? '—'}). `
+        : '') +
       (d.diagnostics.white_noise_pass
-        ? `Residuals behave like pure random noise (Box–Ljung p = ${d.diagnostics.box_ljung_p} ≥ 0.05), confirming no predictable structure was missed — so control-chart alerts are statistically reliable.`
-        : `Box–Ljung indicates mild lingering autocorrelation (p = ${d.diagnostics.box_ljung_p} < 0.05), so signals should be interpreted with extra care.`) +
-      (d.diagnostics.homoscedastic_pass
-        ? ' Daily volatility stays steady over time.'
-        : ' Volatility tends to cluster during turbulent weeks (ARCH effect).');
+        ? `Residuals behave like clean white noise (Box–Ljung p = ${d.diagnostics.box_ljung_p} ≥ 0.05), confirming control-chart limits are statistically reliable.`
+        : `Box–Ljung notes minor residual correlation (p = ${d.diagnostics.box_ljung_p} < 0.05), so signals should be read with extra care.`) +
+      lmText;
 
   const bt = d.backtest;
+  const selMape1d = bt.selected_mape ?? bt.arima_mape;
+  const selMape30d = bt.mape_30d_sel ?? bt.mape_30d_arima;
   const explainBt = d.regime === 'pegged'
     ? 'Historical prediction error is effectively zero under a fixed-rate regime.'
-    : `<strong>Honest 14-Day Out-of-Sample Check:</strong> Trained strictly on prior data and evaluated one trading day ahead over the final 14 unseen sessions, <strong>${d.model.label}</strong> averaged <strong>${bt.arima_mape}% error</strong> (${
+    : `<strong>Strict ${bt.horizon_days}-Day Out-of-Sample MAPE Benchmark:</strong> Trained strictly on past data and evaluated on the final ${bt.horizon_days} unseen trading sessions, <strong>${d.model.label}</strong> achieved <strong>${selMape1d}%</strong> 1-day rolling MAPE and <strong>${selMape30d ?? '—'}%</strong> 30-day multi-horizon MAPE (${
       bt.beats_rwd
-        ? `outperforming the Random Walk with Drift baseline by ${bt.rmse_vs_rwd_pct.toFixed(2)}% lower RMSE`
-        : `${Math.abs(bt.rmse_vs_rwd_pct).toFixed(2)}% behind the Random Walk baseline — typical in efficient currency markets`
-    }).`;
+        ? `beating Random Walk with Drift by ${bt.rmse_vs_rwd_pct.toFixed(2)}% lower RMSE`
+        : `${Math.abs(bt.rmse_vs_rwd_pct).toFixed(2)}% behind Random Walk RMSE — typical in highly efficient currency markets`
+    }). Compare all 6 benchmark models by MAPE below.`;
 
   return { execStory, explainFc, explainSpc, explainDiag, explainBt };
 }
 
 export function describeDriver(term, est, pVal) {
   const sig = pVal < 0.05;
+  if (term === 'garch_alpha1') {
+    return {
+      label: 'Volatility Shock Reaction (GARCH α₁)',
+      meaning: 'Measures how strongly today\'s unexpected currency surprise spikes tomorrow\'s market volatility.'
+    };
+  }
+  if (term === 'garch_beta1') {
+    return {
+      label: 'Volatility Persistence (GARCH β₁)',
+      meaning: 'Measures how long turbulent currency regimes linger before calming back toward baseline.'
+    };
+  }
+  if (term === 'student_df') {
+    return {
+      label: 'Heavy-Tail Shape (Student-t df ν)',
+      meaning: est < 10
+        ? 'Low degrees of freedom confirm fat tails — extreme currency moves happen more often than a bell curve predicts.'
+        : 'Moderate tail thickness — shocks are reasonably close to a normal distribution.'
+    };
+  }
   if (term === 'drift') {
     return {
       label: 'Daily Base Trend (Drift)',

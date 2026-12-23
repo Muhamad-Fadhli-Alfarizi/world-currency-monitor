@@ -28,7 +28,7 @@ DATA_DIR = ROOT / "data"
 HISTORY_CSV = DATA_DIR / "global_fx_history.csv"
 META_JSON = DATA_DIR / "currency_meta.json"
 
-WINDOW_CALENDAR_DAYS = 190  # ~135 business days (~6.5 months) for robust ARIMA + 14d OOS holdout
+WINDOW_CALENDAR_DAYS = 735  # ~525 business days (~2 full years) for robust ARIMA-GARCH-t, Long-Memory testing & OOS MAPE
 
 # Curated ISO-4217 active sovereign fiat currencies (excludes crypto, metals, obsolete codes)
 # Format: CODE -> (Full Name, Region)
@@ -204,10 +204,10 @@ def http_get_json(url: str, headers: Optional[Dict[str, str]] = None, timeout: i
 def fetch_fawaz_day(date_tag: str) -> Optional[Tuple[str, Dict[str, float]]]:
     """Fetch USD-base FX rates for a given date tag ('latest' or 'YYYY-MM-DD')."""
     urls = [
-        f"https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{date_tag}/v1/currencies/usd.json",
-        f"https://{date_tag}.currency-api.pages.dev/v1/currencies/usd.json"
+        f"https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{date_tag}/v1/currencies/usd.min.json",
+        f"https://{date_tag}.currency-api.pages.dev/v1/currencies/usd.min.json"
         if date_tag != "latest"
-        else "https://latest.currency-api.pages.dev/v1/currencies/usd.json",
+        else "https://latest.currency-api.pages.dev/v1/currencies/usd.min.json",
     ]
     for url in urls:
         payload = http_get_json(url)
@@ -321,7 +321,7 @@ def main() -> int:
             return d_str, res[1]
 
         fetched_ok = 0
-        with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=20) as pool:
             for d_str, rates in pool.map(_worker, missing_dates):
                 if rates:
                     history[d_str] = rates

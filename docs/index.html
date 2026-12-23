@@ -131,12 +131,12 @@
             </h1>
 
             <p class="hero-subtitle">
-              A daily statistical observatory forecasting 151 sovereign currencies 30 trading days ahead, pairing automatic ARIMA modeling with residual control charts (±2σ and ±3σ) to separate calm trends from genuine market shocks.
+              A daily statistical observatory modeling <strong>150 sovereign currencies</strong> across <strong>2 full years</strong> of trading history with adaptive <strong>ARIMA–GARCH(1,1)-t</strong> forecasts, dual <strong>I-Chart &amp; EWMA</strong> shock monitoring, and transparent out-of-sample MAPE benchmarks.
             </p>
 
             <div class="hero-cta-row">
               <a href="#currency-desk" class="btn btn--primary">
-                <span>Explore 151 Currencies</span>
+                <span>Explore All Currencies</span>
                 <span data-icon="arrowDown" data-icon-size="15"></span>
               </a>
               <button type="button" id="btn-jump-top-alert" class="btn btn--ghost">
@@ -167,7 +167,7 @@
                   <span id="mini-ooc" class="briefing-stat__val mono" style="color:var(--status-warn);">—</span>
                 </button>
                 <div class="briefing-stat">
-                  <span class="briefing-stat__label">Model Health</span>
+                  <span class="briefing-stat__label">Median 1d MAPE</span>
                   <span id="mini-wn" class="briefing-stat__val mono" style="color:var(--status-safe);">—</span>
                 </div>
               </div>
@@ -297,19 +297,19 @@
 
           <div class="card kpi-card">
             <div class="kpi-card__top">
-              <span class="kpi-card__label">Model Health</span>
+              <span class="kpi-card__label">Volatility Health</span>
               <span class="kpi-card__icon" data-icon="shield" data-icon-size="15"></span>
             </div>
             <div class="kpi-card__mid">
               <div id="kpi-wn-pass" class="kpi-card__val kpi-card__val--safe">—</div>
               <div id="spark-wn"></div>
             </div>
-            <div class="kpi-card__sub">Passed white-noise residual check</div>
+            <div id="kpi-wn-sub" class="kpi-card__sub">ARCH-clean after GARCH-t</div>
           </div>
 
           <div class="card kpi-card">
             <div class="kpi-card__top">
-              <span class="kpi-card__label">Beats Baseline</span>
+              <span class="kpi-card__label">Median OOS MAPE</span>
               <span class="kpi-card__icon" data-icon="trendingUp" data-icon-size="15"></span>
             </div>
             <div class="kpi-card__mid">
@@ -377,7 +377,7 @@
                     <option value="chg_1d">Biggest Move Today</option>
                     <option value="country">Country Name (A → Z)</option>
                     <option value="code">Currency Code (A → Z)</option>
-                    <option value="accuracy">Most Accurate Model</option>
+                    <option value="accuracy">Lowest 1d MAPE (Most Accurate)</option>
                   </select>
                 </div>
               </div>
@@ -488,9 +488,10 @@
                   <button type="button" id="toggle-rw" aria-pressed="true" class="chip">Baseline</button>
                   <button type="button" id="toggle-fitted" aria-pressed="false" class="chip">Model Fit</button>
                   <div role="group" aria-label="History window" class="segmented">
-                    <button type="button" data-window="30" aria-pressed="false" class="win-btn segmented__btn mono">30D</button>
                     <button type="button" data-window="60" aria-pressed="false" class="win-btn segmented__btn mono">60D</button>
-                    <button type="button" data-window="all" aria-pressed="true" class="win-btn segmented__btn mono">All</button>
+                    <button type="button" data-window="180" aria-pressed="true" class="win-btn segmented__btn mono">180D</button>
+                    <button type="button" data-window="260" aria-pressed="false" class="win-btn segmented__btn mono">1Y</button>
+                    <button type="button" data-window="all" aria-pressed="false" class="win-btn segmented__btn mono">2Y</button>
                   </div>
                 </div>
               </div>
@@ -517,9 +518,10 @@
                   <p class="chart-card__sub">Monitors residual surprises after removing predictable trend — isolates abnormal market events</p>
                 </div>
                 <div class="chart-controls">
-                  <div role="group" aria-label="Control chart scale" class="segmented">
-                    <button type="button" data-spc-unit="z" aria-pressed="true" class="spc-unit-btn segmented__btn">Shock Score (σ)</button>
-                    <button type="button" data-spc-unit="raw" aria-pressed="false" class="spc-unit-btn segmented__btn">Raw Error</button>
+                  <div role="group" aria-label="Control chart view" class="segmented">
+                    <button type="button" data-spc-unit="z" aria-pressed="true" class="spc-unit-btn segmented__btn">I-Chart (σ)</button>
+                    <button type="button" data-spc-unit="ewma" aria-pressed="false" class="spc-unit-btn segmented__btn">EWMA Drift</button>
+                    <button type="button" data-spc-unit="vol" aria-pressed="false" class="spc-unit-btn segmented__btn">Volatility (%)</button>
                   </div>
                   <button type="button" id="toggle-3s" aria-pressed="true" class="chip">Show ±3σ Line</button>
                 </div>
@@ -542,7 +544,7 @@
                   <span id="tab-ooc-badge" class="tab-badge">0</span>
                 </button>
                 <button type="button" role="tab" data-tab="diag" aria-selected="false" class="tab-btn">Model Health &amp; Drivers</button>
-                <button type="button" role="tab" data-tab="backtest" aria-selected="false" class="tab-btn">Accuracy Check (14d)</button>
+                <button type="button" role="tab" data-tab="backtest" aria-selected="false" class="tab-btn">Accuracy &amp; MAPE (30d)</button>
                 <button type="button" role="tab" data-tab="forecast-tbl" aria-selected="false" class="tab-btn">30-Day Schedule</button>
                 <button type="button" role="tab" data-tab="method" aria-selected="false" class="tab-btn">How It Works</button>
               </div>
@@ -627,10 +629,10 @@
                     <table class="data-table">
                       <thead>
                         <tr>
-                          <th>Forecasting Method (14d Holdout)</th>
-                          <th class="num">Avg Error</th>
-                          <th class="num">MAE</th>
-                          <th class="num">RMSE</th>
+                          <th>Forecasting Model (30d Holdout)</th>
+                          <th class="num">1d MAPE</th>
+                          <th class="num">30d MAPE</th>
+                          <th class="num">1d RMSE</th>
                           <th class="num">Verdict</th>
                         </tr>
                       </thead>
@@ -701,26 +703,26 @@
         <div class="timeline-grid">
           <article class="card step-card">
             <span class="step-card__num" aria-hidden="true">01</span>
-            <h3 class="step-card__title">Automatic Daily Refresh</h3>
-            <p class="step-card__desc">At 02:00 UTC each day, an automated workflow fetches fresh rates for 151 sovereign currencies across Mon–Fri business sessions, filtering weekend flat carry-forwards.</p>
+            <h3 class="step-card__title">2-Year Daily History</h3>
+            <p class="step-card__desc">Each day at 02:00 UTC, an automated pipeline refreshes ~524 weekday trading sessions (~2 full years) across 150 sovereign currencies, filtering weekend flat carry-forwards.</p>
           </article>
 
           <article class="card step-card">
             <span class="step-card__num" aria-hidden="true">02</span>
-            <h3 class="step-card__title">Adaptive ARIMA Selection</h3>
-            <p class="step-card__desc">Fixed-rate currencies (&lt;0.05% variation, e.g., AED, SAR, QAR) are isolated. Floating currencies undergo Box–Cox variance screening and <code>auto.arima()</code> forecasting 30 trading days ahead.</p>
+            <h3 class="step-card__title">Adaptive ARIMA–GARCH-t</h3>
+            <p class="step-card__desc">Fixed-rate currencies are isolated. Floating currencies undergo Box–Cox &amp; long-memory (<code>fdGPH</code>) screening, then automatically upgrade to <code>ARIMA–GARCH(1,1) Student-t</code> whenever ARCH volatility clustering or fat tails appear.</p>
           </article>
 
           <article class="card step-card">
             <span class="step-card__num" aria-hidden="true">03</span>
-            <h3 class="step-card__title">Residual Control Chart</h3>
-            <p class="step-card__desc">Rather than charting raw trending rates, an Individual Control Chart tracks model residuals using robust Moving-Range spread (<code>σ̂ = MR̄ / 1.128</code>) with ±2σ warning and ±3σ critical limits.</p>
+            <h3 class="step-card__title">Dual SPC: I-Chart + EWMA</h3>
+            <p class="step-card__desc">Dynamic standardized residuals (<code>zt = εt / σ̂t</code>) feed both a Shewhart I-Chart (±2σ / ±3σ) for sharp single-day shocks and an EWMA chart (<code>λ = 0.20</code>) for persistent multi-day currency drifts.</p>
           </article>
 
           <article class="card step-card">
             <span class="step-card__num" aria-hidden="true">04</span>
-            <h3 class="step-card__title">Out-of-Sample Verification</h3>
-            <p class="step-card__desc">Every active model is audited against Box–Ljung white-noise, Shapiro–Wilk, and ARCH tests, plus a strict 14-day rolling one-step-ahead check against Random Walk with Drift.</p>
+            <h3 class="step-card__title">30-Day OOS MAPE Audit</h3>
+            <p class="step-card__desc">Every active model is audited on a strict 30-day unseen holdout comparing 1-day rolling and 30-day multi-horizon MAPE across Active GARCH-t, Pure ARIMA, ETS, Ensemble, Random Walk + Drift, and Naive baselines.</p>
           </article>
         </div>
       </div>
@@ -738,6 +740,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=5"></script>
+  <script type="module" src="js/app.js?v=7"></script>
 </body>
 </html>
