@@ -55,7 +55,8 @@ function readGlobeTokens() {
     unmapped: g('--globe-land-unmapped', '#DDD8CC'),
     dim: g('--globe-land-dim', '#E2DED3'),
     border: g('--globe-border', 'rgba(31, 30, 29, 0.16)'),
-    usd: g('--globe-usd', '#CFCBC0'),
+    usd: g('--globe-usd', '#4A7D74'),
+    usdStroke: g('--globe-usd-stroke', '#F5F6F2'),
     safe: g('--globe-safe', '#9DB8A5'),
     warn: g('--globe-warn', '#D7B47F'),
     crit: g('--globe-crit', '#CE897E'),
@@ -158,6 +159,23 @@ export function createEditorialGlobe(containerId, options = {}) {
     </div>
   `;
 
+  // Floating On-Globe Comparison Labels (United States USD Base + Selected Country & Live Condition)
+  const pinLayer = document.createElement('div');
+  pinLayer.className = 'globe-pin-layer';
+  pinLayer.setAttribute('aria-hidden', 'true');
+  const usdLabelEl = document.createElement('div');
+  usdLabelEl.className = 'globe-float-label globe-float-label--usd';
+  usdLabelEl.innerHTML = `
+    <span class="globe-float-label__dot" style="background:var(--accent);"></span>
+    <span class="globe-float-label__name">United States</span>
+    <span class="globe-float-label__code">USD · Base</span>
+  `;
+  const selLabelEl = document.createElement('div');
+  selLabelEl.className = 'globe-float-label globe-float-label--selected';
+  pinLayer.appendChild(usdLabelEl);
+  pinLayer.appendChild(selLabelEl);
+  container.appendChild(pinLayer);
+
   // Thin-glass Hover / Tap Tooltip Card
   const tooltip = document.createElement('div');
   tooltip.className = 'globe-tooltip';
@@ -197,7 +215,7 @@ export function createEditorialGlobe(containerId, options = {}) {
 
   function getCountryFill(code, isSelected, isHovered, t) {
     const c = code ? state.currMap.get(code) : null;
-    if (code === 'USD') return { fill: t.usd, stroke: t.border, lw: 1.0 };
+    if (code === 'USD') return { fill: t.usd, stroke: t.usdStroke || t.border, lw: 1.6 };
     if (!c) return { fill: t.unmapped, stroke: t.border, lw: 0.7 };
     if (isSelected) return { fill: t.selected, stroke: t.selectedStroke, lw: 2.6 };
     if (isHovered) return { fill: t.hover, stroke: t.hoverStroke, lw: 1.9 };
@@ -473,9 +491,121 @@ export function createEditorialGlobe(containerId, options = {}) {
     state.arcT = 0;
   }
 
+  function updateSelectedLabelContent() {
+    const code = state.selectedCode;
+    const g = CURRENCY_GEO[code];
+    const c = state.currMap.get(code);
+    if (!g) {
+      selLabelEl.style.opacity = '0';
+      return;
+    }
+    const sm = c ? statusMeta(c.spc_status, c.regime) : statusMeta('In-Control', 'active');
+    const condLabel = sm.label;
+    selLabelEl.innerHTML = `
+      <span class="globe-float-label__dot" style="background:var(--accent-warm);"></span>
+      <span class="globe-float-label__name">${g[3]}</span>
+      <span class="globe-float-label__code">${code}</span>
+      <span class="globe-float-label__cond ${sm.badgeClass}">${sm.glyph} ${condLabel}</span>
+    `;
+  }
+
+  function projectAndPlaceLabels3D() {
+    if (state.mode !== 'webgl' || !camera || !globeGroup || !window.THREE) return;
+    const THREE = window.THREE;
+    const w = container.clientWidth || 520;
+    const h = container.clientHeight || 390;
+    globeGroup.updateMatrixWorld(true);
+
+    const projectGeo = (lat, lon) => {
+      const localPos = latLonToVec3(THREE, lat, lon, 1.018);
+      const worldPos = localPos.clone().applyMatrix4(globeGroup.matrixWorld);
+      const normal = worldPos.clone().normalize();
+      const camDir = camera.position.clone().sub(worldPos).normalize();
+      const facing = normal.dot(camDir);
+      const ndc = worldPos.clone().project(camera);
+      const sx = (ndc.x * 0.5 + 0.5) * w;
+      const sy = (-ndc.y * 0.5 + 0.5) * h;
+      return { sx, sy, facing };
+    };
+
+    const gSel = CURRENCY_GEO[state.selectedCode];
+    const pUsd = projectGeo(USD_ORIGIN.lat, USD_ORIGIN.lon);
+    const pSel = gSel ? projectGeo(gSel[0], gSel[1]) : null;
+
+    let usdYOff = -26;
+    let selYOff = -26;
+
+    // Smart anti-overlap offset when US & selected country are close on the front hemisphere
+    if (pSel && pUsd.facing > 0.08 && pSel.facing > 0.08) {
+      const dx = Math.abs(pUsd.sx - pSel.sx);
+      const dy = Math.abs(pUsd.sy - pSel.sy);
+      if (dx < 155 && dy < 44) {
+        if (pUsd.sy <= pSel.sy) { usdYOff = -36; selYOff = 14; }
+        else { selYOff = -36; usdYOff = 14; }
+      }
+    }
+
+    const place = (elNode, proj, yOff, keepOnRim) => {
+      if (!proj) {
+        elNode.style.opacity = '0';
+        return;
+      }
+      const lw = elNode.offsetWidth || 160;
+      const lh = elNode.offsetHeight || 28;
+      if (proj.facing > 0.05) {
+        elNode.dataset.farSide = '0';
+        const x = Math.max(8, Math.min(w - lw - 8, proj.sx - lw / 2));
+        const y = Math.max(8, Math.min(h - lh - 8, proj.sy + yOff));
+        elNode.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+        elNode.style.opacity = '1';
+      } else if (keepOnRim) {
+        // Anchor cleanly outside the globe's horizon rim (never sitting on top of another country!)
+        elNode.dataset.farSide = '1';
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        let dx = proj.sx - cx;
+        let dy = proj.sy - cy;
+        const len = Math.hypot(dx, dy) || 1;
+        dx /= len;
+        dy /= len;
+        const rimR = Math.min(w, h) * 0.455;
+        const rx = cx + dx * rimR;
+        const ry = cy + dy * rimR;
+        const x = Math.max(10, Math.min(w - lw - 10, rx - lw / 2));
+        const y = Math.max(10, Math.min(h - lh - 10, ry - lh / 2));
+        elNode.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+        elNode.style.opacity = '0.88';
+      } else {
+        elNode.style.opacity = '0';
+      }
+    };
+
+    place(usdLabelEl, pUsd, usdYOff, true);
+    place(selLabelEl, pSel, selYOff, true);
+  }
+
+  function placeLabelsSvg() {
+    const w = container.clientWidth || 520;
+    const h = container.clientHeight || 340;
+    const placeEq = (elNode, lat, lon, yOff) => {
+      const px = ((lon + 180) / 360) * w;
+      const py = ((90 - lat) / 180) * h;
+      const lw = elNode.offsetWidth || 150;
+      const lh = elNode.offsetHeight || 28;
+      const x = Math.max(8, Math.min(w - lw - 8, px - lw / 2));
+      const y = Math.max(8, Math.min(h - lh - 8, py + yOff));
+      elNode.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+      elNode.style.opacity = '1';
+    };
+    placeEq(usdLabelEl, USD_ORIGIN.lat, USD_ORIGIN.lon, -26);
+    const gSel = CURRENCY_GEO[state.selectedCode];
+    if (gSel) placeEq(selLabelEl, gSel[0], gSel[1], -26);
+  }
+
   function renderOneFrame() {
     if (renderer && scene && camera) {
       renderer.render(scene, camera);
+      projectAndPlaceLabels3D();
     }
   }
 
@@ -525,6 +655,7 @@ export function createEditorialGlobe(containerId, options = {}) {
       }
 
       renderer.render(scene, camera);
+      projectAndPlaceLabels3D();
     };
     rafId = requestAnimationFrame(tick);
   }
@@ -594,6 +725,8 @@ export function createEditorialGlobe(containerId, options = {}) {
       }
     }
     svgRoot.innerHTML = paths;
+    updateSelectedLabelContent();
+    placeLabelsSvg();
 
     svgRoot.onmousemove = (e) => {
       const target = e.target.closest('[data-svg-code]');
@@ -851,6 +984,7 @@ export function createEditorialGlobe(containerId, options = {}) {
       const initGeo = CURRENCY_GEO[state.selectedCode] || CURRENCY_GEO.IDR;
       const initAng = targetAnglesFor(initGeo[0], initGeo[1]);
       globeGroup.rotation.set(initAng.rx, initAng.ry, 0);
+      updateSelectedLabelContent();
       drawWorldTexture();
       buildArc(state.selectedCode);
       startLoop();
@@ -944,6 +1078,7 @@ export function createEditorialGlobe(containerId, options = {}) {
     setCurrencies(list) {
       state.currencies = list || [];
       state.currMap = new Map(state.currencies.map((c) => [c.code, c]));
+      updateSelectedLabelContent();
       drawWorldTexture();
       buildArc(state.selectedCode);
     },
@@ -951,6 +1086,7 @@ export function createEditorialGlobe(containerId, options = {}) {
       state.selectedCode = code;
       state.hoveredCode = null;
       hideTooltip();
+      updateSelectedLabelContent();
       drawWorldTexture();
       buildArc(code);
       const g = CURRENCY_GEO[code];

@@ -1,159 +1,165 @@
 /* ==========================================================================
-   World Currency Monitor — Design System Tokens ("Claude-style Calm Premium")
-   Three-Layer Architecture: Primitive -> Semantic -> Component
+   World Currency Monitor — Portfolio-Harmonized Design System Tokens
+   Exact Portfolio Palette: Warm Alabaster, Deep Pine, Verdigris & Warm Ochre
+   Exact Portfolio Fonts: Bricolage Grotesque, Plus Jakarta Sans, JetBrains Mono
    All foreground/background pairs verified against WCAG 2.2 AA (>= 4.5:1)
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* --- Layer 1: Primitives --- */
-  --raw-parchment-50: #FAF9F5;
-  --raw-parchment-100: #F4F2EA;
-  --raw-parchment-200: #ECE9DE;
+  /* --- Layer 1: Portfolio Primitives --- */
+  --raw-alabaster: #F5F6F2;
+  --raw-alabaster-subtle: #ECF0EB;
+  --raw-alabaster-hover: #E3EAE5;
   --raw-paper: #FFFFFF;
-  --raw-paper-warm: #FDFCF9;
+  --raw-paper-warm: #FAFBF9;
+  --raw-mist: #E6ECE8;
+  --raw-mist-border: #D4DFDA;
+  --raw-mist-strong: #BACAC3;
 
-  --raw-stone-200: #E8E6DC;
-  --raw-stone-300: #D6D3C6;
-  --raw-stone-500: #6C6A64;
-  --raw-stone-600: #5B5954;
-  --raw-ink-900: #1F1E1D;
+  --raw-pine-500: #1D6B60;
+  --raw-pine-600: #14534B;
+  --raw-pine-700: #10423B;
+  --raw-pine-800: #16302B;
+  --raw-pine-900: #0F221F;
+  --raw-pine-950: #0A1614;
 
-  --raw-charcoal-950: #1A1917;
-  --raw-charcoal-900: #22211E;
-  --raw-charcoal-850: #2A2925;
-  --raw-charcoal-800: #32312C;
-  --raw-cream-100: #F2EFE7;
-  --raw-cream-300: #B7B3A8;
-  --raw-cream-400: #979388;
-
-  --raw-clay-500: #C96442;
-  --raw-clay-600: #B3502F;
-  --raw-clay-700: #9F4325;
-  --raw-clay-400: #D97757;
-  --raw-clay-300: #E58F71;
+  --raw-verdigris: #55BAA9;
+  --raw-verdigris-bright: #73CCBD;
+  --raw-ochre: #C2742A;
+  --raw-ochre-600: #A85C19;
+  --raw-ochre-700: #8A4A12;
+  --raw-ochre-300: #E6AA5F;
 
   /* --- Layer 2: Semantic Tokens (Light Mode Default) --- */
-  --bg-canvas: var(--raw-parchment-50);
+  --bg-canvas: var(--raw-alabaster);
   --bg-surface: var(--raw-paper);
   --bg-elevated: var(--raw-paper-warm);
-  --bg-subtle: var(--raw-parchment-100);
-  --bg-hover: var(--raw-parchment-200);
+  --bg-subtle: var(--raw-alabaster-subtle);
+  --bg-hover: var(--raw-alabaster-hover);
   --bg-input: #FFFFFF;
 
-  --border-subtle: var(--raw-stone-200);
-  --border-strong: var(--raw-stone-300);
-  --border-focus: var(--raw-clay-600);
+  --border-subtle: var(--raw-mist-border);
+  --border-strong: var(--raw-mist-strong);
+  --border-focus: var(--raw-ochre-600);
 
-  --text-primary: var(--raw-ink-900);
-  --text-secondary: var(--raw-stone-600);
-  --text-muted: var(--raw-stone-500);
-  --text-inverse: #FAF9F5;
+  --text-primary: var(--raw-pine-950);
+  --text-secondary: #374E49;
+  --text-muted: #4E6660;
+  --text-inverse: var(--raw-alabaster);
 
-  --accent: var(--raw-clay-500);
-  --accent-strong: var(--raw-clay-600);
-  --accent-hover: var(--raw-clay-700);
-  --accent-text: #A54525;
-  --accent-on: #FAF9F5;
-  --accent-soft: rgba(201, 100, 66, 0.095);
-  --accent-border: rgba(201, 100, 66, 0.28);
+  /* Brand & Accent (Deep Pine Primary + Warm Ochre Secondary Accent) */
+  --brand-mark-bg: var(--raw-pine-600);
+  --brand-mark-fg: var(--raw-alabaster);
 
-  /* Desaturated Editorial SPC Status Palette (Light) */
-  --status-safe: #326348;
-  --status-safe-dot: #4C8767;
-  --status-safe-bg: rgba(50, 99, 72, 0.09);
-  --status-safe-border: rgba(50, 99, 72, 0.22);
+  --accent: var(--raw-pine-600);
+  --accent-strong: var(--raw-pine-600);
+  --accent-hover: var(--raw-pine-700);
+  --accent-text: var(--raw-pine-600);
+  --accent-warm: var(--raw-ochre-600);
+  --accent-on: var(--raw-alabaster);
+  --accent-soft: rgba(20, 83, 75, 0.085);
+  --accent-border: rgba(20, 83, 75, 0.26);
 
-  --status-warn: #8B591A;
-  --status-warn-dot: #C28638;
-  --status-warn-bg: rgba(154, 102, 35, 0.10);
-  --status-warn-border: rgba(154, 102, 35, 0.26);
+  /* Desaturated Editorial SPC Status Palette (Harmonized with Pine/Ochre) */
+  --status-safe: #185E53;
+  --status-safe-dot: #369383;
+  --status-safe-bg: rgba(20, 83, 75, 0.09);
+  --status-safe-border: rgba(20, 83, 75, 0.24);
 
-  --status-crit: #A13D31;
-  --status-crit-dot: #C4584B;
-  --status-crit-bg: rgba(161, 61, 49, 0.095);
-  --status-crit-border: rgba(161, 61, 49, 0.26);
+  --status-warn: #945214;
+  --status-warn-dot: #C2742A;
+  --status-warn-bg: rgba(194, 116, 42, 0.11);
+  --status-warn-border: rgba(194, 116, 42, 0.30);
 
-  --status-fixed: #4C5D6C;
-  --status-fixed-dot: #6F8293;
-  --status-fixed-bg: rgba(76, 93, 108, 0.09);
-  --status-fixed-border: rgba(76, 93, 108, 0.22);
+  --status-crit: #A53A33;
+  --status-crit-dot: #C9554C;
+  --status-crit-bg: rgba(165, 58, 51, 0.10);
+  --status-crit-border: rgba(165, 58, 51, 0.28);
+
+  --status-fixed: #465B66;
+  --status-fixed-dot: #6E8592;
+  --status-fixed-bg: rgba(70, 91, 102, 0.09);
+  --status-fixed-border: rgba(70, 91, 102, 0.24);
 
   /* Thin Glass Surfaces (Strictly Navbar & Tooltips Only) */
-  --nav-bg: rgba(250, 249, 245, 0.86);
-  --tooltip-bg: rgba(255, 254, 250, 0.94);
-  --tooltip-border: rgba(31, 30, 29, 0.12);
+  --nav-bg: rgba(245, 246, 242, 0.86);
+  --tooltip-bg: rgba(255, 255, 255, 0.94);
+  --tooltip-border: rgba(20, 83, 75, 0.16);
 
   /* Subtle Layered Elevation */
-  --shadow-xs: 0 1px 2px rgba(31, 30, 29, 0.04);
-  --shadow-sm: 0 1px 2px rgba(31, 30, 29, 0.04), 0 4px 14px -4px rgba(31, 30, 29, 0.05);
-  --shadow-md: 0 4px 12px -2px rgba(31, 30, 29, 0.06), 0 12px 28px -8px rgba(31, 30, 29, 0.07);
-  --shadow-tooltip: 0 6px 24px -6px rgba(31, 30, 29, 0.14), 0 1px 3px rgba(31, 30, 29, 0.06);
+  --shadow-xs: 0 1px 2px rgba(10, 22, 20, 0.04);
+  --shadow-sm: 0 1px 2px rgba(10, 22, 20, 0.04), 0 4px 14px -4px rgba(10, 22, 20, 0.05);
+  --shadow-md: 0 4px 12px -2px rgba(10, 22, 20, 0.06), 0 12px 28px -8px rgba(10, 22, 20, 0.07);
+  --shadow-tooltip: 0 8px 24px -6px rgba(10, 22, 20, 0.14), 0 1px 3px rgba(10, 22, 20, 0.06);
 
   /* Chart Data Tokens (Read live by charts.js) */
-  --chart-actual: #2B2926;
-  --chart-actual-fill-top: rgba(43, 41, 38, 0.07);
-  --chart-actual-fill-bot: rgba(43, 41, 38, 0.00);
-  --chart-forecast: #C96442;
-  --chart-band-80: rgba(201, 100, 66, 0.16);
-  --chart-band-95: rgba(201, 100, 66, 0.075);
-  --chart-baseline: #6D7D8C;
-  --chart-fitted: rgba(91, 89, 84, 0.45);
-  --chart-grid: rgba(31, 30, 29, 0.065);
-  --chart-axis: #6C6A64;
-  --chart-crosshair: rgba(31, 30, 29, 0.24);
-  --chart-spc-line: #3C3A36;
-  --chart-zone-safe: rgba(50, 99, 72, 0.055);
-  --chart-zone-warn: rgba(154, 102, 35, 0.065);
-  --chart-zone-crit: rgba(161, 61, 49, 0.055);
-  --chart-divider: rgba(31, 30, 29, 0.28);
+  --chart-actual: #14534B;
+  --chart-actual-fill-top: rgba(20, 83, 75, 0.09);
+  --chart-actual-fill-bot: rgba(20, 83, 75, 0.00);
+  --chart-forecast: #C2742A;
+  --chart-band-80: rgba(194, 116, 42, 0.16);
+  --chart-band-95: rgba(194, 116, 42, 0.075);
+  --chart-baseline: #637985;
+  --chart-fitted: rgba(78, 102, 96, 0.45);
+  --chart-grid: rgba(20, 83, 75, 0.075);
+  --chart-axis: #4E6660;
+  --chart-crosshair: rgba(20, 83, 75, 0.28);
+  --chart-spc-line: #1D554D;
+  --chart-zone-safe: rgba(20, 83, 75, 0.055);
+  --chart-zone-warn: rgba(194, 116, 42, 0.065);
+  --chart-zone-crit: rgba(165, 58, 51, 0.055);
+  --chart-divider: rgba(20, 83, 75, 0.32);
 
-  /* Globe Surface Tokens (Read live by globe.js) */
-  --globe-ocean-top: #E9E5DB;
-  --globe-ocean-mid: #EFECE3;
-  --globe-ocean-bot: #E6E1D6;
-  --globe-grid: rgba(31, 30, 29, 0.055);
-  --globe-land-unmapped: #DDD8CC;
-  --globe-land-dim: #E2DED3;
-  --globe-border: rgba(31, 30, 29, 0.16);
-  --globe-usd: #CFCBC0;
-  --globe-safe: #9DB8A5;
-  --globe-warn: #D7B47F;
-  --globe-crit: #CE897E;
-  --globe-fixed: #B5BFC7;
-  --globe-selected: #C96442;
-  --globe-selected-stroke: #FAF9F5;
-  --globe-hover: #7EA38C;
-  --globe-hover-stroke: #1F1E1D;
-  --globe-rim: #D7CFC0;
-  --globe-arc: #B3502F;
+  /* Globe Surface Tokens (Harmonized Calm Matte Alabaster/Pine/Verdigris/Ochre) */
+  --globe-ocean-top: #E0EAE7;
+  --globe-ocean-mid: #EBF1EE;
+  --globe-ocean-bot: #DCE7E3;
+  --globe-grid: rgba(20, 83, 75, 0.065);
+  --globe-land-unmapped: #D1DDD8;
+  --globe-land-dim: #DCE5E1;
+  --globe-border: rgba(20, 83, 75, 0.19);
+  --globe-usd: #4A7D74;
+  --globe-usd-stroke: #F5F6F2;
+  --globe-safe: #87B6AA;
+  --globe-warn: #D7A264;
+  --globe-crit: #CE8078;
+  --globe-fixed: #A8BAC4;
+  --globe-selected: #C2742A;
+  --globe-selected-stroke: #F5F6F2;
+  --globe-hover: #55BAA9;
+  --globe-hover-stroke: #0A1614;
+  --globe-rim: #8ABAB0;
+  --globe-arc: #C2742A;
 
-  /* --- Typography (Strictly 3 Families) --- */
-  --font-serif: 'Newsreader', 'Newsreader Fallback', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* --- Typography (Exact Portfolio Fonts!) --- */
+  --font-display: 'Bricolage Grotesque', 'Bricolage Fallback', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-serif: var(--font-display);
+  --font-brand-f: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', 'Jakarta Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Modular Type Scale */
-  --text-xs: 0.75rem;      /* 12px */
-  --text-sm: 0.875rem;     /* 14px */
-  --text-base: 0.9375rem;  /* 15px */
-  --text-md: 1rem;         /* 16px */
-  --text-lg: 1.125rem;     /* 18px */
-  --text-xl: 1.375rem;     /* 22px */
-  --text-2xl: 1.75rem;     /* 28px */
-  --text-hero: clamp(2.15rem, 3.8vw, 3.35rem);
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-hero: clamp(2.1rem, 3.7vw, 3.25rem);
 
   /* --- Spacing Scale (4/8px Base) --- */
-  --space-1: 0.25rem;  /* 4px */
-  --space-2: 0.5rem;   /* 8px */
-  --space-3: 0.75rem;  /* 12px */
-  --space-4: 1rem;     /* 16px */
-  --space-5: 1.25rem;  /* 20px */
-  --space-6: 1.5rem;   /* 24px */
-  --space-8: 2rem;     /* 32px */
-  --space-10: 2.5rem;  /* 40px */
-  --space-12: 3rem;    /* 48px */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
 
   /* --- Radii --- */
   --radius-sm: 6px;
@@ -178,106 +184,111 @@
   --card-border: var(--border-subtle);
   --card-radius: var(--radius-lg);
   --control-radius: var(--radius-md);
-  --skeleton-base: #ECE9DF;
-  --skeleton-shine: #F6F4EC;
+  --skeleton-base: #E5ECE8;
+  --skeleton-shine: #F1F5F2;
 }
 
-/* --- Dark Mode Semantic Overrides (Warm Charcoal, Never Pure Black) --- */
+/* --- Dark Mode Semantic Overrides (Exact Portfolio Deep Pine Night #0A1614) --- */
 html[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-canvas: var(--raw-charcoal-950);
-  --bg-surface: var(--raw-charcoal-900);
-  --bg-elevated: var(--raw-charcoal-850);
-  --bg-subtle: #1E1D1A;
-  --bg-hover: var(--raw-charcoal-800);
-  --bg-input: #1E1D1A;
+  --bg-canvas: var(--raw-pine-950);
+  --bg-surface: var(--raw-pine-900);
+  --bg-elevated: var(--raw-pine-800);
+  --bg-subtle: #0D1C19;
+  --bg-hover: #1A3832;
+  --bg-input: #0D1C19;
 
-  --border-subtle: rgba(242, 239, 231, 0.095);
-  --border-strong: rgba(242, 239, 231, 0.18);
-  --border-focus: var(--raw-clay-400);
+  --border-subtle: rgba(230, 236, 232, 0.11);
+  --border-strong: rgba(85, 186, 169, 0.25);
+  --border-focus: var(--raw-verdigris);
 
-  --text-primary: var(--raw-cream-100);
-  --text-secondary: var(--raw-cream-300);
-  --text-muted: var(--raw-cream-400);
-  --text-inverse: #1A1917;
+  --text-primary: var(--raw-alabaster);
+  --text-secondary: #C6D5D0;
+  --text-muted: #93ABA5;
+  --text-inverse: var(--raw-pine-950);
 
-  --accent: var(--raw-clay-400);
-  --accent-strong: var(--raw-clay-400);
-  --accent-hover: var(--raw-clay-300);
-  --accent-text: #E58F71;
-  --accent-on: #1A1917;
-  --accent-soft: rgba(217, 119, 87, 0.14);
-  --accent-border: rgba(217, 119, 87, 0.34);
+  --brand-mark-bg: var(--raw-verdigris);
+  --brand-mark-fg: var(--raw-pine-950);
+
+  --accent: var(--raw-verdigris);
+  --accent-strong: var(--raw-verdigris);
+  --accent-hover: var(--raw-verdigris-bright);
+  --accent-text: var(--raw-verdigris);
+  --accent-warm: var(--raw-ochre-300);
+  --accent-on: var(--raw-pine-950);
+  --accent-soft: rgba(85, 186, 169, 0.13);
+  --accent-border: rgba(85, 186, 169, 0.34);
 
   /* Desaturated Editorial SPC Status Palette (Dark) */
-  --status-safe: #85BB9A;
-  --status-safe-dot: #73AD8A;
-  --status-safe-bg: rgba(133, 187, 154, 0.12);
-  --status-safe-border: rgba(133, 187, 154, 0.26);
+  --status-safe: #73CBB9;
+  --status-safe-dot: #55BAA9;
+  --status-safe-bg: rgba(85, 186, 169, 0.13);
+  --status-safe-border: rgba(85, 186, 169, 0.28);
 
-  --status-warn: #DCAA64;
-  --status-warn-dot: #D19B50;
-  --status-warn-bg: rgba(220, 170, 100, 0.12);
-  --status-warn-border: rgba(220, 170, 100, 0.28);
+  --status-warn: #E6AA5F;
+  --status-warn-dot: #D89643;
+  --status-warn-bg: rgba(230, 170, 95, 0.13);
+  --status-warn-border: rgba(230, 170, 95, 0.30);
 
-  --status-crit: #E28578;
-  --status-crit-dot: #D97264;
-  --status-crit-bg: rgba(226, 133, 120, 0.13);
-  --status-crit-border: rgba(226, 133, 120, 0.30);
+  --status-crit: #E5877E;
+  --status-crit-dot: #D96E64;
+  --status-crit-bg: rgba(229, 135, 126, 0.13);
+  --status-crit-border: rgba(229, 135, 126, 0.30);
 
-  --status-fixed: #9BACC0;
-  --status-fixed-dot: #8699AE;
-  --status-fixed-bg: rgba(155, 172, 192, 0.12);
-  --status-fixed-border: rgba(155, 172, 192, 0.26);
+  --status-fixed: #9BB0BD;
+  --status-fixed-dot: #7F97A6;
+  --status-fixed-bg: rgba(155, 176, 189, 0.12);
+  --status-fixed-border: rgba(155, 176, 189, 0.26);
 
-  --nav-bg: rgba(26, 25, 23, 0.84);
-  --tooltip-bg: rgba(34, 33, 30, 0.94);
-  --tooltip-border: rgba(242, 239, 231, 0.14);
+  --nav-bg: rgba(10, 22, 20, 0.85);
+  --tooltip-bg: rgba(15, 34, 31, 0.94);
+  --tooltip-border: rgba(85, 186, 169, 0.24);
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.22);
-  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25), 0 8px 20px -6px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 6px 18px -4px rgba(0, 0, 0, 0.42), 0 16px 36px -12px rgba(0, 0, 0, 0.48);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.26), 0 8px 20px -6px rgba(0, 0, 0, 0.38);
+  --shadow-md: 0 6px 18px -4px rgba(0, 0, 0, 0.42), 0 16px 36px -12px rgba(0, 0, 0, 0.50);
   --shadow-tooltip: 0 10px 30px -6px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.35);
 
   /* Chart Data Tokens (Dark) */
-  --chart-actual: #EAE6DC;
-  --chart-actual-fill-top: rgba(234, 230, 220, 0.075);
-  --chart-actual-fill-bot: rgba(234, 230, 220, 0.00);
-  --chart-forecast: #D97757;
-  --chart-band-80: rgba(217, 119, 87, 0.19);
-  --chart-band-95: rgba(217, 119, 87, 0.09);
-  --chart-baseline: #93A5B8;
-  --chart-fitted: rgba(183, 179, 168, 0.42);
-  --chart-grid: rgba(242, 239, 231, 0.075);
-  --chart-axis: #979388;
-  --chart-crosshair: rgba(242, 239, 231, 0.26);
-  --chart-spc-line: #D4CFC3;
-  --chart-zone-safe: rgba(133, 187, 154, 0.06);
-  --chart-zone-warn: rgba(220, 170, 100, 0.065);
-  --chart-zone-crit: rgba(226, 133, 120, 0.06);
-  --chart-divider: rgba(242, 239, 231, 0.28);
+  --chart-actual: #55BAA9;
+  --chart-actual-fill-top: rgba(85, 186, 169, 0.13);
+  --chart-actual-fill-bot: rgba(85, 186, 169, 0.00);
+  --chart-forecast: #E6AA5F;
+  --chart-band-80: rgba(230, 170, 95, 0.19);
+  --chart-band-95: rgba(230, 170, 95, 0.085);
+  --chart-baseline: #93AABA;
+  --chart-fitted: rgba(198, 213, 208, 0.42);
+  --chart-grid: rgba(85, 186, 169, 0.10);
+  --chart-axis: #93ABA5;
+  --chart-crosshair: rgba(85, 186, 169, 0.32);
+  --chart-spc-line: #8BD3C6;
+  --chart-zone-safe: rgba(85, 186, 169, 0.065);
+  --chart-zone-warn: rgba(230, 170, 95, 0.07);
+  --chart-zone-crit: rgba(229, 135, 126, 0.065);
+  --chart-divider: rgba(230, 236, 232, 0.28);
 
-  /* Globe Surface Tokens (Dark) */
-  --globe-ocean-top: #262522;
-  --globe-ocean-mid: #21201D;
-  --globe-ocean-bot: #272622;
-  --globe-grid: rgba(242, 239, 231, 0.05);
-  --globe-land-unmapped: #31302B;
-  --globe-land-dim: #2A2925;
-  --globe-border: rgba(242, 239, 231, 0.14);
-  --globe-usd: #3E3C37;
-  --globe-safe: #496D59;
-  --globe-warn: #957444;
-  --globe-crit: #995449;
-  --globe-fixed: #556270;
-  --globe-selected: #D97757;
-  --globe-selected-stroke: #F2EFE7;
-  --globe-hover: #6D957E;
-  --globe-hover-stroke: #F2EFE7;
-  --globe-rim: #857D6E;
-  --globe-arc: #D97757;
+  /* Globe Surface Tokens (Dark Pine Night Matte) */
+  --globe-ocean-top: #102522;
+  --globe-ocean-mid: #0C1D1A;
+  --globe-ocean-bot: #102522;
+  --globe-grid: rgba(85, 186, 169, 0.08);
+  --globe-land-unmapped: #1C3631;
+  --globe-land-dim: #152B27;
+  --globe-border: rgba(85, 186, 169, 0.20);
+  --globe-usd: #2C6760;
+  --globe-usd-stroke: #9AD9CE;
+  --globe-safe: #2F7569;
+  --globe-warn: #A8763C;
+  --globe-crit: #A6524B;
+  --globe-fixed: #4A606D;
+  --globe-selected: #E6AA5F;
+  --globe-selected-stroke: #F5F6F2;
+  --globe-hover: #55BAA9;
+  --globe-hover-stroke: #F5F6F2;
+  --globe-rim: #4E9B8E;
+  --globe-arc: #E6AA5F;
 
-  --skeleton-base: #292824;
-  --skeleton-shine: #34332E;
+  --skeleton-base: #152B27;
+  --skeleton-shine: #1E3B35;
 }

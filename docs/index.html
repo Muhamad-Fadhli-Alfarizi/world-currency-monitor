@@ -6,8 +6,8 @@
   <title>World Currency Monitor — 30-Day ARIMA Forecast &amp; Stability Observatory</title>
   <meta name="description" content="A calm, daily-updated global observatory tracking 151 sovereign currencies with 30-trading-day ARIMA forecasts, Statistical Process Control (±2σ / ±3σ) shock monitoring, and an interactive 3D editorial globe." />
   <meta name="author" content="Muhamad Fadhli Alfarizi" />
-  <meta name="theme-color" content="#FAF9F5" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#1A1917" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F5F6F2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0A1614" media="(prefers-color-scheme: dark)" />
 
   <!-- Open Graph & Social Card -->
   <meta property="og:type" content="website" />
@@ -19,7 +19,7 @@
   <meta name="twitter:title" content="World Currency Monitor" />
   <meta name="twitter:description" content="Track 151 world currencies with daily ARIMA forecasts and ±2σ / ±3σ stability alerts." />
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231F1E1D'/%3E%3Ctext x='31' y='46' text-anchor='middle' fill='%23FAF9F5' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='42'%3Ef%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314534B'/%3E%3Ctext x='30' y='47' text-anchor='middle' fill='%23F5F6F2' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='44'%3Ef%3C/text%3E%3C/svg%3E" />
 
   <!-- Anti-FOUC Theme Initialization (Respects saved preference or OS prefers-color-scheme) -->
   <script>
@@ -32,16 +32,16 @@
     })();
   </script>
 
-  <!-- Strictly 3 Typography Families: Newsreader (Editorial Serif), Inter (UI), JetBrains Mono (Tabular Data) -->
+  <!-- Portfolio-Matched Typography: Bricolage Grotesque, Plus Jakarta Sans, JetBrains Mono + Playfair f -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" /></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" /></noscript>
 
   <!-- Modular Design System CSS (Zero CDN Tailwind Runtime) -->
-  <link rel="stylesheet" href="css/tokens.css?v=3" />
-  <link rel="stylesheet" href="css/base.css?v=3" />
-  <link rel="stylesheet" href="css/components.css?v=4" />
+  <link rel="stylesheet" href="css/tokens.css?v=5" />
+  <link rel="stylesheet" href="css/base.css?v=5" />
+  <link rel="stylesheet" href="css/components.css?v=5" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -435,7 +435,7 @@
                     <span id="sel-chg" class="figure-block__sub mono">—</span>
                   </div>
                   <div class="figure-block figure-block--bordered">
-                    <span class="figure-block__label" style="color:var(--accent-text);">30-Day Projection</span>
+                    <span class="figure-block__label" style="color:var(--accent-warm);">30-Day Projection</span>
                     <span id="sel-fc-30d" class="figure-block__val figure-block__val--accent mono">—</span>
                     <span id="sel-fc-delta" class="figure-block__sub mono">—</span>
                   </div>
@@ -674,10 +674,10 @@
                 <!-- TAB 5: HOW IT WORKS (Concise Reference Inside Tab) -->
                 <div id="panel-method" role="tabpanel" class="tab-panel is-hidden">
                   <p class="panel-lead">
-                    This observatory implements an end-to-end daily R &amp; Python pipeline: weekday spot collection → fixed-rate isolation → Box–Cox screening &amp; <code>auto.arima()</code> → Moving-Range residual I-Chart (<code>σ̂ = MR̄ / 1.128</code>). See the full four-step overview and research citation below.
+                    This observatory implements an end-to-end daily R &amp; Python pipeline: weekday spot collection → fixed-rate isolation → Box–Cox screening &amp; <code>auto.arima()</code> → Moving-Range residual I-Chart (<code>σ̂ = MR̄ / 1.128</code>). See the full four-step overview below.
                   </p>
                   <a href="#how-it-works" class="btn btn--ghost btn--sm" style="width:fit-content;">
-                    <span>Jump to Methodology &amp; Citation</span>
+                    <span>Jump to How It Works</span>
                     <span data-icon="arrowDown" data-icon-size="14"></span>
                   </a>
                 </div>
@@ -723,16 +723,6 @@
             <p class="step-card__desc">Every active model is audited against Box–Ljung white-noise, Shapiro–Wilk, and ARCH tests, plus a strict 14-day rolling one-step-ahead check against Random Walk with Drift.</p>
           </article>
         </div>
-
-        <blockquote class="academic-quote">
-          <div class="academic-quote__label">Research Foundation</div>
-          <p class="academic-quote__text">
-            Alfarizi, M. F., &amp; Fadani, R. I. (2026). <em>“Deteksi Sinyal Out-of-Control pada Peramalan Nilai Tukar Melalui Pendekatan ARIMA–Control Chart”</em> (Out-of-Control Signal Detection in Exchange Rate Forecasting via ARIMA–Control Chart).
-          </p>
-          <footer class="academic-quote__meta">
-            Seminar Nasional Statistika XIV (SNS XIV) · Department of Statistics, Universitas Padjadjaran
-          </footer>
-        </blockquote>
       </div>
     </section>
   </main>
@@ -748,6 +738,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=3"></script>
+  <script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

@@ -13,8 +13,8 @@ import {
   checkDataFreshness,
   statusMeta
 } from './data.js';
-import { createEditorialGlobe } from './globe.js?v=3';
-import { createForecastChart, createControlChart } from './charts.js?v=3';
+import { createEditorialGlobe } from './globe.js?v=5';
+import { createForecastChart, createControlChart } from './charts.js?v=5';
 import {
   el,
   renderKpisAndBriefing,
@@ -25,7 +25,7 @@ import {
   renderSpotlight,
   renderSimulator,
   renderTables
-} from './ui.js?v=3';
+} from './ui.js?v=5';
 import { icon } from './icons.js';
 
 const THEME_KEY = 'currency-monitor-theme';
