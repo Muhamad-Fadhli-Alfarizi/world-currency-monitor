@@ -2497,9 +2497,16 @@ html[data-theme="dark"] .model-chip[aria-pressed="true"] {
     padding: 0.28rem 0.5rem;
     font-size: 0.72rem;
   }
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+  }
   .hero-cta-row .btn {
-    padding: 0.45rem 0.78rem;
-    font-size: 0.8rem;
+    flex: 1 1 140px;
+    justify-content: center;
+    padding: 0.48rem 0.72rem;
+    font-size: 0.78rem;
   }
   .figure-block--bordered {
     padding-left: 0;
@@ -2863,7 +2870,17 @@ body.is-cover-open #scroll-progress {
   opacity: 0.42;
 }
 
-.cover-globe-frame #currency-globe-canvas {
+.globe-mount-slot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.globe-mount-slot #currency-globe-canvas {
   position: relative;
   width: 100%;
   height: 100%;
@@ -2872,7 +2889,7 @@ body.is-cover-open #scroll-progress {
   cursor: grab;
 }
 
-.cover-globe-frame #currency-globe-canvas:active {
+.globe-mount-slot #currency-globe-canvas:active {
   cursor: grabbing;
 }
 

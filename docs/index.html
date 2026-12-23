@@ -38,9 +38,9 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" /></noscript>
 
   <!-- Modular Design System CSS -->
-  <link rel="stylesheet" href="css/tokens.css?v=10" />
-  <link rel="stylesheet" href="css/base.css?v=10" />
-  <link rel="stylesheet" href="css/components.css?v=10" />
+  <link rel="stylesheet" href="css/tokens.css?v=11" />
+  <link rel="stylesheet" href="css/base.css?v=11" />
+  <link rel="stylesheet" href="css/components.css?v=11" />
 </head>
 <body class="is-cover-open">
   <a href="#main-content" class="skip-link">Skip to dashboard</a>
@@ -109,8 +109,10 @@
           <circle cx="380" cy="248" r="210" stroke="var(--accent-border)" stroke-width="0.8" opacity="0.55"/>
         </svg>
 
-        <!-- Live Interactive Three.js 3D Globe (Colored by Safe / Warning / Critical / Fixed) -->
-        <div id="currency-globe-canvas" aria-label="Interactive 3D world currency stability globe. Drag to rotate, click a country to open its full forecast."></div>
+        <!-- Live Interactive Three.js 3D Globe Mount (Cover Position: Bottom-Center) -->
+        <div id="cover-globe-mount" class="globe-mount-slot">
+          <div id="currency-globe-canvas" aria-label="Interactive 3D world currency stability globe. Drag to rotate, click a country to open its full forecast."></div>
+        </div>
       </div>
 
       <!-- Compact Bottom Stability Filter & Interaction Dock -->
@@ -131,7 +133,7 @@
           </button>
         </div>
 
-        <button type="button" id="globe-spin-btn" aria-pressed="true" class="chip" title="Pause or resume rotation">
+        <button type="button" class="globe-spin-btn chip" aria-pressed="true" title="Pause or resume rotation">
           <span data-icon="orbit" data-icon-size="13"></span>
           <span>Spin</span>
         </button>
@@ -145,9 +147,9 @@
   <header class="site-header">
     <div class="container container--hero header-inner">
       <div class="brand">
-        <button type="button" id="open-cover-btn" class="btn btn--subtle btn--sm" title="Return to interactive 3D Globe cover">
-          <span data-icon="globe" data-icon-size="14"></span>
-          <span>3D Globe</span>
+        <button type="button" id="open-cover-btn" class="btn btn--subtle btn--sm" title="Return to full-screen Cover">
+          <span data-icon="orbit" data-icon-size="14"></span>
+          <span>Cover</span>
         </button>
         <div class="brand__text" style="margin-left:0.25rem;">
           <div class="brand__title-row">
@@ -162,7 +164,7 @@
       </div>
 
       <nav class="header-nav" aria-label="Primary sections">
-        <a href="#overview-kpis" class="header-nav__link"><span class="header-nav__num">01</span>Overview</a>
+        <a href="#globe-observatory" class="header-nav__link"><span class="header-nav__num">01</span>Globe</a>
         <a href="#currency-desk" class="header-nav__link"><span class="header-nav__num">02</span>Explorer</a>
         <a href="#compare-desk" class="header-nav__link"><span class="header-nav__num">03</span>Compare</a>
         <a href="#how-it-works" class="header-nav__link"><span class="header-nav__num">04</span>Guide</a>
@@ -211,6 +213,120 @@
       </div>
     </div>
 
+    <!-- Interactive 3D Globe Observatory Inside Full Dashboard -->
+    <section id="globe-observatory" class="hero-section">
+      <div class="container container--hero">
+        <div class="hero-grid">
+          <!-- Left Clean Plain-English Snapshot -->
+          <div class="hero-lead">
+            <div class="eyebrow">
+              <span class="eyebrow__accent">Interactive World Map</span>
+              <span aria-hidden="true">·</span>
+              <span id="hero-date-tag">Updated daily</span>
+            </div>
+
+            <h1 class="hero-title">
+              Track every world currency.
+              <em>Spot shocks early.</em>
+            </h1>
+
+            <p class="hero-subtitle">
+              Drag the globe to inspect stability across <strong>150 currencies</strong>, or pick any country below for its 30-day forecast and alert history.
+            </p>
+
+            <div class="hero-cta-row">
+              <a href="#currency-desk" class="btn btn--primary">
+                <span>Explore Currencies</span>
+                <span data-icon="arrowDown" data-icon-size="15"></span>
+              </a>
+              <button type="button" id="btn-jump-top-alert" class="btn btn--ghost">
+                <span data-icon="zap" data-icon-size="15"></span>
+                <span>Inspect Biggest Alert</span>
+              </button>
+            </div>
+
+            <aside class="briefing-card" aria-label="Today's Summary">
+              <div class="briefing-card__head">
+                <span class="briefing-card__kicker">Today's Summary</span>
+                <span id="pulse-date" class="briefing-card__date mono">—</span>
+              </div>
+              <p id="dash-briefing-text" class="briefing-card__body" style="min-height:4.2rem;">Loading today's currency summary...</p>
+            </aside>
+          </div>
+
+          <!-- Right Interactive 3D Globe Stage -->
+          <div class="globe-stage">
+            <div class="globe-toolbar">
+              <div class="globe-hud">
+                <span id="globe-hud-status-pill" class="status-badge status-badge--safe">
+                  <span class="status-badge__glyph" aria-hidden="true">●</span>Safe
+                </span>
+                <div class="globe-hud__meta">
+                  <div class="globe-hud__title">
+                    <span id="globe-hud-pair" class="mono">IDR</span>
+                    <span style="opacity:0.35;" aria-hidden="true">·</span>
+                    <span id="globe-hud-loc">Indonesia (Jakarta)</span>
+                  </div>
+                  <span id="globe-hud-coords" class="globe-hud__sub mono">Drag to spin · Click any country</span>
+                </div>
+              </div>
+
+              <div class="globe-controls">
+                <div role="group" aria-label="Globe color layer" class="segmented">
+                  <button type="button" data-globe-layer="spc" aria-pressed="true" class="globe-layer-btn segmented__btn">Stability</button>
+                  <button type="button" data-globe-layer="forecast" aria-pressed="false" class="globe-layer-btn segmented__btn">30d Outlook</button>
+                </div>
+                <button type="button" id="globe-refocus-btn" class="btn btn--subtle btn--sm" title="Center globe on selected country">
+                  <span data-icon="crosshair" data-icon-size="14"></span>
+                  <span>Center</span>
+                </button>
+                <button type="button" class="globe-spin-btn chip" aria-pressed="true" title="Toggle auto-rotation">
+                  <span data-icon="orbit" data-icon-size="14"></span>
+                  <span>Spin</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Shared 3D Globe Mount (Dashboard Position) -->
+            <div class="globe-canvas-wrap">
+              <div id="dashboard-globe-mount" class="globe-mount-slot"></div>
+            </div>
+
+            <div class="globe-footer">
+              <div class="globe-footer__row">
+                <div class="globe-chip-group" role="group" aria-label="Filter globe by stability">
+                  <button type="button" data-globe-spc="all" aria-pressed="true" class="globe-spc-btn chip">All</button>
+                  <button type="button" data-globe-spc="safe" aria-pressed="false" class="globe-spc-btn chip">
+                    <span class="chip__dot chip__dot--safe" aria-hidden="true"></span>Safe
+                  </button>
+                  <button type="button" data-globe-spc="orange" aria-pressed="false" class="globe-spc-btn chip">
+                    <span class="chip__dot chip__dot--warn" aria-hidden="true"></span>Warning
+                  </button>
+                  <button type="button" data-globe-spc="red" aria-pressed="false" class="globe-spc-btn chip">
+                    <span class="chip__dot chip__dot--crit" aria-hidden="true"></span>Critical
+                  </button>
+                  <button type="button" data-globe-spc="pegged" aria-pressed="false" class="globe-spc-btn chip">
+                    <span class="chip__dot chip__dot--fixed" aria-hidden="true"></span>Fixed
+                  </button>
+                </div>
+                <span class="globe-hint mono">Drag to rotate · Ctrl+Scroll to zoom</span>
+              </div>
+
+              <div class="globe-footer__row">
+                <div class="globe-chip-group" role="group" aria-label="Quick jump to major currencies">
+                  <button type="button" data-quick-code="IDR" aria-pressed="true" class="hero-coin chip mono">IDR · Indonesia</button>
+                  <button type="button" data-quick-code="EUR" aria-pressed="false" class="hero-coin chip mono">EUR · Eurozone</button>
+                  <button type="button" data-quick-code="JPY" aria-pressed="false" class="hero-coin chip mono">JPY · Japan</button>
+                  <button type="button" data-quick-code="GBP" aria-pressed="false" class="hero-coin chip mono">GBP · UK</button>
+                  <button type="button" data-quick-code="BRL" aria-pressed="false" class="hero-coin chip mono">BRL · Brazil</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Live Scrolling Currency Ticker -->
     <section class="ticker-section" aria-label="Selected world exchange rates">
       <div class="ticker-shell">
@@ -219,7 +335,7 @@
     </section>
 
     <!-- 4 Crisp, Plain-English Overview Cards -->
-    <section id="overview-kpis" class="kpi-section" style="padding-top:var(--space-6);" aria-label="Global summary">
+    <section id="overview-kpis" class="kpi-section" aria-label="Global summary">
       <div class="container">
         <div class="kpi-grid kpi-grid--four">
           <div class="card kpi-card">
@@ -802,6 +918,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=10"></script>
+  <script type="module" src="js/app.js?v=11"></script>
 </body>
 </html>

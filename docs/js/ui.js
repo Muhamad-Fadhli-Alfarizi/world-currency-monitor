@@ -64,6 +64,20 @@ export function renderKpisAndBriefing(summary, enriched) {
     cMood.style.color = moodTxt === 'Systemic Stress' ? 'var(--status-crit)' : moodTxt === 'Elevated' ? 'var(--status-warn)' : 'var(--status-safe)';
   }
 
+  // Dashboard Hero Date & Crisp 2-Sentence Plain-English Summary
+  const heroDate = el('hero-date-tag');
+  if (heroDate) heroDate.textContent = `${m.history_start} → ${m.forecast_end}`;
+  const pulseDate = el('pulse-date');
+  if (pulseDate) pulseDate.textContent = m.history_end;
+  const dashBrief = el('dash-briefing-text');
+  if (dashBrief) {
+    const top = [...enriched]
+      .filter((c) => c.regime === 'active')
+      .sort((a, b) => Math.abs(b.latest_z) - Math.abs(a.latest_z))[0];
+    const fdr = m.fdr_q10_alerts ?? 0;
+    dashBrief.innerHTML = `Today, <strong>${oocToday} currencies</strong> moved outside their normal daily range (${fdr} confirmed unusual move${fdr === 1 ? '' : 's'}). Global market mood is <strong>${moodTxt}</strong>${top ? `, with <strong>${top.country} (${top.code})</strong> showing the sharpest move (${top.latest_z >= 0 ? '+' : ''}${top.latest_z.toFixed(1)}σ)` : ''}.`;
+  }
+
   // 4 Crisp Overview Cards (Zero jargon overlap!)
   animateCountUp(el('kpi-total'), m.total_currencies);
   if (el('kpi-total-sub')) el('kpi-total-sub').textContent = `${m.active_models} floating · ${m.pegged_currencies} fixed rate`;
