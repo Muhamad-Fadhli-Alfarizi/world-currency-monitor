@@ -22,7 +22,7 @@ import {
   convertDetailToBase,
   invertDetailQuote
 } from './data.js?v=10';
-import { createEditorialGlobe } from './globe.js?v=10';
+import { createEditorialGlobe } from './globe.js?v=13';
 import { createForecastChart, createControlChart, createComparisonChart, createCoverageChart, exportChartPng } from './charts.js?v=10';
 import {
   el,

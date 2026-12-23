@@ -23,7 +23,7 @@ import {
 
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
 const TOPO_URL = 'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js';
-const ATLAS_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json';
+const ATLAS_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json';
 
 function loadScriptOnce(src) {
   return new Promise((resolve, reject) => {
@@ -385,9 +385,11 @@ export function createEditorialGlobe(containerId, options = {}) {
     texCtx.fillStyle = grad;
     texCtx.fillRect(0, 0, w, h);
 
+    const texScale = w / 1024;
+
     // Whisper-soft cartographic graticule
     texCtx.strokeStyle = t.grid;
-    texCtx.lineWidth = 1;
+    texCtx.lineWidth = Math.max(0.8, texScale * 0.48);
     for (let lon = -180; lon <= 180; lon += 20) {
       const x = ((lon + 180) / 360) * w;
       texCtx.beginPath(); texCtx.moveTo(x, 0); texCtx.lineTo(x, h); texCtx.stroke();
@@ -401,7 +403,7 @@ export function createEditorialGlobe(containerId, options = {}) {
       const paintPoly = (geom, style) => {
         texCtx.fillStyle = style.fill;
         texCtx.strokeStyle = style.stroke;
-        texCtx.lineWidth = style.lw;
+        texCtx.lineWidth = Math.max(0.7, style.lw * (texScale * 0.56));
         texCtx.lineJoin = 'round';
         const drawRing = (ring) => {
           if (!ring || ring.length < 2) return;
@@ -442,7 +444,7 @@ export function createEditorialGlobe(containerId, options = {}) {
 
     if (atmoMat) {
       atmoMat.uniforms.uColor.value.set(t.rim);
-      atmoMat.uniforms.uIntensity.value = state.dark ? 0.34 : 0.22;
+      atmoMat.uniforms.uIntensity.value = state.dark ? 0.34 : 0.28;
     }
 
     globeTexture.needsUpdate = true;
@@ -820,12 +822,19 @@ export function createEditorialGlobe(containerId, options = {}) {
       globeGroup.rotation.order = 'XYZ';
       scene.add(globeGroup);
 
+      const maxTex = renderer.capabilities.maxTextureSize || 2048;
+      const texW = maxTex >= 4096 ? 4096 : 2048;
+      const texH = texW / 2;
+
       texCanvas = document.createElement('canvas');
-      texCanvas.width = 1024;
-      texCanvas.height = 512;
+      texCanvas.width = texW;
+      texCanvas.height = texH;
       texCtx = texCanvas.getContext('2d');
       globeTexture = new THREE.CanvasTexture(texCanvas);
-      globeTexture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      globeTexture.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+      globeTexture.minFilter = THREE.LinearMipmapLinearFilter;
+      globeTexture.magFilter = THREE.LinearFilter;
+      globeTexture.generateMipmaps = true;
       globeTexture.encoding = THREE.sRGBEncoding;
 
       // Matte paper-stone globe material (no plastic glare)
@@ -834,7 +843,7 @@ export function createEditorialGlobe(containerId, options = {}) {
         roughness: 0.92,
         metalness: 0.02
       });
-      earthMesh = new THREE.Mesh(new THREE.SphereGeometry(R, 44, 32), sphereMat);
+      earthMesh = new THREE.Mesh(new THREE.SphereGeometry(R, 96, 72), sphereMat);
       globeGroup.add(earthMesh);
 
       // Subtle Warm Fresnel Rim Atmosphere (low intensity, calm editorial feel)
@@ -844,7 +853,7 @@ export function createEditorialGlobe(containerId, options = {}) {
         depthWrite: false,
         uniforms: {
           uColor: { value: new THREE.Color(readGlobeTokens().rim) },
-          uIntensity: { value: state.dark ? 0.34 : 0.22 }
+          uIntensity: { value: state.dark ? 0.34 : 0.28 }
         },
         vertexShader: `
           varying vec3 vNormal;
@@ -863,7 +872,7 @@ export function createEditorialGlobe(containerId, options = {}) {
           }
         `
       });
-      scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.045, 40, 28), atmoMat));
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.045, 72, 56), atmoMat));
 
       arcGroup = new THREE.Group();
       globeGroup.add(arcGroup);
