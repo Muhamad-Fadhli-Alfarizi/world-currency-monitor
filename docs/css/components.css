@@ -231,15 +231,16 @@
 }
 
 .chip[aria-pressed="true"] {
-  background: var(--raw-ocean);
-  color: #FFFFFF;
-  border-color: var(--raw-ocean);
+  background: var(--raw-lime);
+  color: var(--raw-obsidian);
+  border-color: var(--raw-lime);
+  font-weight: 600;
 }
 
-html[data-theme="dark"] .chip[aria-pressed="true"] {
-  background: rgba(0, 64, 128, 0.45);
-  color: var(--raw-clay-300);
-  border-color: rgba(196, 156, 72, 0.52);
+html[data-theme="light"] .chip[aria-pressed="true"] {
+  background: var(--raw-obsidian);
+  color: var(--raw-lime);
+  border-color: var(--raw-obsidian);
 }
 
 .chip__dot {
@@ -316,7 +317,7 @@ html[data-theme="dark"] .chip[aria-pressed="true"] {
   backdrop-filter: blur(12px) saturate(130%);
   -webkit-backdrop-filter: blur(12px) saturate(130%);
   border-top: 2px solid transparent;
-  border-image: var(--gold-line) 1 0 0 0;
+  border-image: var(--luxe-line) 1 0 0 0;
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -342,7 +343,7 @@ html[data-theme="dark"] .chip[aria-pressed="true"] {
   border-radius: 9px;
   background: var(--brand-mark-bg);
   color: var(--brand-mark-fg);
-  border: 1px solid rgba(196, 156, 72, 0.55);
+  border: 1px solid rgba(187, 239, 31, 0.55);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2360,15 +2361,16 @@ button.kpi-card:hover {
 }
 
 .model-chip[aria-pressed="true"] {
-  background: var(--raw-ocean);
-  color: #FFFFFF;
-  border-color: var(--raw-ocean);
+  background: var(--raw-lime);
+  color: var(--raw-obsidian);
+  border-color: var(--raw-lime);
+  font-weight: 600;
 }
 
-html[data-theme="dark"] .model-chip[aria-pressed="true"] {
-  background: rgba(0, 64, 128, 0.48);
-  color: var(--raw-clay-300);
-  border-color: rgba(196, 156, 72, 0.52);
+html[data-theme="light"] .model-chip[aria-pressed="true"] {
+  background: var(--raw-obsidian);
+  color: var(--raw-lime);
+  border-color: var(--raw-obsidian);
 }
 
 .model-chip__star {
@@ -2377,7 +2379,7 @@ html[data-theme="dark"] .model-chip[aria-pressed="true"] {
 }
 
 .model-chip[aria-pressed="true"] .model-chip__star {
-  color: var(--raw-clay-300);
+  color: var(--raw-rose);
 }
 
 .model-chip__mape {
@@ -2862,7 +2864,7 @@ body.is-entering-dashboard #kpi-section {
   justify-content: space-between;
   padding: 0 clamp(16px, 3vw, 40px);
   border-top: 2px solid transparent;
-  border-image: var(--gold-line) 1 0 0 0;
+  border-image: var(--luxe-line) 1 0 0 0;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--nav-bg);
   backdrop-filter: blur(14px);
@@ -2959,7 +2961,7 @@ body.is-entering-dashboard #kpi-section {
   font-weight: 700;
   letter-spacing: -0.01em;
   border: 1px solid var(--accent-border);
-  box-shadow: 0 12px 30px -10px rgba(0, 64, 128, 0.52);
+  box-shadow: 0 12px 30px -10px rgba(187, 239, 31, 0.36);
   cursor: pointer;
   transition: transform var(--dur-fast) var(--ease-calm), background-color var(--dur-fast) var(--ease-calm), box-shadow var(--dur-fast) var(--ease-calm);
 }
@@ -2967,7 +2969,15 @@ body.is-entering-dashboard #kpi-section {
 .cover-cta:hover {
   background: var(--accent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 16px 36px -10px rgba(196, 156, 72, 0.45);
+  box-shadow: 0 16px 36px -10px rgba(255, 0, 85, 0.32);
+}
+
+html[data-theme="light"] .cover-cta {
+  box-shadow: 0 12px 28px -10px rgba(13, 3, 3, 0.42);
+}
+
+html[data-theme="light"] .cover-cta:hover {
+  box-shadow: 0 16px 34px -10px rgba(13, 3, 3, 0.56);
 }
 
 .cover-cta:active {

@@ -1,145 +1,143 @@
 /* ==========================================================================
-   World Currency Monitor — Institutional Brokerage Design System Tokens
-   "Financial Stability" Palette:
-     #004080 Deep Ocean Blue | #F0F0F0 Light Pearl Gray | #6C757D Subtle Ash
-     #C49C48 Warm Clay Gold  | #212529 Dark Charcoal
-   Typography: Bricolage Grotesque, Plus Jakarta Sans, JetBrains Mono + Playfair f
-   All foreground/background pairs verified against WCAG 2.2 AA (>= 4.5:1)
+   World Currency Monitor — "Neon Luxe" Fintech Design System Tokens
+   Exact 4-Color Palette:
+     #0D0303 Obsidian Velvet (Primary Dark Canvas)
+     #EFF8FF Ice Frost White (Primary Dark Ink & Refined Light Canvas)
+     #BBEF1F Electric Acid Lime (Primary Bullish / Active Accent)
+     #FF0055 Electric Crimson Rose (Critical Shock / Alert Accent)
+   Default Mode: Dark Mode (:root & html[data-theme="dark"])
+   Secondary Mode: Refined Editorial Light Mode (html[data-theme="light"])
    ========================================================================== */
 
-:root {
-  color-scheme: light;
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
 
-  /* --- Layer 1: Financial Stability Primitives --- */
-  --raw-ocean: #004080;
-  --raw-ocean-700: #003166;
-  --raw-ocean-500: #16599C;
-  --raw-ocean-400: #3D7EC2;
-  --raw-ocean-300: #5CA0E6;
+  /* --- Layer 1: Neon Luxe Primitives --- */
+  --raw-obsidian: #0D0303;
+  --raw-obsidian-surface: #150C0D;
+  --raw-obsidian-elevated: #1E1315;
+  --raw-obsidian-subtle: #090202;
+  --raw-obsidian-hover: #281B1E;
 
-  --raw-pearl: #F0F0F0;
-  --raw-pearl-subtle: #E5E8EC;
-  --raw-pearl-hover: #DAE0E6;
+  --raw-ice: #EFF8FF;
+  --raw-ice-subtle: #E2EEF8;
+  --raw-ice-hover: #D4E5F3;
   --raw-paper: #FFFFFF;
-  --raw-paper-warm: #F8F9FA;
-  --raw-border: #CFD5DC;
-  --raw-border-strong: #A8B2BC;
 
-  --raw-ash: #6C757D;
-  --raw-ash-dark: #495057;
-  --raw-ash-light: #9AA3AC;
+  --raw-lime: #BBEF1F;
+  --raw-lime-bright: #CEFA47;
+  --raw-lime-deep: #587500;
+  --raw-lime-dark: #435A00;
 
-  --raw-clay: #C49C48;
-  --raw-clay-600: #9E7A2C;
-  --raw-clay-700: #7E6020;
-  --raw-clay-300: #DFB962;
+  --raw-rose: #FF0055;
+  --raw-rose-soft: #FF4D88;
+  --raw-rose-deep: #C90043;
 
-  --raw-charcoal: #212529;
-  --raw-charcoal-800: #2A2F35;
-  --raw-charcoal-700: #333940;
-  --raw-charcoal-950: #181B1F;
+  --raw-slate: #7D90A0;
+  --raw-slate-dark: #4B5B69;
 
-  /* --- Layer 2: Semantic Tokens (Light Mode — Clean Private-Bank Desk) --- */
-  --bg-canvas: var(--raw-pearl);
-  --bg-surface: var(--raw-paper);
-  --bg-elevated: var(--raw-paper-warm);
-  --bg-subtle: var(--raw-pearl-subtle);
-  --bg-hover: var(--raw-pearl-hover);
-  --bg-input: #FFFFFF;
+  /* --- Layer 2: Semantic Tokens (Dark Mode Primary — Neon Luxe Terminal) --- */
+  --bg-canvas: var(--raw-obsidian);
+  --bg-surface: var(--raw-obsidian-surface);
+  --bg-elevated: var(--raw-obsidian-elevated);
+  --bg-subtle: var(--raw-obsidian-subtle);
+  --bg-hover: var(--raw-obsidian-hover);
+  --bg-input: #12090A;
 
-  --border-subtle: var(--raw-border);
-  --border-strong: var(--raw-border-strong);
-  --border-focus: var(--raw-ocean);
+  --border-subtle: rgba(239, 248, 255, 0.11);
+  --border-strong: rgba(187, 239, 31, 0.36);
+  --border-focus: var(--raw-lime);
 
-  --text-primary: var(--raw-charcoal);
-  --text-secondary: var(--raw-ash-dark);
-  --text-muted: var(--raw-ash);
-  --text-inverse: var(--raw-pearl);
+  --text-primary: var(--raw-ice);
+  --text-secondary: #C5D4E0;
+  --text-muted: #8A9BA9;
+  --text-inverse: var(--raw-obsidian);
 
-  /* Brand & Accent (Deep Ocean Blue Authority + Warm Clay Gold Prestige) */
-  --brand-mark-bg: var(--raw-ocean);
-  --brand-mark-fg: var(--raw-pearl);
+  /* Brand & Accent (Electric Lime Primary + Electric Rose Secondary Trim) */
+  --brand-mark-bg: var(--raw-lime);
+  --brand-mark-fg: var(--raw-obsidian);
 
-  --accent: var(--raw-ocean);
-  --accent-strong: var(--raw-ocean);
-  --accent-hover: var(--raw-ocean-700);
-  --accent-text: var(--raw-ocean);
-  --accent-warm: var(--raw-clay-600);
-  --accent-on: #FFFFFF;
-  --accent-soft: rgba(0, 64, 128, 0.085);
-  --accent-border: rgba(0, 64, 128, 0.28);
-  --gold-line: linear-gradient(90deg, #004080 0%, #C49C48 50%, #004080 100%);
+  --accent: var(--raw-lime);
+  --accent-strong: var(--raw-lime);
+  --accent-hover: var(--raw-lime-bright);
+  --accent-text: var(--raw-lime);
+  --accent-warm: var(--raw-rose-soft);
+  --accent-on: var(--raw-obsidian);
+  --accent-soft: rgba(187, 239, 31, 0.12);
+  --accent-border: rgba(187, 239, 31, 0.38);
+  --luxe-line: linear-gradient(90deg, #BBEF1F 0%, #EFF8FF 50%, #FF0055 100%);
 
-  /* Brokerage Signal Status Palette (Desaturated Institutional, WCAG AA) */
-  --status-safe: #17664E;
-  --status-safe-dot: #238A6B;
-  --status-safe-bg: rgba(23, 102, 78, 0.11);
-  --status-safe-border: rgba(23, 102, 78, 0.30);
+  /* Signal Status Palette (Dark Neon Luxe — Crisp & Legible) */
+  --status-safe: #C6F33D;
+  --status-safe-dot: #BBEF1F;
+  --status-safe-bg: rgba(187, 239, 31, 0.12);
+  --status-safe-border: rgba(187, 239, 31, 0.32);
 
-  --status-warn: #8B691E;
-  --status-warn-dot: #C49C48;
-  --status-warn-bg: rgba(196, 156, 72, 0.16);
-  --status-warn-border: rgba(196, 156, 72, 0.42);
+  --status-warn: #F2C14E;
+  --status-warn-dot: #E6A92E;
+  --status-warn-bg: rgba(230, 169, 46, 0.14);
+  --status-warn-border: rgba(230, 169, 46, 0.34);
 
-  --status-crit: #A83232;
-  --status-crit-dot: #CC4B4B;
-  --status-crit-bg: rgba(168, 50, 50, 0.11);
-  --status-crit-border: rgba(168, 50, 50, 0.32);
+  --status-crit: #FF4D88;
+  --status-crit-dot: #FF0055;
+  --status-crit-bg: rgba(255, 0, 85, 0.15);
+  --status-crit-border: rgba(255, 0, 85, 0.38);
 
-  --status-fixed: #555E66;
-  --status-fixed-dot: #6C757D;
-  --status-fixed-bg: rgba(108, 117, 125, 0.12);
-  --status-fixed-border: rgba(108, 117, 125, 0.30);
+  --status-fixed: #A8BAC9;
+  --status-fixed-dot: #7D90A0;
+  --status-fixed-bg: rgba(125, 144, 160, 0.16);
+  --status-fixed-border: rgba(168, 186, 201, 0.28);
 
-  /* Thin Glass Surfaces (Navbar & Tooltips) */
-  --nav-bg: rgba(240, 240, 240, 0.90);
-  --tooltip-bg: rgba(255, 255, 255, 0.97);
-  --tooltip-border: rgba(0, 64, 128, 0.20);
+  /* Thin Glass Surfaces */
+  --nav-bg: rgba(13, 3, 3, 0.86);
+  --tooltip-bg: rgba(21, 12, 13, 0.96);
+  --tooltip-border: rgba(187, 239, 31, 0.30);
 
-  /* Crisp Institutional Card Elevation */
-  --shadow-xs: 0 1px 2px rgba(33, 37, 41, 0.06);
-  --shadow-sm: 0 1px 3px rgba(33, 37, 41, 0.07), 0 6px 16px -4px rgba(0, 64, 128, 0.07);
-  --shadow-md: 0 4px 14px -2px rgba(33, 37, 41, 0.09), 0 14px 30px -8px rgba(0, 64, 128, 0.10);
-  --shadow-tooltip: 0 10px 26px -6px rgba(33, 37, 41, 0.18), 0 1px 4px rgba(33, 37, 41, 0.08);
+  /* Layered Dark Elevation */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.40);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.42), 0 8px 22px -6px rgba(0, 0, 0, 0.56);
+  --shadow-md: 0 6px 20px -4px rgba(0, 0, 0, 0.54), 0 16px 38px -12px rgba(0, 0, 0, 0.64);
+  --shadow-tooltip: 0 12px 32px -6px rgba(0, 0, 0, 0.68), 0 1px 4px rgba(187, 239, 31, 0.12);
 
-  /* Chart Data Tokens (Brokerage Blue Actual + Warm Clay Gold Forecast) */
-  --chart-actual: #004080;
-  --chart-actual-fill-top: rgba(0, 64, 128, 0.12);
-  --chart-actual-fill-bot: rgba(0, 64, 128, 0.00);
-  --chart-forecast: #C49C48;
-  --chart-band-80: rgba(196, 156, 72, 0.22);
-  --chart-band-95: rgba(196, 156, 72, 0.10);
-  --chart-baseline: #6C757D;
-  --chart-fitted: rgba(108, 117, 125, 0.50);
-  --chart-grid: rgba(33, 37, 41, 0.09);
-  --chart-axis: #5A636B;
-  --chart-crosshair: rgba(0, 64, 128, 0.34);
-  --chart-spc-line: #004080;
-  --chart-zone-safe: rgba(23, 102, 78, 0.07);
-  --chart-zone-warn: rgba(196, 156, 72, 0.10);
-  --chart-zone-crit: rgba(168, 50, 50, 0.07);
-  --chart-divider: rgba(0, 64, 128, 0.36);
+  /* Chart Data Tokens (Dark: Crisp Ice White Actual + Electric Lime Forecast + Electric Rose Shocks) */
+  --chart-actual: #EFF8FF;
+  --chart-actual-fill-top: rgba(239, 248, 255, 0.12);
+  --chart-actual-fill-bot: rgba(239, 248, 255, 0.00);
+  --chart-forecast: #BBEF1F;
+  --chart-band-80: rgba(187, 239, 31, 0.20);
+  --chart-band-95: rgba(187, 239, 31, 0.085);
+  --chart-baseline: #8A9BA9;
+  --chart-fitted: rgba(197, 212, 224, 0.40);
+  --chart-grid: rgba(239, 248, 255, 0.075);
+  --chart-axis: #8A9BA9;
+  --chart-crosshair: rgba(187, 239, 31, 0.42);
+  --chart-spc-line: #EFF8FF;
+  --chart-zone-safe: rgba(187, 239, 31, 0.055);
+  --chart-zone-warn: rgba(230, 169, 46, 0.075);
+  --chart-zone-crit: rgba(255, 0, 85, 0.085);
+  --chart-divider: rgba(239, 248, 255, 0.28);
 
-  /* Globe Surface Tokens (Light Institutional Slate-Ocean + Ocean Blue + Clay Gold) */
-  --globe-ocean-top: #B8C8D8;
-  --globe-ocean-mid: #C6D5E3;
-  --globe-ocean-bot: #AEC0D2;
-  --globe-grid: rgba(0, 64, 128, 0.10);
-  --globe-land-unmapped: #E1E5EA;
-  --globe-land-dim: #D2D8DF;
-  --globe-border: rgba(33, 37, 41, 0.30);
-  --globe-usd: #004080;
-  --globe-usd-stroke: #FFFFFF;
-  --globe-safe: #2A7B62;
-  --globe-warn: #C49C48;
-  --globe-crit: #BA4646;
-  --globe-fixed: #6C757D;
-  --globe-selected: #C49C48;
-  --globe-selected-stroke: #FFFFFF;
-  --globe-hover: #16599C;
-  --globe-hover-stroke: #FFFFFF;
-  --globe-rim: #004080;
-  --globe-arc: #C49C48;
+  /* Globe Surface Tokens (Dark Obsidian Velvet + Electric Lime + Electric Rose) */
+  --globe-ocean-top: #180E10;
+  --globe-ocean-mid: #11080A;
+  --globe-ocean-bot: #180E10;
+  --globe-grid: rgba(239, 248, 255, 0.08);
+  --globe-land-unmapped: #291E21;
+  --globe-land-dim: #1F1618;
+  --globe-border: rgba(239, 248, 255, 0.18);
+  --globe-usd: #2C3D12;
+  --globe-usd-stroke: #EFF8FF;
+  --globe-safe: #6E9116;
+  --globe-warn: #C98E24;
+  --globe-crit: #E6004D;
+  --globe-fixed: #556470;
+  --globe-selected: #BBEF1F;
+  --globe-selected-stroke: #EFF8FF;
+  --globe-hover: #FF0055;
+  --globe-hover-stroke: #EFF8FF;
+  --globe-rim: #BBEF1F;
+  --globe-arc: #BBEF1F;
 
   /* --- Typography --- */
   --font-display: 'Bricolage Grotesque', 'Bricolage Fallback', 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -192,111 +190,113 @@
   --card-border: var(--border-subtle);
   --card-radius: var(--radius-lg);
   --control-radius: var(--radius-md);
-  --skeleton-base: #E2E6EA;
-  --skeleton-shine: #F0F2F5;
+  --skeleton-base: #211517;
+  --skeleton-shine: #2D1E21;
 }
 
-/* --- Dark Mode Semantic Overrides (Institutional Dark Charcoal #212529 + Clay Gold + Deep Ocean Blue) --- */
-html[data-theme="dark"] {
-  color-scheme: dark;
+/* --- Refined Editorial Light Mode (#EFF8FF Ice Frost + #0D0303 Obsidian + #BBEF1F Lime + #FF0055 Rose) --- */
+html[data-theme="light"] {
+  color-scheme: light;
 
-  --bg-canvas: var(--raw-charcoal);
-  --bg-surface: var(--raw-charcoal-800);
-  --bg-elevated: var(--raw-charcoal-700);
-  --bg-subtle: var(--raw-charcoal-950);
-  --bg-hover: #353C44;
-  --bg-input: #1A1E22;
+  --bg-canvas: var(--raw-ice);
+  --bg-surface: var(--raw-paper);
+  --bg-elevated: #F7FBFF;
+  --bg-subtle: var(--raw-ice-subtle);
+  --bg-hover: var(--raw-ice-hover);
+  --bg-input: #FFFFFF;
 
-  --border-subtle: rgba(240, 240, 240, 0.11);
-  --border-strong: rgba(196, 156, 72, 0.34);
-  --border-focus: var(--raw-clay);
+  --border-subtle: #CFDCE8;
+  --border-strong: #9EB3C6;
+  --border-focus: var(--raw-obsidian);
 
-  --text-primary: var(--raw-pearl);
-  --text-secondary: #C8CED4;
-  --text-muted: #939CA5;
-  --text-inverse: var(--raw-charcoal);
+  --text-primary: var(--raw-obsidian);
+  --text-secondary: #344350;
+  --text-muted: #586A79;
+  --text-inverse: var(--raw-ice);
 
-  --brand-mark-bg: var(--raw-ocean);
-  --brand-mark-fg: var(--raw-pearl);
+  /* Brand & Accent: Sleek Obsidian Authority paired with Electric Lime & Rose Highlights */
+  --brand-mark-bg: var(--raw-obsidian);
+  --brand-mark-fg: var(--raw-lime);
 
-  --accent: var(--raw-clay);
-  --accent-strong: var(--raw-clay);
-  --accent-hover: var(--raw-clay-300);
-  --accent-text: var(--raw-clay-300);
-  --accent-warm: var(--raw-clay-300);
-  --accent-on: var(--raw-charcoal);
-  --accent-soft: rgba(0, 64, 128, 0.24);
-  --accent-border: rgba(196, 156, 72, 0.38);
+  --accent: var(--raw-obsidian);
+  --accent-strong: var(--raw-obsidian);
+  --accent-hover: #241214;
+  --accent-text: var(--raw-lime-deep);
+  --accent-warm: var(--raw-rose-deep);
+  --accent-on: var(--raw-ice);
+  --accent-soft: rgba(187, 239, 31, 0.18);
+  --accent-border: rgba(13, 3, 3, 0.24);
+  --luxe-line: linear-gradient(90deg, #0D0303 0%, #BBEF1F 50%, #FF0055 100%);
 
-  /* Brokerage Signal Status Palette (Dark Desk) */
-  --status-safe: #57C4A1;
-  --status-safe-dot: #3EB28D;
-  --status-safe-bg: rgba(62, 178, 141, 0.14);
-  --status-safe-border: rgba(62, 178, 141, 0.30);
+  /* Signal Status Palette (Light Editorial — High-Contrast WCAG AA) */
+  --status-safe: #3E5800;
+  --status-safe-dot: #7EA800;
+  --status-safe-bg: rgba(187, 239, 31, 0.24);
+  --status-safe-border: rgba(94, 128, 0, 0.34);
 
-  --status-warn: #E2BD6B;
-  --status-warn-dot: #C49C48;
-  --status-warn-bg: rgba(196, 156, 72, 0.15);
-  --status-warn-border: rgba(196, 156, 72, 0.34);
+  --status-warn: #8A5800;
+  --status-warn-dot: #CC8A14;
+  --status-warn-bg: rgba(204, 138, 20, 0.14);
+  --status-warn-border: rgba(204, 138, 20, 0.36);
 
-  --status-crit: #EB7E7E;
-  --status-crit-dot: #D95F5F;
-  --status-crit-bg: rgba(217, 95, 95, 0.15);
-  --status-crit-border: rgba(217, 95, 95, 0.32);
+  --status-crit: #C20041;
+  --status-crit-dot: #FF0055;
+  --status-crit-bg: rgba(255, 0, 85, 0.10);
+  --status-crit-border: rgba(255, 0, 85, 0.32);
 
-  --status-fixed: #A7B0B8;
-  --status-fixed-dot: #6C757D;
-  --status-fixed-bg: rgba(108, 117, 125, 0.18);
-  --status-fixed-border: rgba(167, 176, 184, 0.28);
+  --status-fixed: #4A5A68;
+  --status-fixed-dot: #6E808F;
+  --status-fixed-bg: rgba(110, 128, 143, 0.12);
+  --status-fixed-border: rgba(110, 128, 143, 0.28);
 
-  --nav-bg: rgba(33, 37, 41, 0.88);
-  --tooltip-bg: rgba(28, 32, 36, 0.96);
-  --tooltip-border: rgba(196, 156, 72, 0.28);
+  --nav-bg: rgba(239, 248, 255, 0.88);
+  --tooltip-bg: rgba(255, 255, 255, 0.97);
+  --tooltip-border: rgba(13, 3, 3, 0.18);
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.30), 0 8px 20px -6px rgba(0, 0, 0, 0.42);
-  --shadow-md: 0 6px 18px -4px rgba(0, 0, 0, 0.44), 0 16px 36px -12px rgba(0, 0, 0, 0.54);
-  --shadow-tooltip: 0 10px 30px -6px rgba(0, 0, 0, 0.58), 0 1px 3px rgba(0, 0, 0, 0.38);
+  --shadow-xs: 0 1px 2px rgba(13, 3, 3, 0.05);
+  --shadow-sm: 0 1px 3px rgba(13, 3, 3, 0.06), 0 6px 16px -4px rgba(13, 3, 3, 0.07);
+  --shadow-md: 0 4px 14px -2px rgba(13, 3, 3, 0.08), 0 14px 30px -8px rgba(13, 3, 3, 0.09);
+  --shadow-tooltip: 0 10px 26px -6px rgba(13, 3, 3, 0.16), 0 1px 4px rgba(13, 3, 3, 0.07);
 
-  /* Chart Data Tokens (Dark Brokerage Desk: Crisp Ocean Blue Actual + Bullion Gold Forecast) */
-  --chart-actual: #5CA0E6;
-  --chart-actual-fill-top: rgba(92, 160, 230, 0.16);
-  --chart-actual-fill-bot: rgba(92, 160, 230, 0.00);
-  --chart-forecast: #DFB962;
-  --chart-band-80: rgba(196, 156, 72, 0.22);
-  --chart-band-95: rgba(196, 156, 72, 0.10);
-  --chart-baseline: #8F99A3;
-  --chart-fitted: rgba(200, 206, 212, 0.42);
-  --chart-grid: rgba(240, 240, 240, 0.08);
-  --chart-axis: #939CA5;
-  --chart-crosshair: rgba(196, 156, 72, 0.38);
-  --chart-spc-line: #5CA0E6;
-  --chart-zone-safe: rgba(62, 178, 141, 0.07);
-  --chart-zone-warn: rgba(196, 156, 72, 0.085);
-  --chart-zone-crit: rgba(217, 95, 95, 0.075);
-  --chart-divider: rgba(240, 240, 240, 0.26);
+  /* Chart Data Tokens (Light: Sleek Obsidian Actual + Editorial Chartreuse Forecast + Rose Shocks) */
+  --chart-actual: #0D0303;
+  --chart-actual-fill-top: rgba(13, 3, 3, 0.09);
+  --chart-actual-fill-bot: rgba(13, 3, 3, 0.00);
+  --chart-forecast: #668C00;
+  --chart-band-80: rgba(187, 239, 31, 0.34);
+  --chart-band-95: rgba(187, 239, 31, 0.16);
+  --chart-baseline: #5E7080;
+  --chart-fitted: rgba(88, 106, 121, 0.48);
+  --chart-grid: rgba(13, 3, 3, 0.085);
+  --chart-axis: #526473;
+  --chart-crosshair: rgba(13, 3, 3, 0.32);
+  --chart-spc-line: #0D0303;
+  --chart-zone-safe: rgba(187, 239, 31, 0.12);
+  --chart-zone-warn: rgba(204, 138, 20, 0.085);
+  --chart-zone-crit: rgba(255, 0, 85, 0.065);
+  --chart-divider: rgba(13, 3, 3, 0.32);
 
-  /* Globe Surface Tokens (Dark Brokerage Charcoal + Deep Ocean Blue + Clay Gold) */
-  --globe-ocean-top: #10243B;
-  --globe-ocean-mid: #0C1B2E;
-  --globe-ocean-bot: #10243B;
-  --globe-grid: rgba(92, 160, 230, 0.10);
-  --globe-land-unmapped: #2C333B;
-  --globe-land-dim: #22282F;
-  --globe-border: rgba(240, 240, 240, 0.18);
-  --globe-usd: #1A5FA8;
-  --globe-usd-stroke: #B8D9FA;
-  --globe-safe: #2C7E64;
-  --globe-warn: #C49C48;
-  --globe-crit: #BA4E4E;
-  --globe-fixed: #5E6770;
-  --globe-selected: #DFB962;
-  --globe-selected-stroke: #F0F0F0;
-  --globe-hover: #3D7EC2;
-  --globe-hover-stroke: #F0F0F0;
-  --globe-rim: #3474B8;
-  --globe-arc: #DFB962;
+  /* Globe Surface Tokens (Light Ice-Frost Elegance + Obsidian + Lime + Rose) */
+  --globe-ocean-top: #C2D4E4;
+  --globe-ocean-mid: #D0E0EE;
+  --globe-ocean-bot: #B8CCE0;
+  --globe-grid: rgba(13, 3, 3, 0.09);
+  --globe-land-unmapped: #E6EFF7;
+  --globe-land-dim: #D7E3EE;
+  --globe-border: rgba(13, 3, 3, 0.28);
+  --globe-usd: #0D0303;
+  --globe-usd-stroke: #BBEF1F;
+  --globe-safe: #5D8214;
+  --globe-warn: #C98518;
+  --globe-crit: #DC0A50;
+  --globe-fixed: #647686;
+  --globe-selected: #BBEF1F;
+  --globe-selected-stroke: #0D0303;
+  --globe-hover: #FF0055;
+  --globe-hover-stroke: #FFFFFF;
+  --globe-rim: #0D0303;
+  --globe-arc: #FF0055;
 
-  --skeleton-base: #2B3036;
-  --skeleton-shine: #363D44;
+  --skeleton-base: #DCE8F2;
+  --skeleton-shine: #EDF5FC;
 }
