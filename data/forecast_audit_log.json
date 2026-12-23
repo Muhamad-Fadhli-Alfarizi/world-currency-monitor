@@ -2,7 +2,7 @@
   "snapshots": [
     {
       "origin_date": "2026-12-22",
-      "created_utc": "2026-12-23T03:38:35Z",
+      "created_utc": "2026-12-23T08:01:20Z",
       "forecasts": {
         "ARS": {
           "spot_origin": 1629.35,
@@ -54,7 +54,7 @@
           "model_label": "GJR-GARCH",
           "fc_5d": 0.8674,
           "fc_15d": 0.87,
-          "fc_30d": 0.8739,
+          "fc_30d": 0.8738,
           "date_5d": "2026-12-29",
           "date_15d": "2027-01-12",
           "date_30d": "2027-02-02"
@@ -96,9 +96,9 @@
           "spot_origin": 18430.14,
           "model_id": "gjr_garch",
           "model_label": "GJR-GARCH",
-          "fc_5d": 18464.51,
-          "fc_15d": 18533.93,
-          "fc_30d": 18638.55,
+          "fc_5d": 18465.84,
+          "fc_15d": 18537.9,
+          "fc_30d": 18646.52,
           "date_5d": "2026-12-29",
           "date_15d": "2027-01-12",
           "date_30d": "2027-02-02"
