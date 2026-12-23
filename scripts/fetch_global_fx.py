@@ -329,28 +329,48 @@ def main() -> int:
         print(f"[FX Ingestion] Successfully fetched {fetched_ok}/{len(missing_dates)} missing days")
 
     sorted_dates = sorted(history.keys())
-    if len(sorted_dates) < 60:
-        print(f"[ERROR] Too few historical days retrieved ({len(sorted_dates)}).", file=sys.stderr)
+    if len(sorted_dates) < 120:
+        print(f"[FAIL-SAFE] Too few historical days retrieved ({len(sorted_dates)} < 120). Preserving existing CSV.", file=sys.stderr)
         return 1
 
-    # 4. Keep currencies present in >= 90% of trading days
+    # 4. Keep currencies present in >= 90% of trading days & sanitize non-positive values
     n_days = len(sorted_dates)
     valid_codes: List[str] = []
+    ingest_anomalies: List[dict] = []
     for code in sorted(ISO_FIAT.keys()):
-        present = sum(1 for d in sorted_dates if code in history[d])
+        present = sum(1 for d in sorted_dates if code in history[d] and history[d][code] > 0)
         if present >= int(0.90 * n_days):
             valid_codes.append(code)
+        elif present > 0:
+            ingest_anomalies.append({
+                "code": code,
+                "type": "low_coverage_excluded",
+                "present_days": present,
+                "total_days": n_days,
+            })
 
-    # 5. Write clean wide CSV (data/global_fx_history.csv)
-    with HISTORY_CSV.open("w", encoding="utf-8", newline="") as f:
+    if len(valid_codes) < 80:
+        print(f"[FAIL-SAFE] Only {len(valid_codes)} valid currencies (< 80). Preserving existing CSV.", file=sys.stderr)
+        return 1
+
+    # 5. Atomic Fail-Safe Write (write to .tmp first, verify non-empty, then os.replace)
+    tmp_csv = HISTORY_CSV.with_suffix(".csv.tmp")
+    with tmp_csv.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["date"] + valid_codes)
         for d in sorted_dates:
             row_vals = history[d]
-            writer.writerow([d] + [f"{row_vals[c]:.8g}" if c in row_vals else "" for c in valid_codes])
+            writer.writerow([d] + [f"{row_vals[c]:.8g}" if (c in row_vals and row_vals[c] > 0) else "" for c in valid_codes])
 
-    # 6. Write currency metadata & run info (data/currency_meta.json)
+    if tmp_csv.stat().st_size < 10_000:
+        tmp_csv.unlink(missing_ok=True)
+        print("[FAIL-SAFE] Staged CSV unexpectedly small. Preserving existing CSV.", file=sys.stderr)
+        return 1
+    os.replace(tmp_csv, HISTORY_CSV)
+
+    # 6. Atomic Write currency metadata & run info (data/currency_meta.json)
     meta = {
+        "schema_version": "3.0",
         "provider": provider_label,
         "base_currency": "USD",
         "updated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -358,13 +378,16 @@ def main() -> int:
         "end_date": sorted_dates[-1],
         "n_business_days": n_days,
         "n_currencies": len(valid_codes),
+        "ingest_excluded_count": len(ingest_anomalies),
         "currencies": {
             code: {"name": ISO_FIAT[code][0], "region": ISO_FIAT[code][1]}
             for code in valid_codes
         },
     }
-    META_JSON.write_text(json.dumps(meta, indent=2), encoding="utf-8")
-    print(f"[FX Ingestion] Saved {n_days} business days x {len(valid_codes)} currencies -> {HISTORY_CSV.name}")
+    tmp_meta = META_JSON.with_suffix(".json.tmp")
+    tmp_meta.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    os.replace(tmp_meta, META_JSON)
+    print(f"[FX Ingestion] Atomically saved {n_days} business days x {len(valid_codes)} currencies -> {HISTORY_CSV.name}")
     return 0
 
 

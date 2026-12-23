@@ -1,0 +1,195 @@
+{
+  "schema_version": "3.0",
+  "updated_at_utc": "2026-12-23T03:38:35Z",
+  "history_end": "2026-12-22",
+  "summary": {
+    "total_checked": 150,
+    "valid_currencies": 150,
+    "dropped_count": 0,
+    "total_anomalies": 24,
+    "glitches_repaired": 5,
+    "na_imputed": 12,
+    "stale_warnings": 6,
+    "dual_rate_flags": 1
+  },
+  "anomalies": [
+    {
+      "code": "ANG",
+      "date": "2026-04-09",
+      "type": "missing_quote",
+      "severity": "info",
+      "detail": "Missing weekday quote linearly interpolated."
+    },
+    {
+      "code": "ANG",
+      "date": "2026-04-10",
+      "type": "missing_quote",
+      "severity": "info",
+      "detail": "Missing weekday quote linearly interpolated."
+    },
+    {
+      "code": "AWG",
+      "date": "2026-12-22",
+      "type": "stale_quote_run",
+      "severity": "warn",
+      "detail": "Floating currency exhibited 226 consecutive identical quotes (possible stale feed)."
+    },
+    {
+      "code": "BBD",
+      "date": "2026-12-22",
+      "type": "stale_quote_run",
+      "severity": "warn",
+      "detail": "Floating currency exhibited 226 consecutive identical quotes (possible stale feed)."
+    },
+    {
+      "code": "BGN",
+      "date": "2026-04-09",
+      "type": "missing_quote",
+      "severity": "info",
+      "detail": "Missing weekday quote linearly interpolated."
+    },
+    {
+      "code": "BGN",
+      "date": "2026-04-10",
+      "type": "missing_quote",
+      "severity": "info",
+      "detail": "Missing weekday quote linearly interpolated."
+    },
+    {
+      "code": "BHD",
+      "date": "2026-12-22",
+      "type": "stale_quote_run",
+      "severity": "warn",
+      "detail": "Floating currency exhibited 226 consecutive identical quotes (possible stale feed)."
+    },
+    {
+      "code": "BSD",
+      "date": "2026-12-22",
+      "type": "stale_quote_run",
+      "severity": "warn",
+      "detail": "Floating currency exhibited 226 consecutive identical quotes (possible stale feed)."
+    },
+    {
+      "code": "IRR",
+      "date": "2026-02-12",
+      "type": "feed_glitch_snapback",
+      "severity": "warn",
+      "raw_value": 42125,
+      "repaired_value": 1263510,
+      "detail": "1-day snap-back quote glitch (|log-jump|=3.39) repaired using adjacent sessions."
+    },
+    {
+      "code": "MNT",
+      "date": "2025-02-26",
+      "type": "feed_glitch_snapback",
+      "severity": "warn",
+      "raw_value": 1.251,
+      "repaired_value": 3466.67,
+      "detail": "1-day snap-back quote glitch (|log-jump|=7.93) repaired using adjacent sessions."
+    },
+    {
+      "code": "MNT",
+      "date": "2025-03-31",
+      "type": "feed_glitch_snapback",
+      "severity": "warn",
+      "raw_value": 1.2657,
+      "repaired_value": 3485,
+      "detail": "1-day snap-back quote glitch (|log-jump|=7.92) repaired using adjacent sessions."
+    },
+    {
+      "code": "MNT",
+      "date": "2025-10-27",
+      "type": "dual_rate_feed_flip",
+      "severity": "warn",
+      "detail": "2 extreme (>100%) regime/feed jumps persisted; flagged for post-break or cautious interpretation."
+    },
+    {
+      "code": "QAR",
+      "date": "2026-12-22",
+      "type": "stale_quote_run",
+      "severity": "warn",
+      "detail": "Floating currency exhibited 226 consecutive identical quotes (possible stale feed)."
+    },
+    {
+      "code": "SAR",
+      "date": "2026-12-22",
+      "type": "stale_quote_run",
+      "severity": "warn",
+      "detail": "Floating currency exhibited 226 consecutive identical quotes (possible stale feed)."
+    },
+    {
+      "code": "SHP",
+      "date": "2026-04-09",
+      "type": "missing_quote",
+      "severity": "info",
+      "detail": "Missing weekday quote linearly interpolated."
+    },
+    {
+      "code": "SHP",
+      "date": "2026-04-10",
+      "type": "missing_quote",
+      "severity": "info",
+      "detail": "Missing weekday quote linearly interpolated."
+    },
+    {
+      "code": "SLL",
+      "date": "2026-04-09",
+      "type": "missing_quote",
+      "severity": "info",
+      "detail": "Missing weekday quote linearly interpolated."
+    },
+    {
+      "code": "SLL",
+      "date": "2026-04-10",
+      "type": "missing_quote",
+      "severity": "info",
+      "detail": "Missing weekday quote linearly interpolated."
+    },
+    {
+      "code": "STN",
+      "date": "2025-02-26",
+      "type": "missing_quote",
+      "severity": "info",
+      "detail": "Missing weekday quote linearly interpolated."
+    },
+    {
+      "code": "STN",
+      "date": "2025-03-31",
+      "type": "missing_quote",
+      "severity": "info",
+      "detail": "Missing weekday quote linearly interpolated."
+    },
+    {
+      "code": "TOP",
+      "date": "2026-04-09",
+      "type": "missing_quote",
+      "severity": "info",
+      "detail": "Missing weekday quote linearly interpolated."
+    },
+    {
+      "code": "TOP",
+      "date": "2026-04-10",
+      "type": "missing_quote",
+      "severity": "info",
+      "detail": "Missing weekday quote linearly interpolated."
+    },
+    {
+      "code": "VES",
+      "date": "2025-05-07",
+      "type": "feed_glitch_snapback",
+      "severity": "warn",
+      "raw_value": 8985.44,
+      "repaired_value": 90.0138,
+      "detail": "1-day snap-back quote glitch (|log-jump|=4.62) repaired using adjacent sessions."
+    },
+    {
+      "code": "VES",
+      "date": "2025-05-16",
+      "type": "feed_glitch_snapback",
+      "severity": "warn",
+      "raw_value": 9411.69,
+      "repaired_value": 93.951,
+      "detail": "1-day snap-back quote glitch (|log-jump|=4.61) repaired using adjacent sessions."
+    }
+  ]
+}

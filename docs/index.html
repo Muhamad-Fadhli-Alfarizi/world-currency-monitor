@@ -39,9 +39,9 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" /></noscript>
 
   <!-- Modular Design System CSS (Zero CDN Tailwind Runtime) -->
-  <link rel="stylesheet" href="css/tokens.css?v=8" />
-  <link rel="stylesheet" href="css/base.css?v=8" />
-  <link rel="stylesheet" href="css/components.css?v=8" />
+  <link rel="stylesheet" href="css/tokens.css?v=9" />
+  <link rel="stylesheet" href="css/base.css?v=9" />
+  <link rel="stylesheet" href="css/components.css?v=9" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -131,7 +131,7 @@
             </h1>
 
             <p class="hero-subtitle">
-              A daily statistical observatory modeling <strong>150 sovereign currencies</strong> across <strong>2 full years</strong> of trading history with <strong>5 selectable &amp; combinable models</strong> (ARIMA, GARCH-t, GJR-GARCH-t, ETS, Theta), <strong>I-Chart / EWMA / AEWMA</strong> shock detection, and lowest-MAPE recommendations.
+              A daily statistical observatory tracking <strong>150 sovereign currencies</strong> across <strong>2 full years</strong> with <strong>60-origin rolling CV &amp; Diebold–Mariano verification</strong>, <strong>6 selectable models + KFAS</strong>, <strong>Phase I/II SPC (I-Chart, CUSUM, EWMA, AEWMA)</strong>, and <strong>BH-FDR + PCA global shock decomposition</strong>.
             </p>
 
             <div class="hero-cta-row">
@@ -158,17 +158,17 @@
                 <span class="skeleton skeleton-line" style="width:72%;">Loading model health</span>
               </p>
               <div class="briefing-metrics">
-                <div class="briefing-stat">
-                  <span class="briefing-stat__label">Currencies</span>
-                  <span id="mini-total" class="briefing-stat__val mono">—</span>
+                <div class="briefing-stat" title="Observed ±2σ/±3σ shocks today vs expected random false alarms across active currencies">
+                  <span class="briefing-stat__label">Obs vs Exp (±2σ)</span>
+                  <span id="mini-obs-exp" class="briefing-stat__val mono">—</span>
                 </div>
-                <button type="button" id="mini-btn-ooc" class="briefing-stat" title="Filter Explorer to currencies with alerts today">
-                  <span class="briefing-stat__label">Alerts Today</span>
+                <button type="button" id="mini-btn-ooc" class="briefing-stat" title="Filter Explorer to Benjamini-Hochberg FDR-confirmed shocks">
+                  <span class="briefing-stat__label">FDR Shocks (q&lt;0.1)</span>
                   <span id="mini-ooc" class="briefing-stat__val mono" style="color:var(--status-warn);">—</span>
                 </button>
-                <div class="briefing-stat">
-                  <span class="briefing-stat__label">Median 1d MAPE</span>
-                  <span id="mini-wn" class="briefing-stat__val mono" style="color:var(--status-safe);">—</span>
+                <div class="briefing-stat" title="Multivariate Hotelling T² / MEWMA Global FX Stress Index (0-100)">
+                  <span class="briefing-stat__label">Global Stress (T²)</span>
+                  <span id="mini-stress" class="briefing-stat__val mono" style="color:var(--status-safe);">—</span>
                 </div>
               </div>
             </aside>
@@ -285,26 +285,26 @@
 
           <button type="button" id="kpi-btn-watch" class="card kpi-card">
             <div class="kpi-card__top">
-              <span class="kpi-card__label">5-Day Active Watch</span>
+              <span class="kpi-card__label">DM-Verified Beats RW</span>
               <span class="kpi-card__icon" data-icon="radar" data-icon-size="15"></span>
             </div>
             <div class="kpi-card__mid">
               <div id="kpi-5d-watch" class="kpi-card__val">—</div>
               <div id="spark-watch"></div>
             </div>
-            <div class="kpi-card__sub">Recent breaches in past week</div>
+            <div id="kpi-dm-sub" class="kpi-card__sub">Diebold–Mariano p &lt; 0.05 (60-origin CV)</div>
           </button>
 
           <div class="card kpi-card">
             <div class="kpi-card__top">
-              <span class="kpi-card__label">Volatility Health</span>
+              <span class="kpi-card__label">Empirical Coverage</span>
               <span class="kpi-card__icon" data-icon="shield" data-icon-size="15"></span>
             </div>
             <div class="kpi-card__mid">
               <div id="kpi-wn-pass" class="kpi-card__val kpi-card__val--safe">—</div>
               <div id="spark-wn"></div>
             </div>
-            <div id="kpi-wn-sub" class="kpi-card__sub">ARCH-clean after GARCH-t</div>
+            <div id="kpi-wn-sub" class="kpi-card__sub">Conformal 80% / 95% OOS calibration</div>
           </div>
 
           <div class="card kpi-card">
@@ -328,7 +328,7 @@
         <div class="section-header reveal desk-toolbar">
           <div>
             <h2 class="section-title">Currency Explorer</h2>
-            <p class="section-sub">Filter 150 currencies, pick or combine 5 models, or switch cross-rate base currency.</p>
+            <p class="section-sub">Filter 150 currencies, pick or combine 6 models (incl. KFAS), or switch cross-rate base currency.</p>
           </div>
           <div class="base-switcher-wrap">
             <span class="base-switcher-label mono">BASE CURRENCY:</span>
@@ -395,9 +395,11 @@
               <!-- Status Filter Chips -->
               <div class="explorer-filters" role="group" aria-label="Filter currencies by status">
                 <button type="button" data-filter="all" aria-pressed="true" class="chip">All</button>
+                <button type="button" data-filter="watchlist" aria-pressed="false" class="chip">★ Watchlist</button>
                 <button type="button" data-filter="ooc" aria-pressed="false" class="chip">Alerts Today</button>
-                <button type="button" data-filter="watch" aria-pressed="false" class="chip">5-Day Watch</button>
-                <button type="button" data-filter="active" aria-pressed="false" class="chip">Market-Driven</button>
+                <button type="button" data-filter="fdr" aria-pressed="false" class="chip">FDR Confirmed</button>
+                <button type="button" data-filter="break" aria-pressed="false" class="chip">Regime Break</button>
+                <button type="button" data-filter="active" aria-pressed="false" class="chip">Floating</button>
                 <button type="button" data-filter="pegged" aria-pressed="false" class="chip">Fixed Rate</button>
               </div>
             </div>
@@ -425,6 +427,7 @@
               <div class="spotlight__head">
                 <div class="spotlight__identity">
                   <div class="spotlight__title-row">
+                    <button type="button" id="sel-star-btn" class="star-btn" aria-pressed="false" title="Add or remove from personal Watchlist">☆</button>
                     <h2 id="sel-country" class="spotlight__country">Indonesia</h2>
                     <span id="sel-code" class="code-tag">IDR</span>
                     <span id="sel-spc-badge" class="status-badge status-badge--safe">● Safe Zone</span>
@@ -435,7 +438,9 @@
                     <span id="sel-region" class="mono">Southeast Asia</span>
                     <span aria-hidden="true">·</span>
                     <span id="sel-base-quote" class="mono" style="color:var(--text-muted);">Per 1 US Dollar (USD)</span>
+                    <button type="button" id="quote-invert-btn" aria-pressed="false" class="chip mono" style="min-height:24px;padding:0.1rem 0.5rem;font-size:0.68rem;" title="Toggle quote direction (per 1 Base vs per 1 Foreign unit)">⇄ Invert</button>
                   </div>
+                  <div id="sel-intel-badges" class="intel-badge-row"></div>
                 </div>
 
                 <div class="spotlight__figures">
@@ -494,22 +499,27 @@
                   <p class="chart-card__sub">Historical rate paired with selectable 30-day model projection and 80% / 95% prediction bands</p>
                 </div>
                 <div class="chart-controls">
-                  <button type="button" id="toggle-ci" aria-pressed="true" class="chip">Likely Bands</button>
+                  <div role="group" aria-label="Prediction interval calibration" class="segmented">
+                    <button type="button" data-ci-mode="parametric" aria-pressed="true" class="ci-mode-btn segmented__btn">Parametric</button>
+                    <button type="button" data-ci-mode="conformal" aria-pressed="false" class="ci-mode-btn segmented__btn">Conformal</button>
+                  </div>
+                  <button type="button" id="toggle-ci" aria-pressed="true" class="chip">Bands</button>
                   <button type="button" id="toggle-rw" aria-pressed="true" class="chip">Baseline</button>
-                  <button type="button" id="toggle-fitted" aria-pressed="false" class="chip">Model Fit</button>
+                  <button type="button" id="toggle-fitted" aria-pressed="false" class="chip">Fit</button>
                   <div role="group" aria-label="History window" class="segmented">
                     <button type="button" data-window="60" aria-pressed="false" class="win-btn segmented__btn mono">60D</button>
                     <button type="button" data-window="180" aria-pressed="true" class="win-btn segmented__btn mono">180D</button>
                     <button type="button" data-window="260" aria-pressed="false" class="win-btn segmented__btn mono">1Y</button>
                     <button type="button" data-window="all" aria-pressed="false" class="win-btn segmented__btn mono">2Y</button>
                   </div>
+                  <button type="button" id="download-fc-png" class="btn btn--ghost btn--sm mono" title="Download Forecast Chart as PNG">PNG</button>
                 </div>
               </div>
 
               <!-- Interactive 5-Model Selector & Live Model Combiner -->
               <div class="model-studio" aria-label="Forecasting model selector and combiner">
                 <div class="model-studio__top">
-                  <span class="model-studio__kicker">Model Studio · Pick 1 Model or Combine 2+ Models (★ = Lowest OOS MAPE)</span>
+                  <span class="model-studio__kicker">Model Studio · Pick 1 Model or Combine 2+ Models (6 Families incl. KFAS · ★ = CV Best)</span>
                   <div role="group" aria-label="Model selection mode" class="segmented">
                     <button type="button" data-model-mode="single" aria-pressed="true" class="model-mode-btn segmented__btn">Single Model</button>
                     <button type="button" data-model-mode="combine" aria-pressed="false" class="model-mode-btn segmented__btn">Combine (Blend)</button>
@@ -543,11 +553,13 @@
                 <div class="chart-controls">
                   <div role="group" aria-label="Control chart view" class="segmented">
                     <button type="button" data-spc-unit="z" aria-pressed="true" class="spc-unit-btn segmented__btn">I-Chart (σ)</button>
+                    <button type="button" data-spc-unit="cusum" aria-pressed="false" class="spc-unit-btn segmented__btn">CUSUM</button>
                     <button type="button" data-spc-unit="ewma" aria-pressed="false" class="spc-unit-btn segmented__btn">EWMA</button>
                     <button type="button" data-spc-unit="aewma" aria-pressed="false" class="spc-unit-btn segmented__btn">AEWMA</button>
                     <button type="button" data-spc-unit="vol" aria-pressed="false" class="spc-unit-btn segmented__btn">Volatility (%)</button>
                   </div>
-                  <button type="button" id="toggle-3s" aria-pressed="true" class="chip">Show ±3σ</button>
+                  <button type="button" id="toggle-3s" aria-pressed="true" class="chip">Crit Limit</button>
+                  <button type="button" id="download-spc-png" class="btn btn--ghost btn--sm mono" title="Download Control Chart as PNG">PNG</button>
                 </div>
               </div>
 
@@ -568,7 +580,7 @@
                   <span id="tab-ooc-badge" class="tab-badge">0</span>
                 </button>
                 <button type="button" role="tab" data-tab="diag" aria-selected="false" class="tab-btn">Model Health &amp; Drivers</button>
-                <button type="button" role="tab" data-tab="backtest" aria-selected="false" class="tab-btn">Accuracy &amp; MAPE (30d)</button>
+                <button type="button" role="tab" data-tab="backtest" aria-selected="false" class="tab-btn">CV Accuracy &amp; Coverage</button>
                 <button type="button" role="tab" data-tab="forecast-tbl" aria-selected="false" class="tab-btn">30-Day Schedule</button>
                 <button type="button" role="tab" data-tab="method" aria-selected="false" class="tab-btn">How It Works</button>
               </div>
@@ -643,21 +655,38 @@
                   </div>
                 </div>
 
-                <!-- TAB 3: ACCURACY CHECK (14D) -->
+                <!-- TAB 3: 60-ORIGIN CV ACCURACY & EMPIRICAL COVERAGE -->
                 <div id="panel-backtest" role="tabpanel" class="tab-panel is-hidden">
                   <div class="guided-box editorial-callout editorial-callout--calm">
                     <p id="explain-backtest" class="editorial-callout__text"></p>
                   </div>
                   <div id="backtest-cards" class="trio-grid"></div>
+
+                  <!-- Empirical 80% / 95% Coverage Comparison Chart -->
+                  <div style="margin-top:0.5rem;">
+                    <div class="panel-toolbar" style="margin-bottom:0.35rem;">
+                      <h4 style="font-size:0.9rem;">Empirical Coverage Across Horizons (Parametric vs Conformal)</h4>
+                      <span id="coverage-meta-tag" class="micro-tag">Target: 80% &amp; 95% nominal</span>
+                    </div>
+                    <div class="coverage-legend mono" aria-hidden="true">
+                      <span><span class="coverage-swatch" style="background:var(--chart-band-80);border:1px solid var(--chart-forecast);"></span>Parametric 80%</span>
+                      <span><span class="coverage-swatch" style="background:var(--chart-forecast);"></span>Conformal 80%</span>
+                      <span><span class="coverage-swatch" style="background:rgba(24,94,83,0.28);border:1px solid var(--status-safe);"></span>Parametric 95%</span>
+                      <span><span class="coverage-swatch" style="background:var(--status-safe);"></span>Conformal 95%</span>
+                    </div>
+                    <div id="chart-coverage" class="coverage-stage"></div>
+                  </div>
+
                   <div class="table-wrap thin-scroll">
                     <table class="data-table">
                       <thead>
                         <tr>
-                          <th>Forecasting Model (30d Holdout)</th>
+                          <th>Forecasting Model (60-Origin CV)</th>
+                          <th class="num">MASE (1d)</th>
                           <th class="num">1d MAPE</th>
                           <th class="num">30d MAPE</th>
-                          <th class="num">1d RMSE</th>
-                          <th class="num">Verdict</th>
+                          <th class="num">Cov 80 / 95%</th>
+                          <th class="num">DM Verdict</th>
                         </tr>
                       </thead>
                       <tbody id="backtest-table-body"></tbody>
@@ -766,6 +795,7 @@
               <button type="button" data-cmp-win="260" aria-pressed="false" class="cmp-win-btn segmented__btn mono">1Y</button>
               <button type="button" data-cmp-win="all" aria-pressed="false" class="cmp-win-btn segmented__btn mono">2Y</button>
             </div>
+            <button type="button" id="download-cmp-png" class="btn btn--ghost btn--sm mono" title="Download Comparison Chart as PNG">PNG</button>
           </div>
 
           <div id="chart-compare" class="chart-stage"></div>
@@ -789,42 +819,73 @@
             </table>
           </div>
         </article>
+
+        <!-- HCA Co-Moving Currency Clusters -->
+        <div style="margin-top:var(--space-6);">
+          <div class="panel-toolbar">
+            <div>
+              <h3 style="font-family:var(--font-display);font-size:1.15rem;">HCA Co-Moving Currency Blocs</h3>
+              <p class="panel-lead">Hierarchical clusters (Ward.D2 on correlation distance) grouping currencies that move together. Click any bloc to load its anchors into the comparison chart above.</p>
+            </div>
+            <span id="hca-meta-pill" class="micro-tag">PCA + Ward.D2 HCA</span>
+          </div>
+          <div id="hca-cluster-grid" class="cluster-grid"></div>
+        </div>
       </div>
     </section>
 
-    <!-- ==================== 9. HOW IT WORKS: EDITORIAL TIMELINE ==================== -->
+    <!-- ==================== 9. METHODOLOGY & LIMITATIONS ==================== -->
     <section id="how-it-works" class="method-section reveal" style="scroll-margin-top:calc(var(--nav-height) + 1rem);">
       <div class="container">
         <div class="section-header">
           <div>
-            <h2 class="section-title">How It Works</h2>
-            <p class="section-sub">From daily exchange-rate collection to residual shock detection — transparent and reproducible.</p>
+            <h2 class="section-title">Methodology &amp; Limitations</h2>
+            <p class="section-sub">Honest statistical surveillance — how the models work, what alarms mean, and where predictability ends.</p>
           </div>
         </div>
 
         <div class="timeline-grid">
           <article class="card step-card">
             <span class="step-card__num" aria-hidden="true">01</span>
-            <h3 class="step-card__title">2-Year Daily History</h3>
-            <p class="step-card__desc">Each day at 02:00 UTC, an automated pipeline refreshes ~524 weekday trading sessions (~2 full years) across 150 sovereign currencies, filtering weekend flat carry-forwards.</p>
+            <h3 class="step-card__title">Validated 2-Year Data &amp; Breaks</h3>
+            <p class="step-card__desc">Daily weekday quotes across 150 currencies are screened for missing days, stale flat runs, and upstream snap-back feed glitches (logged in <code>anomalies.json</code>), while real economic devaluations are flagged via PELT + <code>strucchange</code> structural-break detection.</p>
           </article>
 
           <article class="card step-card">
             <span class="step-card__num" aria-hidden="true">02</span>
-            <h3 class="step-card__title">5 Competing &amp; Combinable Models</h3>
-            <p class="step-card__desc">Each active currency fits <strong>ARIMA</strong>, <strong>ARIMA–GARCH-t</strong>, asymmetric <strong>GJR-GARCH-t</strong>, <strong>ETS</strong>, and <strong>Theta</strong>. The lowest-MAPE model is auto-recommended, or users can combine 2+ models live.</p>
+            <h3 class="step-card__title">60-Origin CV &amp; Diebold–Mariano</h3>
+            <p class="step-card__desc">Weekly parallel cross-validation tests <strong>ARIMA, GARCH-t, GJR-GARCH-t, ETS, Theta, KFAS Local-Level, &amp; Ensemble</strong> across horizons 1/5/10/20/30d. <em>"Beats Baseline"</em> only appears if a one-sided Diebold–Mariano test is significant (<code>p &lt; 0.05</code>) against both Naive and Drift.</p>
           </article>
 
           <article class="card step-card">
             <span class="step-card__num" aria-hidden="true">03</span>
-            <h3 class="step-card__title">Triple SPC: I-Chart, EWMA &amp; AEWMA</h3>
-            <p class="step-card__desc">Dynamic standardized residuals (<code>zt = εt / σ̂t</code>) power a Shewhart I-Chart (±2σ/±3σ), fixed EWMA (<code>λ=0.20</code>), and Huber-score <strong>AEWMA</strong> (Capizzi &amp; Masarotto 2003) that adapts weight automatically to shocks and drifts.</p>
+            <h3 class="step-card__title">Phase I/II SPC, CUSUM &amp; AEWMA</h3>
+            <p class="step-card__desc">Locked Phase I baselines with fat-tail Student-<em>t</em> limits power four ARL₀≈370 monitors (<strong>I-Chart</strong>, <strong>CUSUM</strong>, <strong>EWMA</strong>, Huber <strong>AEWMA</strong>) plus Western Electric / Nelson Rules 1–4 to detect both sudden shocks and slow multi-day drifts.</p>
           </article>
 
           <article class="card step-card">
             <span class="step-card__num" aria-hidden="true">04</span>
-            <h3 class="step-card__title">30-Day OOS MAPE Audit</h3>
-            <p class="step-card__desc">Every active model is audited on a strict 30-day unseen holdout comparing 1-day rolling and 30-day multi-horizon MAPE across Active GARCH-t, Pure ARIMA, ETS, Ensemble, Random Walk + Drift, and Naive baselines.</p>
+            <h3 class="step-card__title">BH-FDR, PCA &amp; Global Stress</h3>
+            <p class="step-card__desc">Monitoring 140+ currencies produces ~6 random ±2σ alerts daily by chance. <strong>Benjamini–Hochberg FDR</strong> filters genuine shocks, <strong>PCA</strong> separates <em>Global USD</em> moves from <em>Country-Specific</em> events, and <strong>Hotelling T² / MEWMA</strong> tracks systemic stress.</p>
+          </article>
+        </div>
+
+        <div class="limitation-grid" aria-label="Plain-language limitations and disclaimers">
+          <article class="card limitation-card">
+            <h3 class="limitation-card__title">1. Exchange Rates Resemble a Random Walk</h3>
+            <p class="limitation-card__body">In liquid currency markets (Meese &amp; Rogoff, 1983), today's closing rate already embeds most public information. Expect most currencies to show <strong>"Equivalent to Baseline"</strong> on Diebold–Mariano tests — the primary value here is <strong>uncertainty calibration</strong> (Conformal 80%/95% bands) and <strong>early shock detection</strong>, not beating the market.</p>
+          </article>
+          <article class="card limitation-card">
+            <h3 class="limitation-card__title">2. Not Financial or Investment Advice</h3>
+            <p class="limitation-card__body">This observatory is an open statistical research and monitoring instrument built for academic and risk-awareness purposes. Forecast trajectories, prediction intervals, and SPC alerts are <strong>not trading signals or financial advice</strong>.</p>
+          </article>
+          <article class="card limitation-card">
+            <h3 class="limitation-card__title">3. Interpreting Alarms &amp; False Positives</h3>
+            <p class="limitation-card__body">A single ±2σ warning does not prove a currency crisis — across ~140 floating currencies, roughly 6 alarms happen purely by chance each day. Prioritize <strong>FDR-Confirmed</strong> alerts, <strong>Country-Specific</strong> shocks (after stripping Global USD moves), and simultaneous <strong>CUSUM / AEWMA / Nelson Rule</strong> confirmations.</p>
+          </article>
+          <article class="card limitation-card">
+            <h3 class="limitation-card__title">4. Data &amp; Model Boundaries</h3>
+            <p class="limitation-card__body">Daily snapshots reflect end-of-day mid-market feeds and cannot capture intraday flash crashes or policy announcements before they occur. Immediately after a sudden devaluation or de-peg (<em>Post-Break Transition</em>), historical parameters require fresh observations to stabilize.</p>
           </article>
         </div>
       </div>
@@ -842,6 +903,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=8"></script>
+  <script type="module" src="js/app.js?v=9"></script>
 </body>
 </html>

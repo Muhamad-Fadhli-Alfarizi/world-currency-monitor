@@ -239,6 +239,50 @@ export async function fetchAuditLog() {
   }
 }
 
+export async function fetchGlobalFactors() {
+  try {
+    const resp = await fetch('data/global_factors.json', { cache: 'no-cache' });
+    if (!resp.ok) return null;
+    return resp.json();
+  } catch (_) {
+    return null;
+  }
+}
+
+export async function fetchCvSummary() {
+  try {
+    const resp = await fetch('data/cv_summary.json', { cache: 'no-cache' });
+    if (!resp.ok) return null;
+    return resp.json();
+  } catch (_) {
+    return null;
+  }
+}
+
+export async function fetchAnomalies() {
+  try {
+    const resp = await fetch('data/anomalies.json', { cache: 'no-cache' });
+    if (!resp.ok) return null;
+    return resp.json();
+  } catch (_) {
+    return null;
+  }
+}
+
+const WATCHLIST_KEY = 'currency-monitor-watchlist';
+export function loadWatchlist() {
+  try {
+    const raw = localStorage.getItem(WATCHLIST_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+export function saveWatchlist(codes) {
+  try { localStorage.setItem(WATCHLIST_KEY, JSON.stringify([...new Set(codes)])); } catch (_) {}
+}
+
 export const BASE_CURRENCIES = {
   USD: { code: 'USD', symbol: '$', name: 'US Dollar' },
   EUR: { code: 'EUR', symbol: '€', name: 'Euro' },
@@ -247,7 +291,7 @@ export const BASE_CURRENCIES = {
   GBP: { code: 'GBP', symbol: '£', name: 'British Pound' }
 };
 
-export const MODEL_ORDER = ['arima', 'garch', 'gjr_garch', 'ets', 'theta'];
+export const MODEL_ORDER = ['arima', 'garch', 'gjr_garch', 'ets', 'theta', 'kfas'];
 
 /**
  * Combines 1 or more selected models (equal-weight blend) and computes exact
@@ -355,6 +399,19 @@ export function convertDetailToBase(detail, baseCode, baseDetail) {
     }
   }
 
+  const invBand = (fcObj) => {
+    if (!fcObj || !Array.isArray(fcObj.point)) return fcObj;
+    const inv = (arr) => arr.map((v) => (Number(v) > 0 ? 1 / Number(v) : 0));
+    return {
+      ...fcObj,
+      point: inv(fcObj.point),
+      lo80: inv(fcObj.hi80),
+      hi80: inv(fcObj.lo80),
+      lo95: inv(fcObj.hi95),
+      hi95: inv(fcObj.lo95)
+    };
+  };
+
   return {
     baseCode,
     scale: 1 / bSpot,
@@ -376,8 +433,60 @@ export function convertDetailToBase(detail, baseCode, baseDetail) {
         hi80:  divArr(detail.forecast.hi80, baseFc),
         lo95:  divArr(detail.forecast.lo95, baseFc),
         hi95:  divArr(detail.forecast.hi95, baseFc),
-        rw_drift: divArr(detail.forecast.rw_drift, baseFc)
+        rw_drift: divArr(detail.forecast.rw_drift, baseFc),
+        conformal: detail.forecast.conformal ? {
+          point: divArr(detail.forecast.conformal.point, baseFc),
+          lo80:  divArr(detail.forecast.conformal.lo80, baseFc),
+          hi80:  divArr(detail.forecast.conformal.hi80, baseFc),
+          lo95:  divArr(detail.forecast.conformal.lo95, baseFc),
+          hi95:  divArr(detail.forecast.conformal.hi95, baseFc)
+        } : null
       }
+    }
+  };
+}
+
+/**
+ * Inverts quote direction: "per 1 Base" (e.g., 1 USD = 16,800 IDR) -> "per 1 Foreign" (1 IDR = 0.0000595 USD).
+ */
+export function invertDetailQuote(detail) {
+  if (!detail || !detail.spot) return detail;
+  const invArr = (arr) => (Array.isArray(arr) ? arr.map((v) => (Number(v) > 0 ? 1 / Number(v) : 0)) : arr);
+  const invFc = (f) => (!f ? f : ({
+    ...f,
+    point: invArr(f.point),
+    lo80: invArr(f.hi80),
+    hi80: invArr(f.lo80),
+    lo95: invArr(f.hi95),
+    hi95: invArr(f.lo95)
+  }));
+  const spotInv = 1 / Number(detail.spot);
+  const dig = spotInv >= 1000 ? 2 : spotInv >= 10 ? 4 : spotInv >= 0.01 ? 5 : 6;
+  const invModels = {};
+  if (detail.models) {
+    for (const [id, m] of Object.entries(detail.models)) {
+      invModels[id] = { ...m, fc: invFc(m.fc) };
+    }
+  }
+  return {
+    ...detail,
+    inverted: true,
+    digits: dig,
+    spot: spotInv,
+    chg_1d_pct: detail.chg_1d_pct ? -detail.chg_1d_pct : 0,
+    chg_30d_pct: detail.chg_30d_pct ? -detail.chg_30d_pct : 0,
+    models: invModels,
+    series: {
+      ...detail.series,
+      actual: invArr(detail.series.actual),
+      fitted: invArr(detail.series.fitted)
+    },
+    forecast: {
+      ...invFc(detail.forecast),
+      dates: detail.forecast.dates,
+      rw_drift: invArr(detail.forecast.rw_drift),
+      vol_forecast_pct: detail.forecast.vol_forecast_pct,
+      conformal: invFc(detail.forecast.conformal)
     }
   };
 }
@@ -566,13 +675,10 @@ export function buildNarratives(d, geo, activeView = null, baseCurrency = 'USD')
   const bt = d.backtest;
   const selMape1d = activeView ? activeView.mape1d : (bt.selected_mape ?? bt.arima_mape);
   const selMape30d = activeView ? activeView.mape30d : (bt.mape_30d_sel ?? bt.mape_30d_arima);
+  const dmVerdict = bt.baseline_verdict || (bt.dm_beats_baseline ? 'Beats Baseline (DM p < 0.05)' : 'Equivalent to Baseline');
   const explainBt = d.regime === 'pegged'
     ? 'Historical prediction error is effectively zero under a fixed-rate regime.'
-    : `<strong>Strict ${bt.horizon_days}-Day Out-of-Sample MAPE Benchmark:</strong> Trained strictly on past data and evaluated on the final ${bt.horizon_days} unseen trading sessions, <strong>${modelLabel}</strong> achieved <strong>${selMape1d}%</strong> 1-day rolling MAPE and <strong>${selMape30d ?? '—'}%</strong> 30-day multi-horizon MAPE (${
-      bt.beats_rwd
-        ? `beating Random Walk with Drift by ${bt.rmse_vs_rwd_pct.toFixed(2)}% lower RMSE`
-        : `${Math.abs(bt.rmse_vs_rwd_pct).toFixed(2)}% behind Random Walk RMSE — typical in highly efficient currency markets`
-    }). Compare all 5 selectable models, any active live blend, and Random Walk benchmarks below.`;
+    : `<strong>${bt.cv_mode || '60-Origin Rolling CV'} &amp; Diebold–Mariano Gate:</strong> Evaluated strictly out-of-sample across horizons 1/5/10/20/30d, <strong>${modelLabel}</strong> achieved <strong>${selMape1d}%</strong> 1d MAPE, <strong>${selMape30d ?? '—'}%</strong> 30d MAPE, and <strong>MASE ${bt.selected_mase ?? '—'}</strong>. Verdict vs Random Walk &amp; Drift: <strong>${dmVerdict}</strong> (DM p vs Naive = ${bt.dm_h1_naive_p ?? '—'}, vs Drift = ${bt.dm_h1_drift_p ?? '—'}).`;
 
   return { execStory, explainFc, explainSpc, explainDiag, explainBt };
 }

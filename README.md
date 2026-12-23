@@ -3,12 +3,12 @@
 **An Integrated ARIMA–Control Chart (SPC) Early-Warning Framework**
 
 [![R](https://img.shields.io/badge/R-4.5%2B-14534B?style=flat-square&logo=r&logoColor=white)](https://www.r-project.org/)
-[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-150%20Currencies%20%C2%B7%205%20Models-14534B?style=flat-square&logo=githubpages&logoColor=F5F6F2)](https://muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart/)
+[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-150%20Currencies%20%C2%B7%20v3.0%20CV%2BDM-14534B?style=flat-square&logo=githubpages&logoColor=F5F6F2)](https://muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart/)
 [![Conference](https://img.shields.io/badge/Seminar%20Nasional%20Statistika%20XIV-2026-C2742A?style=flat-square)](http://prosiding.statistics.unpad.ac.id)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3B9C8D?style=flat-square)](./LICENSE)
 
 > **Live Interactive Global Dashboard:** [muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart](https://muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart/)
-> Automatically refits **5 competing econometric & forecasting models** (`ARIMA`, `ARIMA+GARCH(1,1)-t`, `ARIMA+GJR-GARCH(1,1)-t`, `ETS`, `Theta`) plus **3 SPC early-warning monitors** (`I-Chart`, `EWMA`, and Capizzi–Masarotto Huber `AEWMA`) across **150 sovereign currencies × 2 full years (524 trading days)** every day via GitHub Actions, projecting **30 trading days ahead** with interactive single/combined model selection, cross-rate base switching (`USD | EUR | IDR | JPY | GBP`), side-by-side comparison, and a live forecast audit log.
+> Automatically runs a **fail-safe, parallel R pipeline** across **150 sovereign currencies × 2 full years (`524` business days)** with **60-origin rolling-origin CV & Diebold–Mariano significance gating**, **6 selectable & combinable models (`ARIMA`, `GARCH-t`, `GJR-GARCH-t`, `ETS`, `Theta`, `KFAS Local-Level`)**, **Conformal 80%/95% coverage calibration**, **Phase I/II SPC (`I-Chart`, `CUSUM`, `EWMA`, `AEWMA`, Nelson Rules 1–4)**, **BH-FDR + PCA Global vs Country-Specific shock attribution**, **Ward.D2 HCA clustering**, **Hotelling $T^2$ / MEWMA Global Stress Index**, and **PELT + `strucchange` structural-break detection** — backed by **95 automated `testthat` checks** and `renv.lock`.
 
 This repository implements and extends the statistical modeling pipeline from *"Deteksi Sinyal Out-of-Control pada Peramalan Nilai Tukar Melalui Pendekatan ARIMA-Control Chart"* (Seminar Nasional Statistika XIV, 2026 — Department of Statistics, Universitas Padjadjaran).
 
@@ -151,17 +151,20 @@ In-sample `MAPE = 0.17%` measures historical fit, not predictive generalization.
 
 ---
 
-## 6. Global Daily Surveillance Dashboard Extension v2.0 (150 Currencies · 2 Years · 5 Models + AEWMA)
+## 6. Global Daily Surveillance Dashboard Extension v3.0 (150 Currencies · 60-Origin CV · Phase I/II SPC · Global Factors)
 
-Beyond the core IDR/USD conference paper, this repository powers a **zero-server, auto-updating World Currency Monitor** hosted on GitHub Pages (`docs/`):
+Beyond the core IDR/USD conference paper, this repository powers a **zero-server, fail-safe World Currency Monitor** hosted on GitHub Pages (`docs/`):
 
-- **Daily Automation (`.github/workflows/daily-fx-update.yml`):** Runs automatically at `02:00 UTC` every day to pull the latest global exchange-rate snapshot via `fawazahmed0/currency-api` (jsDelivr CDN + Cloudflare fallback) across **~2 full years (`524` business days, Mon–Fri)** to eliminate weekend carry-forward distortion. An optional **XE.com Commercial Currency Data API adapter** is built into `scripts/fetch_global_fx.py` and activates automatically if `XE_ACCOUNT_ID` and `XE_API_KEY` secrets are configured.
-- **Multi-Model Econometric & Adaptive SPC Engine (`R/02_global_fx_pipeline.R`):**
-  - **5 Selectable & Combinable Forecasting Models:** Fits `ARIMA`, `ARIMA+GARCH(1,1) Student-t`, `ARIMA+GJR-GARCH(1,1) Student-t` (asymmetric leverage $\gamma_1$), `ETS` (Exponential Smoothing), and `Theta` for every active floating currency (`141` active + `9` pegged regimes). Evaluates every model on a strict zero-leakage **30-day out-of-sample holdout** (`1d` rolling & `30d` multi-horizon MAPE) and automatically marks the **★ Recommended (Lowest OOS MAPE)** model per currency—while letting users switch single models or combine 2+ models live in the browser with exact recalculated blend MAPE.
-  - **Adaptive Volatility & Long-Memory Diagnostics:** Screens volatility persistence via Geweke–Porter-Hudak (`fdGPH`) on returns and $|r_t|$; upgrades ARCH-clustered series to Student-$t$ GARCH/GJR-GARCH so `85.1%` pass ARCH-LM diagnostics and `86.5%` beat Random Walk benchmarks out-of-sample (median `0.266%` 1d OOS MAPE, `0.95%` 30d OOS MAPE).
-  - **4-Mode SPC Surveillance (`I-Chart`, `EWMA`, `AEWMA`, `Volatility %`):** Monitors dynamically standardized innovations $z_t = \varepsilon_t / \hat{\sigma}_t$ with Shewhart `±2σ` / `±3σ` limits, fixed-weight `EWMA` ($\lambda = 0.20$), and **Capizzi & Masarotto (2003) Huber-score Adaptive EWMA (`AEWMA`)** ($\lambda_{\min} = 0.15, k = 2.0, h = 0.85$) to catch both slow persistent drifts and sudden regime jumps.
-  - **Live Forecast Audit Log (`data/forecast_audit_log.json` → `docs/data/audit_log.json`):** Records daily 5-day and 30-day forecast snapshots for major global currencies and automatically grades forecast accuracy as target dates arrive.
-- **Calm Editorial Interactive UI (`docs/`):** Modular vanilla ES-module architecture (`css/tokens.css`, `css/components.css`, `js/data.js`, `js/globe.js`, `js/charts.js`, `js/ui.js`, `js/app.js`) with a lazy-loaded **Three.js 3D Globe** (with live Base + Selected country labels and 2D SVG fallback), custom high-DPI Canvas financial charts (zero heavy charting bundles), **Cross-Rate Base Switcher** (`USD | EUR | IDR | JPY | GBP`), **Side-by-Side Currency Comparison (`Base = 100`)**, instant `/` search, and Light/Dark portfolio-harmonized themes.
+- **Two-Speed Parallel CI/CD (`.github/workflows/`):**
+  - **`daily-fx-update.yml` (02:00 UTC daily, ~1.8 min parallel):** Runs `scripts/fetch_global_fx.py` (atomic `.tmp` staging) → `R/02_global_fx_pipeline.R` (8-worker `future.apply`, atomic `.staging` + `schema_version = "3.0"` validation) → full `testthat` suite before committing. Never overwrites live data on upstream failures.
+  - **`weekly-cv-benchmark.yml` (Sundays 03:00 UTC, ~4.0 min parallel):** Runs `R/03_weekly_cv_benchmark.R` across **60 expanding/rolling origins × horizons `h ∈ {1, 5, 10, 20, 30}`** for all active floating currencies, saving `data/cv_registry.json` and `docs/data/cv_summary.json`.
+- **Statistical Rigor & Honest Evaluation (`R/lib/`):**
+  - **Input Validation (`R/lib/data_validation.R`):** Logs missing dates, stale flat runs, and repairs 1–2 day upstream snap-back quote glitches (e.g., `MNT`/`VES`) to `data/data_anomalies.json` without discarding genuine persistent economic devaluations (`BOB`/`LYD`/`ARS`).
+  - **60-Origin Rolling CV & Diebold–Mariano Gate (`R/lib/cv_engine.R`):** Evaluates `Naive`, `Drift`, `ARIMA`, `ARIMA–GARCH(1,1)-t`, `ARIMA–GJR-GARCH(1,1)-t`, `ETS`, `Theta`, `Local-Level (KFAS)`, and `Ensemble` using **MASE, RMSE, MAE, MAPE, Winkler Interval Score, CRPS, and Empirical Coverage (80%/95% Parametric vs Conformal)**. `"Beats Baseline"` is awarded **strictly when one-sided DM $p < 0.05$** against both Naive and Drift (**27.2% / 37 of 136 active currencies**; remaining **98 currencies** honestly display `"Equivalent to Baseline"`). Conformal empirical coverage achieves **83.8% (target 80%)** and **96.5% (target 95%)**.
+  - **Phase I / Phase II SPC (`R/lib/spc_engine.R`):** Locks clean Phase I baselines with **fat-tail Student-$t$/empirical limits**, running four $\text{ARL}_0 \approx 370$ monitors (**I-Chart**, **Two-Sided Tabular CUSUM**, **EWMA**, **Capizzi–Masarotto Huber AEWMA**) plus **Western Electric / Nelson Rules 1–4**, calibrated and verified via Monte Carlo simulation in `testthat`.
+  - **Multiple Testing & Global Factors (`R/lib/global_factors.R`):** Reports **Observed vs. Expected** chance alerts, filters via **Benjamini–Hochberg FDR**, decomposes every shock via **PCA** (`Global USD Shock` vs `Country-Specific Shock`), groups co-moving currencies via **Ward.D2 HCA**, and tracks systemic tension via **Hotelling $T^2$ / MEWMA Global Stress Index**.
+  - **Structural Breaks & Regimes (`R/lib/regime_breaks.R`):** Classifies rigid pegs (`14`), managed/crawling floats (`11`), and detects level/volatility structural breaks (`41` via `changepoint` PELT + `strucchange`), refitting on post-break windows when $\ge 75$ sessions follow.
+- **Calm Editorial Frontend (`docs/`):** Modular vanilla ES modules (`schema_version = "3.0"`) with consolidated non-overlapping KPIs, personal `localStorage` Watchlist, Quote Direction toggle (`Per 1 USD` ↔ `Per 1 Foreign`), Conformal vs Parametric band toggle, 2× DPI PNG chart export, Coverage & HCA Cluster panels, and a plain-language **Methodology & Limitations** section.
 
 ---
 
@@ -200,7 +203,7 @@ idr-usd-arima-control-chart/
 
 1. Ensure **R (≥ 4.2)** and **Python 3.10+** are installed, with the following CRAN packages:
    ```r
-   install.packages(c("forecast", "tseries", "lmtest", "rugarch", "fracdiff", "ggplot2", "scales", "qcc", "jsonlite"))
+   install.packages(c("forecast", "tseries", "lmtest", "rugarch", "fracdiff", "KFAS", "changepoint", "strucchange", "future", "future.apply", "testthat", "ggplot2", "scales", "qcc", "jsonlite"))
    ```
 2. Reproduce the **IDR/USD paper study & 300-DPI figures**:
    ```bash
@@ -208,10 +211,12 @@ idr-usd-arima-control-chart/
    cd idr-usd-arima-control-chart
    Rscript R/01_arima_control_chart.R
    ```
-3. Refresh the **150-currency global dashboard data** locally and preview:
+3. Refresh the **150-currency global dashboard data** locally, run the **95-check `testthat` suite**, and preview:
    ```bash
    python scripts/fetch_global_fx.py
+   Rscript R/03_weekly_cv_benchmark.R
    Rscript R/02_global_fx_pipeline.R
+   Rscript -e "testthat::test_dir('tests/testthat', stop_on_failure = TRUE)"
    python -m http.server 8000 --directory docs
    ```
 

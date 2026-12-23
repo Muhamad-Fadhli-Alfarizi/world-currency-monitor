@@ -10,15 +10,20 @@ import {
   fetchSummary,
   fetchCurrencyDetail,
   fetchAuditLog,
+  fetchGlobalFactors,
+  fetchCvSummary,
+  loadWatchlist,
+  saveWatchlist,
   enrichCurrencies,
   getGeoInfo,
   checkDataFreshness,
   statusMeta,
   resolveActiveModelView,
-  convertDetailToBase
-} from './data.js?v=8';
-import { createEditorialGlobe } from './globe.js?v=8';
-import { createForecastChart, createControlChart, createComparisonChart } from './charts.js?v=8';
+  convertDetailToBase,
+  invertDetailQuote
+} from './data.js?v=9';
+import { createEditorialGlobe } from './globe.js?v=9';
+import { createForecastChart, createControlChart, createComparisonChart, createCoverageChart, exportChartPng } from './charts.js?v=9';
 import {
   el,
   renderKpisAndBriefing,
@@ -30,7 +35,7 @@ import {
   renderSimulator,
   renderTables,
   renderComparisonUI
-} from './ui.js?v=8';
+} from './ui.js?v=9';
 import { icon } from './icons.js';
 
 const THEME_KEY = 'currency-monitor-theme';
@@ -38,6 +43,9 @@ const THEME_KEY = 'currency-monitor-theme';
 const state = {
   summary: null,
   auditLog: null,
+  globalFactors: null,
+  cvSummary: null,
+  watchlist: loadWatchlist(),
   enriched: [],
   filtered: [],
   selectedCode: 'IDR',
@@ -46,6 +54,8 @@ const state = {
   baseCurrency: 'USD',
   baseDetail: null,
   baseScale: 1,
+  invertQuote: false,
+  intervalMode: 'parametric',
   modelCombineMode: false,
   selectedModels: [],
   activeView: null,
@@ -70,6 +80,7 @@ const state = {
   fcChart: null,
   spcChart: null,
   cmpChart: null,
+  covChart: null,
   globe: null
 };
 
@@ -102,6 +113,7 @@ function applyTheme(dark, persist = false) {
     if (state.fcChart) state.fcChart.redraw();
     if (state.spcChart) state.spcChart.redraw();
     if (state.cmpChart) state.cmpChart.redraw();
+    if (state.covChart) state.covChart.redraw();
     if (state.globe) state.globe.setTheme(dark);
     refreshComparison();
   });
@@ -130,7 +142,7 @@ function updateGlobeHud(code, pauseSpin = false) {
 function renderActiveCurrencyView() {
   if (!state.rawDetail) return;
   const converted = convertDetailToBase(state.rawDetail, state.baseCurrency, state.baseDetail);
-  const d = converted.detail;
+  const d = state.invertQuote ? invertDetailQuote(converted.detail) : converted.detail;
   state.currentDetail = d;
 
   const activeView = resolveActiveModelView(d, state.selectedModels);
@@ -157,7 +169,8 @@ function renderActiveCurrencyView() {
       showCI: state.showCI,
       showRW: state.showRW,
       showFitted: state.showFitted,
-      histWindow: state.histWindow
+      histWindow: state.histWindow,
+      intervalMode: state.intervalMode
     });
   }
   if (state.spcChart) {
@@ -168,6 +181,65 @@ function renderActiveCurrencyView() {
     });
   }
   renderTables(chartDetail, state.fcTableMode, activeView, state.auditLog);
+  renderCoveragePanel(chartDetail);
+}
+
+function renderCoveragePanel(d) {
+  if (!state.covChart) return;
+  const horizons = [1, 5, 10, 20, 30];
+  let rows = null;
+  const bt = d && d.backtest;
+  const rec = d && (d.recommended_active || d.recommended_model || 'arima');
+  const cm = bt && bt.cv_metrics && bt.cv_metrics[rec] ? bt.cv_metrics[rec].by_horizon : null;
+  const conf = bt && bt.conformal;
+  if (cm && conf && Array.isArray(conf.cov80_oos)) {
+    rows = horizons.map((h, i) => {
+      const hk = `h${h}`;
+      const bh = cm[hk] || {};
+      return {
+        h,
+        parametric_80: Number(bh.cov_80 ?? 80),
+        parametric_95: Number(bh.cov_95 ?? 95),
+        conformal_80: Number(conf.cov80_oos[i] ?? 80),
+        conformal_95: Number(conf.cov95_oos[i] ?? 95)
+      };
+    });
+  } else if (state.cvSummary && state.cvSummary.summary && state.cvSummary.summary.coverage_by_h) {
+    rows = horizons.map((h) => state.cvSummary.summary.coverage_by_h[`h${h}`]).filter(Boolean);
+  }
+  if (rows && rows.length) state.covChart.render(rows);
+}
+
+function renderHcaClusters() {
+  const grid = el('hca-cluster-grid');
+  if (!grid || !state.globalFactors || !state.globalFactors.hca_clusters) return;
+  const clusters = state.globalFactors.hca_clusters;
+  grid.innerHTML = clusters.map((cl) => {
+    const anchors = (cl.anchors || []).slice(0, 4);
+    const membersPreview = (cl.members || []).slice(0, 10).join(', ') + ((cl.members || []).length > 10 ? ` +${cl.members.length - 10}` : '');
+    return `
+      <button type="button" class="card cluster-card" data-cluster-anchors="${anchors.join(',')}">
+        <div class="cluster-card__head">
+          <span class="cluster-card__title">${cl.label}</span>
+          <span class="code-tag">${cl.size} curr</span>
+        </div>
+        <div class="mono" style="font-size:0.7rem;color:var(--accent-text);">Avg corr ρ = ${cl.avg_correlation} · Anchors: ${anchors.join(', ')}</div>
+        <div class="cluster-card__members">${membersPreview}</div>
+      </button>`;
+  }).join('');
+}
+
+function toggleWatchlist(code) {
+  const has = state.watchlist.includes(code);
+  state.watchlist = has ? state.watchlist.filter((c) => c !== code) : [...state.watchlist, code];
+  saveWatchlist(state.watchlist);
+  renderExplorerList(state);
+  const starBtn = el('sel-star-btn');
+  if (starBtn && state.selectedCode === code) {
+    const nowStar = state.watchlist.includes(code);
+    starBtn.setAttribute('aria-pressed', String(nowStar));
+    starBtn.textContent = nowStar ? '★' : '☆';
+  }
 }
 
 async function setBaseCurrency(baseCode) {
@@ -360,8 +432,50 @@ function wireEvents() {
 
   document.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => setStatusFilter(b.dataset.filter)));
   el('kpi-btn-ooc').addEventListener('click', () => { setStatusFilter('ooc'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
-  el('mini-btn-ooc').addEventListener('click', () => { setStatusFilter('ooc'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
-  el('kpi-btn-watch').addEventListener('click', () => { setStatusFilter('watch'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
+  el('mini-btn-ooc').addEventListener('click', () => { setStatusFilter('fdr'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
+  el('kpi-btn-watch').addEventListener('click', () => { setStatusFilter('active'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
+
+  // Watchlist star button on Spotlight + Quote Direction Invert toggle
+  const selStar = el('sel-star-btn');
+  if (selStar) selStar.addEventListener('click', () => toggleWatchlist(state.selectedCode));
+  const invBtn = el('quote-invert-btn');
+  if (invBtn) {
+    invBtn.addEventListener('click', () => {
+      state.invertQuote = !state.invertQuote;
+      invBtn.setAttribute('aria-pressed', String(state.invertQuote));
+      renderActiveCurrencyView();
+    });
+  }
+
+  // Conformal vs Parametric Interval Mode + PNG Exports
+  document.querySelectorAll('.ci-mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.intervalMode = btn.dataset.ciMode;
+      document.querySelectorAll('.ci-mode-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ciMode === state.intervalMode)));
+      renderActiveCurrencyView();
+    });
+  });
+  const dlFc = el('download-fc-png');
+  if (dlFc) dlFc.addEventListener('click', () => exportChartPng('chart-forecast', `${state.selectedCode}-30d-forecast.png`));
+  const dlSpc = el('download-spc-png');
+  if (dlSpc) dlSpc.addEventListener('click', () => exportChartPng('chart-spc', `${state.selectedCode}-${state.spcUnit}-spc.png`));
+  const dlCmp = el('download-cmp-png');
+  if (dlCmp) dlCmp.addEventListener('click', () => exportChartPng('chart-compare', `currency-comparison-${state.compareCodes.join('-')}.png`));
+
+  // HCA Cluster click -> load anchors directly into Side-by-Side Comparison!
+  const hcaGrid = el('hca-cluster-grid');
+  if (hcaGrid) {
+    hcaGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-cluster-anchors]');
+      if (!card) return;
+      const list = card.dataset.clusterAnchors.split(',').filter(Boolean).slice(0, 4);
+      if (list.length >= 2) {
+        state.compareCodes = list;
+        refreshComparison();
+        el('compare-desk').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
 
   document.querySelectorAll('.globe-layer-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -415,6 +529,8 @@ function wireEvents() {
       el('search-input').value = ''; el('region-select').value = 'all';
       setStatusFilter('all'); return;
     }
+    const star = e.target.closest('[data-star-code]');
+    if (star) { e.stopPropagation(); toggleWatchlist(star.dataset.starCode); return; }
     const r = e.target.closest('[data-code]');
     if (r) selectCurrency(r.dataset.code, false, false);
   });
@@ -495,6 +611,9 @@ function wireEvents() {
     state.activeTab = t;
     tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
     ['ooc', 'diag', 'backtest', 'forecast-tbl', 'method'].forEach((p) => el(`panel-${p}`).classList.toggle('is-hidden', p !== t));
+    if (t === 'backtest' && state.covChart) {
+      requestAnimationFrame(() => state.covChart.redraw());
+    }
   };
   tabs.forEach((btn, idx) => {
     btn.addEventListener('click', () => activateTab(btn.dataset.tab));
@@ -557,9 +676,16 @@ async function loadAll() {
   if (errGlobal) errGlobal.classList.add('is-hidden');
 
   try {
-    const [data, audit] = await Promise.all([fetchSummary(), fetchAuditLog()]);
+    const [data, audit, gFactors, cvSum] = await Promise.all([
+      fetchSummary(),
+      fetchAuditLog(),
+      fetchGlobalFactors(),
+      fetchCvSummary()
+    ]);
     state.summary = data;
     state.auditLog = audit;
+    state.globalFactors = gFactors;
+    state.cvSummary = cvSum;
     state.enriched = enrichCurrencies(data.currencies);
 
     const freshness = checkDataFreshness(data.meta.updated_at_utc);
@@ -589,6 +715,7 @@ async function loadAll() {
     const initial = valid.has(hash) ? hash : (valid.has('IDR') ? 'IDR' : data.currencies[0].code);
     await selectCurrency(initial, false, false);
     await yieldFrame();
+    renderHcaClusters();
     refreshComparison();
   } catch (err) {
     console.error('Bootstrap error:', err);
@@ -603,6 +730,7 @@ function boot() {
   state.fcChart = createForecastChart('chart-forecast');
   state.spcChart = createControlChart('chart-spc');
   state.cmpChart = createComparisonChart('chart-compare');
+  state.covChart = createCoverageChart('chart-coverage');
   wireEvents();
   wireScrollReveal();
   loadAll();
