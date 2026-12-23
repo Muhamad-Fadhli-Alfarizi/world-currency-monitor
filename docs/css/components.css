@@ -231,15 +231,15 @@
 }
 
 .chip[aria-pressed="true"] {
-  background: var(--raw-pine-600);
-  color: var(--raw-alabaster);
-  border-color: var(--raw-pine-600);
+  background: var(--raw-ocean);
+  color: #FFFFFF;
+  border-color: var(--raw-ocean);
 }
 
 html[data-theme="dark"] .chip[aria-pressed="true"] {
-  background: #173B35;
-  color: #8FE0D1;
-  border-color: rgba(85, 186, 169, 0.45);
+  background: rgba(0, 64, 128, 0.45);
+  color: var(--raw-clay-300);
+  border-color: rgba(196, 156, 72, 0.52);
 }
 
 .chip__dot {
@@ -315,6 +315,8 @@ html[data-theme="dark"] .chip[aria-pressed="true"] {
   background: var(--nav-bg);
   backdrop-filter: blur(12px) saturate(130%);
   -webkit-backdrop-filter: blur(12px) saturate(130%);
+  border-top: 2px solid transparent;
+  border-image: var(--gold-line) 1 0 0 0;
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -340,6 +342,7 @@ html[data-theme="dark"] .chip[aria-pressed="true"] {
   border-radius: 9px;
   background: var(--brand-mark-bg);
   color: var(--brand-mark-fg);
+  border: 1px solid rgba(196, 156, 72, 0.55);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2357,15 +2360,15 @@ button.kpi-card:hover {
 }
 
 .model-chip[aria-pressed="true"] {
-  background: var(--raw-pine-600);
-  color: var(--raw-alabaster);
-  border-color: var(--raw-pine-600);
+  background: var(--raw-ocean);
+  color: #FFFFFF;
+  border-color: var(--raw-ocean);
 }
 
 html[data-theme="dark"] .model-chip[aria-pressed="true"] {
-  background: #173B35;
-  color: #8FE0D1;
-  border-color: rgba(85, 186, 169, 0.48);
+  background: rgba(0, 64, 128, 0.48);
+  color: var(--raw-clay-300);
+  border-color: rgba(196, 156, 72, 0.52);
 }
 
 .model-chip__star {
@@ -2374,7 +2377,7 @@ html[data-theme="dark"] .model-chip[aria-pressed="true"] {
 }
 
 .model-chip[aria-pressed="true"] .model-chip__star {
-  color: var(--raw-ochre-300);
+  color: var(--raw-clay-300);
 }
 
 .model-chip__mape {
@@ -2858,6 +2861,8 @@ body.is-entering-dashboard #kpi-section {
   align-items: center;
   justify-content: space-between;
   padding: 0 clamp(16px, 3vw, 40px);
+  border-top: 2px solid transparent;
+  border-image: var(--gold-line) 1 0 0 0;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--nav-bg);
   backdrop-filter: blur(14px);
@@ -2954,7 +2959,7 @@ body.is-entering-dashboard #kpi-section {
   font-weight: 700;
   letter-spacing: -0.01em;
   border: 1px solid var(--accent-border);
-  box-shadow: 0 12px 30px -10px rgba(20, 83, 75, 0.58);
+  box-shadow: 0 12px 30px -10px rgba(0, 64, 128, 0.52);
   cursor: pointer;
   transition: transform var(--dur-fast) var(--ease-calm), background-color var(--dur-fast) var(--ease-calm), box-shadow var(--dur-fast) var(--ease-calm);
 }
@@ -2962,7 +2967,7 @@ body.is-entering-dashboard #kpi-section {
 .cover-cta:hover {
   background: var(--accent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 16px 36px -10px rgba(20, 83, 75, 0.72);
+  box-shadow: 0 16px 36px -10px rgba(196, 156, 72, 0.45);
 }
 
 .cover-cta:active {
