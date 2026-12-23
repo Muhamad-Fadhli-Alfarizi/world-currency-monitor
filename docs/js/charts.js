@@ -4,7 +4,7 @@
  * for instantaneous Light/Dark theme synchronization and publication-grade typography.
  */
 
-import { fmtNum, fmtShortDate } from './data.js?v=9';
+import { fmtNum, fmtShortDate } from './data.js?v=10';
 
 /**
  * Exports any high-DPI chart container canvas as a crisp, theme-matched PNG file.

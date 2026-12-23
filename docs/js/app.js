@@ -21,9 +21,9 @@ import {
   resolveActiveModelView,
   convertDetailToBase,
   invertDetailQuote
-} from './data.js?v=9';
-import { createEditorialGlobe } from './globe.js?v=9';
-import { createForecastChart, createControlChart, createComparisonChart, createCoverageChart, exportChartPng } from './charts.js?v=9';
+} from './data.js?v=10';
+import { createEditorialGlobe } from './globe.js?v=10';
+import { createForecastChart, createControlChart, createComparisonChart, createCoverageChart, exportChartPng } from './charts.js?v=10';
 import {
   el,
   renderKpisAndBriefing,
@@ -35,7 +35,7 @@ import {
   renderSimulator,
   renderTables,
   renderComparisonUI
-} from './ui.js?v=9';
+} from './ui.js?v=10';
 import { icon } from './icons.js';
 
 const THEME_KEY = 'currency-monitor-theme';
@@ -61,7 +61,8 @@ const state = {
   activeView: null,
   compareCodes: ['IDR', 'MYR', 'SGD', 'JPY'],
   compareWindow: '180',
-  guided: true,
+  coverOpen: true,
+  guided: false,
   filter: 'all',
   region: 'all',
   sort: 'severity',
@@ -95,12 +96,41 @@ function hydrateIcons() {
 }
 
 function updateThemeButton() {
-  const btn = el('theme-toggle');
-  if (!btn) return;
   const dark = isDark();
-  btn.innerHTML = icon(dark ? 'sun' : 'moon', 16);
-  btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-  btn.setAttribute('title', dark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+  ['theme-toggle', 'cover-theme-toggle'].forEach((id) => {
+    const btn = el(id);
+    if (!btn) return;
+    btn.innerHTML = icon(dark ? 'sun' : 'moon', 16);
+    btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    btn.setAttribute('title', dark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+  });
+}
+
+function enterDashboard(targetCode = null, filterMode = null) {
+  state.coverOpen = false;
+  document.body.classList.remove('is-cover-open');
+  const cov = el('observatory-cover');
+  if (cov) cov.classList.add('is-hidden');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (filterMode) setStatusFilter(filterMode);
+  if (targetCode) {
+    selectCurrency(targetCode, false, false);
+  }
+  requestAnimationFrame(() => {
+    if (state.fcChart) state.fcChart.redraw();
+    if (state.spcChart) state.spcChart.redraw();
+    if (state.cmpChart) state.cmpChart.redraw();
+    if (state.covChart) state.covChart.redraw();
+  });
+}
+
+function openCover() {
+  state.coverOpen = true;
+  document.body.classList.add('is-cover-open');
+  const cov = el('observatory-cover');
+  if (cov) cov.classList.remove('is-hidden');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (state.globe) state.globe.resize();
 }
 
 function applyTheme(dark, persist = false) {
@@ -120,19 +150,7 @@ function applyTheme(dark, persist = false) {
 }
 
 function updateGlobeHud(code, pauseSpin = false) {
-  const geo = state.globe ? state.globe.focusCurrency(code, pauseSpin) : getGeoInfo(code);
-  const curr = state.enriched.find((c) => c.code === code);
-  el('globe-hud-pair').textContent = code;
-  if (geo) {
-    el('globe-hud-loc').textContent = `${geo.country} (${geo.city})`;
-    el('globe-hud-coords').textContent = `${geo.coordStr} · Hover any country to inspect`;
-  }
-  const pill = el('globe-hud-status-pill');
-  if (curr && pill) {
-    const sm = statusMeta(curr.spc_status, curr.regime);
-    pill.className = `status-badge ${sm.badgeClass}`;
-    pill.innerHTML = `<span class="status-badge__glyph" aria-hidden="true">${sm.glyph}</span>${sm.label}`;
-  }
+  if (state.globe) state.globe.focusCurrency(code, pauseSpin);
   const spinBtn = el('globe-spin-btn');
   if (spinBtn && state.globe) {
     spinBtn.setAttribute('aria-pressed', String(state.globe.getAutoSpin()));
@@ -351,7 +369,23 @@ function wireEvents() {
     el('scroll-progress').style.width = `${pct}%`;
   }, { passive: true });
 
-  el('theme-toggle').addEventListener('click', () => applyTheme(!isDark(), true));
+  const tBtn = el('theme-toggle');
+  if (tBtn) tBtn.addEventListener('click', () => applyTheme(!isDark(), true));
+  const ctBtn = el('cover-theme-toggle');
+  if (ctBtn) ctBtn.addEventListener('click', () => applyTheme(!isDark(), true));
+
+  // Cover Entry & Return Controls
+  const enterBtn = el('enter-dashboard-btn');
+  if (enterBtn) enterBtn.addEventListener('click', () => enterDashboard());
+  const openCoverBtn = el('open-cover-btn');
+  if (openCoverBtn) openCoverBtn.addEventListener('click', () => openCover());
+  const coverAlertBtn = el('cover-top-alert-btn');
+  if (coverAlertBtn) {
+    coverAlertBtn.addEventListener('click', () => {
+      const top = [...state.enriched].filter((c) => c.regime === 'active').sort((a, b) => Math.abs(b.latest_z) - Math.abs(a.latest_z))[0];
+      enterDashboard(top ? top.code : null, 'ooc');
+    });
+  }
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
   mq.addEventListener('change', (e) => {
     try { if (!localStorage.getItem(THEME_KEY)) applyTheme(e.matches, false); } catch (_) {}
@@ -431,9 +465,10 @@ function wireEvents() {
   el('sort-select').addEventListener('change', (e) => { state.sort = e.target.value; renderExplorerList(state); });
 
   document.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => setStatusFilter(b.dataset.filter)));
-  el('kpi-btn-ooc').addEventListener('click', () => { setStatusFilter('ooc'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
-  el('mini-btn-ooc').addEventListener('click', () => { setStatusFilter('fdr'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
-  el('kpi-btn-watch').addEventListener('click', () => { setStatusFilter('active'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
+  const kpiOoc = el('kpi-btn-ooc');
+  if (kpiOoc) kpiOoc.addEventListener('click', () => { setStatusFilter('ooc'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
+  const kpiMood = el('kpi-btn-mood');
+  if (kpiMood) kpiMood.addEventListener('click', () => { setStatusFilter('fdr'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
 
   // Watchlist star button on Spotlight + Quote Direction Invert toggle
   const selStar = el('sel-star-btn');
@@ -499,22 +534,22 @@ function wireEvents() {
     });
   });
 
-  el('globe-refocus-btn').addEventListener('click', () => updateGlobeHud(state.selectedCode, false));
-  el('globe-spin-btn').addEventListener('click', () => {
-    if (!state.globe) return;
-    const next = !state.globe.getAutoSpin();
-    state.globe.setAutoSpin(next);
-    el('globe-spin-btn').setAttribute('aria-pressed', String(next));
-  });
+  const refBtn = el('globe-refocus-btn');
+  if (refBtn) refBtn.addEventListener('click', () => updateGlobeHud(state.selectedCode, false));
+  const spinBtn = el('globe-spin-btn');
+  if (spinBtn) {
+    spinBtn.addEventListener('click', () => {
+      if (!state.globe) return;
+      const next = !state.globe.getAutoSpin();
+      state.globe.setAutoSpin(next);
+      spinBtn.setAttribute('aria-pressed', String(next));
+    });
+  }
 
   document.querySelectorAll('.hero-coin').forEach((btn) => btn.addEventListener('click', () => selectCurrency(btn.dataset.quickCode, false, false)));
   el('currency-ticker').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-ticker-code]');
     if (btn) selectCurrency(btn.dataset.tickerCode, true, false);
-  });
-  el('btn-jump-top-alert').addEventListener('click', () => {
-    const top = [...state.enriched].filter((c) => c.regime === 'active').sort((a, b) => Math.abs(b.latest_z) - Math.abs(a.latest_z))[0];
-    if (top) { setStatusFilter('ooc'); selectCurrency(top.code, true, false); }
   });
 
   const wl = el('watchlist-body');
@@ -610,7 +645,10 @@ function wireEvents() {
   const activateTab = (t) => {
     state.activeTab = t;
     tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-    ['ooc', 'diag', 'backtest', 'forecast-tbl', 'method'].forEach((p) => el(`panel-${p}`).classList.toggle('is-hidden', p !== t));
+    ['ooc', 'diag', 'backtest', 'forecast-tbl'].forEach((p) => {
+      const node = el(`panel-${p}`);
+      if (node) node.classList.toggle('is-hidden', p !== t);
+    });
     if (t === 'backtest' && state.covChart) {
       requestAnimationFrame(() => state.covChart.redraw());
     }
@@ -705,7 +743,13 @@ async function loadAll() {
 
     if (!state.globe) {
       state.globe = createEditorialGlobe('currency-globe-canvas', {
-        onSelectCurrency: (code, scrollToDesk) => selectCurrency(code, Boolean(scrollToDesk), false)
+        onSelectCurrency: (code, openDesk) => {
+          if (openDesk && state.coverOpen) {
+            enterDashboard(code);
+          } else {
+            selectCurrency(code, Boolean(openDesk), false);
+          }
+        }
       });
     }
     if (state.globe) state.globe.setCurrencies(data.currencies);
@@ -720,7 +764,8 @@ async function loadAll() {
   } catch (err) {
     console.error('Bootstrap error:', err);
     if (errGlobal) errGlobal.classList.remove('is-hidden');
-    el('global-pulse-narrative').textContent = 'Unable to load daily currency data right now.';
+    const cMood = el('cover-stat-mood');
+    if (cMood) cMood.textContent = 'Offline';
   }
 }
 

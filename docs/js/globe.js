@@ -19,7 +19,7 @@ import {
   spcBucket,
   statusMeta,
   plainStatusSentence
-} from './data.js?v=9';
+} from './data.js?v=10';
 
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
 const TOPO_URL = 'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js';
@@ -260,18 +260,18 @@ export function createEditorialGlobe(containerId, options = {}) {
       <div class="globe-tooltip__sub">${c.name} (${c.code}) · ${g[4]}</div>
       <div class="globe-tooltip__grid mono">
         <div>
-          <div class="globe-tooltip__k">Rate / 1 USD</div>
+          <div class="globe-tooltip__k">Rate (per 1 USD)</div>
           <div class="globe-tooltip__v">${fmtNum(c.spot, Math.min(c.digits, 4))}</div>
         </div>
         <div>
-          <div class="globe-tooltip__k">1d · 30d Outlook</div>
+          <div class="globe-tooltip__k">Today · 30d Outlook</div>
           <div class="globe-tooltip__v"><span class="${chgCls}">${fmtPct(c.chg_1d_pct)}</span> · ${fmtPct(c.fc_30d_delta_pct)}</div>
         </div>
       </div>
       <div class="globe-tooltip__note">${plainStatusSentence(c)}</div>
       ${interactive
-        ? `<button type="button" class="globe-tooltip__cta" data-open-code="${c.code}">Open full charts →</button>`
-        : `<div class="globe-tooltip__cta">Click country to explore →</div>`}
+        ? `<button type="button" class="globe-tooltip__cta" data-open-code="${c.code}">Open in dashboard →</button>`
+        : `<div class="globe-tooltip__cta">Click country to open in dashboard →</div>`}
     `;
     tooltip.classList.add('is-visible');
 
@@ -1070,7 +1070,7 @@ export function createEditorialGlobe(containerId, options = {}) {
   ['pointermove', 'pointerdown', 'keydown', 'scroll'].forEach((ev) => {
     window.addEventListener(ev, triggerBootAssets, { passive: true, once: true });
   });
-  const scheduleIdleBoot = () => setTimeout(triggerBootAssets, 4500);
+  const scheduleIdleBoot = () => setTimeout(triggerBootAssets, 120);
   if (document.readyState === 'complete') scheduleIdleBoot();
   else window.addEventListener('load', scheduleIdleBoot, { once: true });
 
@@ -1132,6 +1132,20 @@ export function createEditorialGlobe(containerId, options = {}) {
         }
         drawWorldTexture();
         buildArc(state.selectedCode);
+      });
+    },
+    resize() {
+      requestAnimationFrame(() => {
+        if (renderer && camera) {
+          const w = container.clientWidth;
+          const h = container.clientHeight;
+          if (w && h) {
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+            renderOneFrame();
+          }
+        }
       });
     },
     getGeo(code) {

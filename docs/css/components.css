@@ -2653,3 +2653,292 @@ html[data-theme="dark"] .model-chip[aria-pressed="true"] {
   margin-right: 4px;
   vertical-align: middle;
 }
+
+/* ==========================================================================
+   13. FUTURISTIC ORBITAL COVER SCREEN (100dvh Entry Experience)
+   ========================================================================== */
+body.is-cover-open {
+  overflow-x: hidden;
+}
+
+body.is-cover-open .site-header,
+body.is-cover-open #main-content,
+body.is-cover-open .site-footer,
+body.is-cover-open #scroll-progress {
+  display: none !important;
+}
+
+.cover-screen {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 78% 58% at 50% 82%, var(--accent-soft) 0%, transparent 72%),
+    var(--bg-canvas);
+  transition: opacity 0.36s var(--ease-calm), transform 0.36s var(--ease-calm);
+}
+
+.cover-screen.is-hidden {
+  display: none !important;
+}
+
+/* Subtle futuristic precision grid lines (ultra-faint, zero noise) */
+.cover-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+  background-size: 64px 64px;
+  opacity: 0.24;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 10%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 10%, transparent 80%);
+}
+
+.cover-topbar {
+  position: relative;
+  z-index: 10;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(16px, 3vw, 40px);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--nav-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.cover-topbar__left,
+.cover-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cover-center {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: clamp(0.85rem, 2.1vh, 1.45rem) clamp(16px, 3vw, 32px) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.68rem;
+}
+
+.cover-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.28rem 0.8rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-border);
+  background: var(--bg-surface);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.cover-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 5vw, 3.85rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--text-primary);
+  text-wrap: balance;
+  margin: 0;
+}
+
+.cover-subtitle {
+  max-width: 660px;
+  font-size: clamp(0.9rem, 1.4vw, 1.02rem);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.cover-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.35rem;
+}
+
+.cover-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.78rem 1.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-strong);
+  color: var(--accent-on);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  border: 1px solid var(--accent-border);
+  box-shadow: 0 10px 28px -10px rgba(20, 83, 75, 0.55);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-calm), background-color var(--dur-fast) var(--ease-calm), box-shadow var(--dur-fast) var(--ease-calm);
+}
+
+.cover-cta:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px -10px rgba(20, 83, 75, 0.68);
+}
+
+.cover-cta:active {
+  transform: translateY(0);
+}
+
+.cover-telemetry {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.2rem;
+  padding: 0.42rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.cover-telemetry strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.cover-telemetry__sep {
+  opacity: 0.35;
+}
+
+/* Bottom-Center Interactive 3D Globe Showcase */
+.cover-globe-area {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 960px;
+  margin: auto auto 0;
+  padding: 0.5rem clamp(12px, 3vw, 28px) clamp(14px, 2.4vh, 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cover-globe-frame {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  height: clamp(310px, 46dvh, 468px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Subtle futuristic orbital rings around the bottom-center globe */
+.cover-orbital-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.42;
+}
+
+.cover-globe-frame #currency-globe-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  z-index: 2;
+  cursor: grab;
+}
+
+.cover-globe-frame #currency-globe-canvas:active {
+  cursor: grabbing;
+}
+
+.cover-dock {
+  position: relative;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.9rem;
+  margin-top: 0.35rem;
+  padding: 0.48rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--tooltip-bg);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-sm);
+}
+
+.cover-dock__hint {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  padding-left: 0.45rem;
+  border-left: 1px solid var(--border-subtle);
+}
+
+/* Streamlined 4-Card KPI Grid inside Full Dashboard */
+.kpi-grid--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 960px) {
+  .kpi-grid--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .cover-globe-frame {
+    height: clamp(285px, 43dvh, 380px);
+  }
+  .cover-telemetry {
+    gap: 0.35rem 0.9rem;
+  }
+  .cover-telemetry__sep {
+    display: none;
+  }
+  .cover-dock {
+    border-radius: var(--radius-lg);
+    padding: 0.5rem 0.65rem;
+  }
+  .cover-dock__hint {
+    border-left: none;
+    padding-left: 0;
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (max-width: 479px) {
+  #open-cover-btn {
+    padding: 0.35rem 0.55rem;
+  }
+  #open-cover-btn > span:last-child {
+    display: none;
+  }
+}

@@ -573,15 +573,15 @@ export function statusMeta(status, regime) {
     return { key: 'fixed', glyph: '■', label: 'Fixed Rate', short: 'Fixed', badgeClass: 'status-badge--fixed', dotClass: 'chip__dot--fixed' };
   }
   if (status === 'Action (±3σ)') {
-    return { key: 'crit', glyph: '▲', label: 'Critical (±3σ)', short: 'Critical', badgeClass: 'status-badge--crit', dotClass: 'chip__dot--crit' };
+    return { key: 'crit', glyph: '▲', label: 'Critical Alert', short: 'Critical', badgeClass: 'status-badge--crit', dotClass: 'chip__dot--crit' };
   }
   if (status === 'Warning (±2σ)') {
-    return { key: 'warn', glyph: '◆', label: 'Warning (±2σ)', short: 'Warning', badgeClass: 'status-badge--warn', dotClass: 'chip__dot--warn' };
+    return { key: 'warn', glyph: '◆', label: 'Warning', short: 'Warning', badgeClass: 'status-badge--warn', dotClass: 'chip__dot--warn' };
   }
   if (status === 'Watch (5d)') {
-    return { key: 'warn', glyph: '◇', label: '5-Day Watch', short: 'Watch', badgeClass: 'status-badge--warn', dotClass: 'chip__dot--warn' };
+    return { key: 'warn', glyph: '◇', label: 'Watchlist Alert', short: 'Watch', badgeClass: 'status-badge--warn', dotClass: 'chip__dot--warn' };
   }
-  return { key: 'safe', glyph: '●', label: 'Safe Zone', short: 'Safe', badgeClass: 'status-badge--safe', dotClass: 'chip__dot--safe' };
+  return { key: 'safe', glyph: '●', label: 'Safe', short: 'Safe', badgeClass: 'status-badge--safe', dotClass: 'chip__dot--safe' };
 }
 
 export function severityRank(c) {
@@ -607,78 +607,53 @@ export function plainStatusSentence(c) {
   return `Stable inside safe bounds today; ${outlook}.`;
 }
 
-/* ---------- Plain-English Editorial Narratives ---------- */
+/* ---------- Clean Plain-English Summaries (Zero Jargon Clutter) ---------- */
 export function buildNarratives(d, geo, activeView = null, baseCurrency = 'USD') {
   const country = geo ? geo.country : d.name;
   const baseInfo = BASE_CURRENCIES[baseCurrency] || BASE_CURRENCIES.USD;
   const fcUse = activeView ? activeView.fc : d.forecast;
-  const modelLabel = activeView ? activeView.label : d.model.label;
   const fcEnd = fcUse.point[fcUse.point.length - 1];
   const fcLo95 = fcUse.lo95[fcUse.lo95.length - 1];
   const fcHi95 = fcUse.hi95[fcUse.hi95.length - 1];
   const fcDelta = ((fcEnd - d.spot) / d.spot) * 100;
-  const fcDateEnd = d.forecast.dates[d.forecast.dates.length - 1];
-  const events = d.spc.events || [];
+  const fcDateEnd = fmtShortDate(d.forecast.dates[d.forecast.dates.length - 1]);
   const zNow = d.spc.latest_z;
+  const unitTxt = d.inverted ? `${baseInfo.code} per 1 ${d.code}` : `per ${baseInfo.name}`;
 
   let execStory = '';
   if (d.regime === 'pegged') {
-    execStory = `${country}'s currency (${d.name}) maintains a fixed or tightly pegged rate near ${fmtNum(d.spot, d.digits)} per ${baseInfo.name}. Because daily swings against the US Dollar are essentially zero, shock alerts are paused to prevent meaningless alarms.`;
+    execStory = `${country}'s currency (${d.name}) uses a fixed exchange rate near ${fmtNum(d.spot, d.digits)} ${unitTxt}. Because it stays tightly anchored, alerts are paused.`;
   } else {
     const dirPhrase = fcDelta > 0.25
-      ? `weaken gradually by ${fcDelta.toFixed(2)}%`
+      ? `move up ${fcDelta.toFixed(2)}%`
       : fcDelta < -0.25
-        ? `strengthen gradually by ${Math.abs(fcDelta).toFixed(2)}%`
-        : `stay largely steady (${fmtPct(fcDelta)})`;
-    const stabilityPhrase = Math.abs(zNow) > 3
-      ? `Today's rate jumped sharply (${zNow >= 0 ? '+' : ''}${zNow.toFixed(2)}σ), crossing the ±3σ critical line — signaling an extraordinary external shock.`
-      : Math.abs(zNow) > 2
-        ? `Today triggered a ±2σ early warning (${zNow >= 0 ? '+' : ''}${zNow.toFixed(2)}σ), signaling stronger-than-usual movement worth watching.`
-        : `Today's movement sits comfortably inside the safe zone (${zNow >= 0 ? '+' : ''}${zNow.toFixed(2)}σ), with ${events.length} unusual shock(s) recorded across the past 2 years.`;
-    execStory = `Using ${modelLabel}, over the next 30 trading days (through ${fcDateEnd}) the ${d.name} is projected to ${dirPhrase} toward ${fmtNum(fcEnd, d.digits)} per ${baseInfo.name}, with a 95% plausible corridor between ${fmtNum(fcLo95, d.digits)} and ${fmtNum(fcHi95, d.digits)}. ${stabilityPhrase}`;
+        ? `move down ${Math.abs(fcDelta).toFixed(2)}%`
+        : `stay roughly steady (${fmtPct(fcDelta)})`;
+    const stabilityPhrase = Math.abs(zNow) > (d.spc.fattail_crit || 3)
+      ? `Today's jump (${zNow >= 0 ? '+' : ''}${zNow.toFixed(1)}σ) crossed the critical alert line — signaling a rare external shock.`
+      : Math.abs(zNow) > (d.spc.fattail_warn || 2)
+        ? `Today's move (${zNow >= 0 ? '+' : ''}${zNow.toFixed(1)}σ) crossed the early warning line — worth watching closely.`
+        : `Today's movement is calm and sits comfortably inside its normal daily range.`;
+    execStory = `Over the next 30 trading days (to ${fcDateEnd}), the ${d.name} is projected to ${dirPhrase} toward ${fmtNum(fcEnd, d.digits)} ${unitTxt} (likely range: ${fmtNum(fcLo95, d.digits)} – ${fmtNum(fcHi95, d.digits)}). ${stabilityPhrase}`;
   }
 
-  const hasDrift = modelLabel.includes('Drift');
-  const isGarch = Boolean(d.model.garch_used);
   const explainFc = d.regime === 'pegged'
-    ? `Because this currency is pegged to the US Dollar, its USD-quoted uncertainty bands stay flat (cross-rate views reflect ${baseInfo.code}/USD movement).`
-    : `The dashed ochre curve shows today's ${modelLabel} projection${hasDrift ? ', incorporating a steady daily drift' : ''}. ${
-      isGarch
-        ? `Because 2-year data revealed volatility clustering or heavy tails, volatility-aware bands adapt using Student-t GARCH/GJR-GARCH variance (df = ${d.model.garch?.df_student ?? '—'}).`
-        : 'The shaded 80% and 95% ribbons widen naturally as uncertainty accumulates across longer horizons.'
-    } Use Model Studio above to compare or combine models, or toggle "Baseline" to overlay a Random Walk.`;
-
-  const aewmaTxt = d.spc.aewma_alert
-    ? ` Capizzi–Masarotto AEWMA is actively flagging a regime shift (At = ${d.spc.aewma_latest >= 0 ? '+' : ''}${d.spc.aewma_latest} vs ±${d.spc.aewma_ucl}, adaptive weight wt = ${d.spc.aewma_weight}).`
-    : ` Capizzi–Masarotto AEWMA sits inside normal bounds (At = ${d.spc.aewma_latest >= 0 ? '+' : ''}${d.spc.aewma_latest} vs ±${d.spc.aewma_ucl}, wt = ${d.spc.aewma_weight}).`;
+    ? 'Fixed-rate currency: the projected line remains flat.'
+    : 'The dashed line shows the 30-day forecast, and the shaded bands show the 80% (inner) and 95% (outer) plausible range. Switch models or toggle "Calibrated" bands above to compare.';
 
   const explainSpc = d.regime === 'pegged'
-    ? 'No residual surprises are charted because this currency does not float freely against the US Dollar.'
-    : `${isGarch ? 'Residuals are dynamically standardized by daily GARCH(1,1)-t volatility (εt / σ̂t) so alarms reflect true surprises relative to current market conditions.' : 'Each point plots the pure daily surprise left after removing predictable momentum.'} Across the 2-year window, ${events.length} recent ${events.length === 1 ? 'day' : 'days'} breached ±2σ (${d.spc.ooc_3s_count} total ±3σ shocks).${aewmaTxt} Switch between "I-Chart (σ)", "EWMA", "AEWMA", and "Volatility (%)" above.`;
-
-  const lm = d.model.long_memory || {};
-  const lmText = lm.sig_vol
-    ? ` Long-memory screening detected significant volatility persistence (GPH d = ${lm.d_vol} on |returns|), which GARCH(1,1)-t / GJR-GARCH captures dynamically.`
-    : ` Long-memory screening found no persistent return memory (GPH d = ${lm.d_ret ?? '—'} on returns, ${lm.d_vol ?? '—'} on |returns|).`;
+    ? 'Daily shock tracking is paused for fixed-rate currencies.'
+    : 'Points inside the middle band represent normal daily noise. Points outside the amber or red lines signal unusual market shocks; switch to Shift (CUSUM), Trend (EWMA), or Adaptive (AEWMA) to spot slower multi-day drifts.';
 
   const explainDiag = d.regime === 'pegged'
-    ? 'Quality checks are bypassed because this currency operates under a fixed/pegged exchange-rate regime.'
-    : `<strong>Model Health Verdict (${d.diagnostics.pass_count}/3 checks passed):</strong> ` +
-      (isGarch
-        ? `Upgraded to <strong>ARIMA–GARCH(1,1) Student-t</strong> (ARCH-LM p improved from ${d.diagnostics.arch_p_before ?? '—'} → ${d.diagnostics.arch_p ?? '—'}). `
-        : '') +
-      (d.diagnostics.white_noise_pass
-        ? `Residuals behave like clean white noise (Box–Ljung p = ${d.diagnostics.box_ljung_p} ≥ 0.05), confirming control-chart limits are statistically reliable.`
-        : `Box–Ljung notes minor residual correlation (p = ${d.diagnostics.box_ljung_p} < 0.05), so signals should be read with extra care.`) +
-      lmText;
+    ? 'Statistical checks are paused for fixed-rate currencies.'
+    : `<strong>Model Health (${d.diagnostics.pass_count}/3 checks passed):</strong> ${d.diagnostics.white_noise_pass ? 'Residuals show no leftover pattern, confirming alert thresholds are well-calibrated.' : 'Mild short-term correlation remains in residuals; read warnings with extra context.'}`;
 
   const bt = d.backtest;
-  const selMape1d = activeView ? activeView.mape1d : (bt.selected_mape ?? bt.arima_mape);
-  const selMape30d = activeView ? activeView.mape30d : (bt.mape_30d_sel ?? bt.mape_30d_arima);
-  const dmVerdict = bt.baseline_verdict || (bt.dm_beats_baseline ? 'Beats Baseline (DM p < 0.05)' : 'Equivalent to Baseline');
+  const dmOk = Boolean(bt.dm_beats_baseline);
   const explainBt = d.regime === 'pegged'
-    ? 'Historical prediction error is effectively zero under a fixed-rate regime.'
-    : `<strong>${bt.cv_mode || '60-Origin Rolling CV'} &amp; Diebold–Mariano Gate:</strong> Evaluated strictly out-of-sample across horizons 1/5/10/20/30d, <strong>${modelLabel}</strong> achieved <strong>${selMape1d}%</strong> 1d MAPE, <strong>${selMape30d ?? '—'}%</strong> 30d MAPE, and <strong>MASE ${bt.selected_mase ?? '—'}</strong>. Verdict vs Random Walk &amp; Drift: <strong>${dmVerdict}</strong> (DM p vs Naive = ${bt.dm_h1_naive_p ?? '—'}, vs Drift = ${bt.dm_h1_drift_p ?? '—'}).`;
+    ? 'Forecast error is near zero under a fixed exchange rate.'
+    : `Tested across <strong>${bt.n_origins || 60} historical forecast windows</strong> (1 to 30 days ahead). Verdict vs simple market baseline: <strong>${dmOk ? 'Statistically beats baseline' : 'Tracks market baseline (typical for efficient currencies)'}</strong>.`;
 
   return { execStory, explainFc, explainSpc, explainDiag, explainBt };
 }
