@@ -229,6 +229,159 @@ export async function fetchCurrencyDetail(code) {
   return json;
 }
 
+export async function fetchAuditLog() {
+  try {
+    const resp = await fetch('data/audit_log.json', { cache: 'no-cache' });
+    if (!resp.ok) return null;
+    return resp.json();
+  } catch (_) {
+    return null;
+  }
+}
+
+export const BASE_CURRENCIES = {
+  USD: { code: 'USD', symbol: '$', name: 'US Dollar' },
+  EUR: { code: 'EUR', symbol: '€', name: 'Euro' },
+  IDR: { code: 'IDR', symbol: 'Rp', name: 'Indonesian Rupiah' },
+  JPY: { code: 'JPY', symbol: '¥', name: 'Japanese Yen' },
+  GBP: { code: 'GBP', symbol: '£', name: 'British Pound' }
+};
+
+export const MODEL_ORDER = ['arima', 'garch', 'gjr_garch', 'ets', 'theta'];
+
+/**
+ * Combines 1 or more selected models (equal-weight blend) and computes exact
+ * 30-day out-of-sample 1-day MAPE, 30-day MAPE, RMSE, and 30-day forward forecast.
+ */
+export function resolveActiveModelView(detail, activeModelIds) {
+  if (!detail || !detail.models) return null;
+  const availableIds = MODEL_ORDER.filter((id) => detail.models[id] && detail.models[id].available !== false);
+  let ids = (activeModelIds || []).filter((id) => availableIds.includes(id));
+  if (!ids.length) {
+    const rec = detail.recommended_model;
+    ids = availableIds.includes(rec) ? [rec] : [availableIds[0] || 'arima'];
+  }
+
+  const mods = ids.map((id) => detail.models[id]);
+  const k = mods.length;
+  const avgArr = (getter) => {
+    const first = getter(mods[0]);
+    if (!Array.isArray(first)) return [];
+    return first.map((_, i) => mods.reduce((acc, m) => acc + Number(getter(m)[i] || 0), 0) / k);
+  };
+
+  const fc = {
+    point: avgArr((m) => m.fc.point),
+    lo80:  avgArr((m) => m.fc.lo80),
+    hi80:  avgArr((m) => m.fc.hi80),
+    lo95:  avgArr((m) => m.fc.lo95),
+    hi95:  avgArr((m) => m.fc.hi95)
+  };
+
+  let mape1d = mods[0].mape_1d;
+  let mape30d = mods[0].mape_30d;
+  let rmse1d = mods[0].rmse_1d;
+
+  if (k > 1 && Array.isArray(detail.oos_actual_30d) && detail.oos_actual_30d.length) {
+    const act = detail.oos_actual_30d;
+    const p1 = avgArr((m) => m.oos_pred_1d);
+    const p30 = avgArr((m) => m.oos_pred_30d);
+    let s1 = 0, s30 = 0, sq = 0;
+    const n = Math.min(act.length, p1.length);
+    for (let i = 0; i < n; i++) {
+      const a = Number(act[i]);
+      if (!a) continue;
+      s1 += Math.abs((a - p1[i]) / a);
+      s30 += Math.abs((a - p30[i]) / a);
+      sq += Math.pow(a - p1[i], 2);
+    }
+    mape1d = Number(((s1 / Math.max(1, n)) * 100).toFixed(4));
+    mape30d = Number(((s30 / Math.max(1, n)) * 100).toFixed(3));
+    rmse1d = Number(Math.sqrt(sq / Math.max(1, n)).toFixed(detail.digits >= 4 ? 5 : 3));
+  }
+
+  const label = k === 1
+    ? mods[0].label
+    : `Combined (${mods.map((m) => m.short_name).join(' + ')})`;
+  const shortLabel = k === 1
+    ? mods[0].name
+    : `Blend: ${mods.map((m) => m.short_name).join(' + ')}`;
+
+  return {
+    ids,
+    isCombined: k > 1,
+    isRecommended: k === 1 && ids[0] === detail.recommended_model,
+    label,
+    shortLabel,
+    mape1d,
+    mape30d,
+    rmse1d,
+    fc
+  };
+}
+
+/**
+ * Triangulates currency rates & forecast into a chosen base currency (USD, EUR, IDR, JPY, GBP).
+ */
+export function convertDetailToBase(detail, baseCode, baseDetail) {
+  if (!detail || baseCode === 'USD' || !baseDetail) return { detail, scale: 1, baseCode: 'USD' };
+  const bSpot = Number(baseDetail.spot) || 1;
+  const isSelf = detail.code === baseCode;
+  const divArr = (arr, refArr) => arr.map((v, i) => {
+    if (isSelf) return 1;
+    const denom = Number(refArr[i]) || bSpot;
+    return v / denom;
+  });
+
+  const baseHist = baseDetail.series.actual;
+  const baseFc = baseDetail.forecast.point;
+  const spotCross = isSelf ? 1 : (detail.spot / bSpot);
+  const digits = spotCross >= 1000 ? 2 : spotCross >= 10 ? 4 : spotCross >= 0.1 ? 5 : 6;
+
+  // Build converted forecast for every model in detail.models
+  const convModels = {};
+  if (detail.models) {
+    for (const [id, m] of Object.entries(detail.models)) {
+      convModels[id] = {
+        ...m,
+        fc: {
+          point: divArr(m.fc.point, baseFc),
+          lo80:  divArr(m.fc.lo80, baseFc),
+          hi80:  divArr(m.fc.hi80, baseFc),
+          lo95:  divArr(m.fc.lo95, baseFc),
+          hi95:  divArr(m.fc.hi95, baseFc)
+        }
+      };
+    }
+  }
+
+  return {
+    baseCode,
+    scale: 1 / bSpot,
+    detail: {
+      ...detail,
+      base: baseCode,
+      digits,
+      spot: spotCross,
+      models: convModels,
+      series: {
+        ...detail.series,
+        actual: divArr(detail.series.actual, baseHist),
+        fitted: divArr(detail.series.fitted, baseHist)
+      },
+      forecast: {
+        ...detail.forecast,
+        point: divArr(detail.forecast.point, baseFc),
+        lo80:  divArr(detail.forecast.lo80, baseFc),
+        hi80:  divArr(detail.forecast.hi80, baseFc),
+        lo95:  divArr(detail.forecast.lo95, baseFc),
+        hi95:  divArr(detail.forecast.hi95, baseFc),
+        rw_drift: divArr(detail.forecast.rw_drift, baseFc)
+      }
+    }
+  };
+}
+
 export function enrichCurrencies(currencies) {
   return currencies.map((c) => {
     const g = CURRENCY_GEO[c.code];
@@ -346,21 +499,22 @@ export function plainStatusSentence(c) {
 }
 
 /* ---------- Plain-English Editorial Narratives ---------- */
-export function buildNarratives(d, geo) {
+export function buildNarratives(d, geo, activeView = null, baseCurrency = 'USD') {
   const country = geo ? geo.country : d.name;
-  const fcEnd = d.forecast.point[d.forecast.point.length - 1];
-  const fcLo95 = d.forecast.lo95[d.forecast.lo95.length - 1];
-  const fcHi95 = d.forecast.hi95[d.forecast.hi95.length - 1];
+  const baseInfo = BASE_CURRENCIES[baseCurrency] || BASE_CURRENCIES.USD;
+  const fcUse = activeView ? activeView.fc : d.forecast;
+  const modelLabel = activeView ? activeView.label : d.model.label;
+  const fcEnd = fcUse.point[fcUse.point.length - 1];
+  const fcLo95 = fcUse.lo95[fcUse.lo95.length - 1];
+  const fcHi95 = fcUse.hi95[fcUse.hi95.length - 1];
   const fcDelta = ((fcEnd - d.spot) / d.spot) * 100;
   const fcDateEnd = d.forecast.dates[d.forecast.dates.length - 1];
   const events = d.spc.events || [];
-  const depCnt = events.filter((e) => e.z_score > 0).length;
-  const appCnt = events.length - depCnt;
   const zNow = d.spc.latest_z;
 
   let execStory = '';
   if (d.regime === 'pegged') {
-    execStory = `${country}'s currency (${d.name}) maintains a fixed or tightly pegged rate near ${fmtNum(d.spot, d.digits)} per US Dollar. Because daily swings are essentially zero, the 30-day outlook remains flat through ${fcDateEnd}, and shock alerts are paused to prevent meaningless alarms.`;
+    execStory = `${country}'s currency (${d.name}) maintains a fixed or tightly pegged rate near ${fmtNum(d.spot, d.digits)} per ${baseInfo.name}. Because daily swings against the US Dollar are essentially zero, shock alerts are paused to prevent meaningless alarms.`;
   } else {
     const dirPhrase = fcDelta > 0.25
       ? `weaken gradually by ${fcDelta.toFixed(2)}%`
@@ -371,31 +525,31 @@ export function buildNarratives(d, geo) {
       ? `Today's rate jumped sharply (${zNow >= 0 ? '+' : ''}${zNow.toFixed(2)}σ), crossing the ±3σ critical line — signaling an extraordinary external shock.`
       : Math.abs(zNow) > 2
         ? `Today triggered a ±2σ early warning (${zNow >= 0 ? '+' : ''}${zNow.toFixed(2)}σ), signaling stronger-than-usual movement worth watching.`
-        : `Today's movement sits comfortably inside the safe zone (${zNow >= 0 ? '+' : ''}${zNow.toFixed(2)}σ), with ${events.length} unusual shock(s) recorded across the past 6 months.`;
-    execStory = `Over the next 30 trading days (through ${fcDateEnd}), the ${d.name} is projected to ${dirPhrase} toward ${fmtNum(fcEnd, d.digits)} per US Dollar, with a 95% plausible corridor between ${fmtNum(fcLo95, d.digits)} and ${fmtNum(fcHi95, d.digits)}. ${stabilityPhrase}`;
+        : `Today's movement sits comfortably inside the safe zone (${zNow >= 0 ? '+' : ''}${zNow.toFixed(2)}σ), with ${events.length} unusual shock(s) recorded across the past 2 years.`;
+    execStory = `Using ${modelLabel}, over the next 30 trading days (through ${fcDateEnd}) the ${d.name} is projected to ${dirPhrase} toward ${fmtNum(fcEnd, d.digits)} per ${baseInfo.name}, with a 95% plausible corridor between ${fmtNum(fcLo95, d.digits)} and ${fmtNum(fcHi95, d.digits)}. ${stabilityPhrase}`;
   }
 
-  const hasDrift = d.model.label.includes('Drift');
+  const hasDrift = modelLabel.includes('Drift');
   const isGarch = Boolean(d.model.garch_used);
   const explainFc = d.regime === 'pegged'
-    ? 'Because this currency is pegged to the US Dollar, both the projected line and its uncertainty bands stay flat.'
-    : `The dashed ochre curve shows today's ${d.model.label} projection${hasDrift ? ', incorporating a steady daily drift' : ', centered around the current level without persistent drift'}. ${
+    ? `Because this currency is pegged to the US Dollar, its USD-quoted uncertainty bands stay flat (cross-rate views reflect ${baseInfo.code}/USD movement).`
+    : `The dashed ochre curve shows today's ${modelLabel} projection${hasDrift ? ', incorporating a steady daily drift' : ''}. ${
       isGarch
-        ? `Because 2-year data revealed volatility clustering or heavy tails, the shaded 80% and 95% ribbons use dynamic GARCH(1,1) Student-t volatility (df = ${d.model.garch?.df_student ?? '—'}) so intervals adapt to current market turbulence.`
+        ? `Because 2-year data revealed volatility clustering or heavy tails, volatility-aware bands adapt using Student-t GARCH/GJR-GARCH variance (df = ${d.model.garch?.df_student ?? '—'}).`
         : 'The shaded 80% and 95% ribbons widen naturally as uncertainty accumulates across longer horizons.'
-    } Toggle "Baseline" to compare against a Random Walk.`;
+    } Use Model Studio above to compare or combine models, or toggle "Baseline" to overlay a Random Walk.`;
 
-  const ewAlertTxt = d.spc.ewma_alert
-    ? ` Additionally, the EWMA chart is flagging an active persistent multi-day drift (E = ${d.spc.ewma_latest >= 0 ? '+' : ''}${d.spc.ewma_latest} vs ±${d.spc.ewma_ucl}).`
-    : ` Meanwhile, the EWMA drift monitor sits inside normal bounds (E = ${d.spc.ewma_latest >= 0 ? '+' : ''}${d.spc.ewma_latest} vs ±${d.spc.ewma_ucl}).`;
+  const aewmaTxt = d.spc.aewma_alert
+    ? ` Capizzi–Masarotto AEWMA is actively flagging a regime shift (At = ${d.spc.aewma_latest >= 0 ? '+' : ''}${d.spc.aewma_latest} vs ±${d.spc.aewma_ucl}, adaptive weight wt = ${d.spc.aewma_weight}).`
+    : ` Capizzi–Masarotto AEWMA sits inside normal bounds (At = ${d.spc.aewma_latest >= 0 ? '+' : ''}${d.spc.aewma_latest} vs ±${d.spc.aewma_ucl}, wt = ${d.spc.aewma_weight}).`;
 
   const explainSpc = d.regime === 'pegged'
     ? 'No residual surprises are charted because this currency does not float freely against the US Dollar.'
-    : `${isGarch ? 'Residuals are dynamically standardized by daily GARCH(1,1)-t volatility (εt / σ̂t) so alarms reflect true surprises relative to current market conditions.' : 'Each point plots the pure daily surprise left after removing predictable momentum.'} Across the 2-year window, ${events.length} recent ${events.length === 1 ? 'day' : 'days'} breached ±2σ (${d.spc.ooc_3s_count} total ±3σ shocks).${ewAlertTxt} Switch between "I-Chart (σ)", "EWMA Drift", and "Volatility (%)" above.`;
+    : `${isGarch ? 'Residuals are dynamically standardized by daily GARCH(1,1)-t volatility (εt / σ̂t) so alarms reflect true surprises relative to current market conditions.' : 'Each point plots the pure daily surprise left after removing predictable momentum.'} Across the 2-year window, ${events.length} recent ${events.length === 1 ? 'day' : 'days'} breached ±2σ (${d.spc.ooc_3s_count} total ±3σ shocks).${aewmaTxt} Switch between "I-Chart (σ)", "EWMA", "AEWMA", and "Volatility (%)" above.`;
 
   const lm = d.model.long_memory || {};
   const lmText = lm.sig_vol
-    ? ` Long-memory screening detected significant volatility persistence (GPH d = ${lm.d_vol} on |returns|), which GARCH(1,1)-t captures dynamically.`
+    ? ` Long-memory screening detected significant volatility persistence (GPH d = ${lm.d_vol} on |returns|), which GARCH(1,1)-t / GJR-GARCH captures dynamically.`
     : ` Long-memory screening found no persistent return memory (GPH d = ${lm.d_ret ?? '—'} on returns, ${lm.d_vol ?? '—'} on |returns|).`;
 
   const explainDiag = d.regime === 'pegged'
@@ -410,15 +564,15 @@ export function buildNarratives(d, geo) {
       lmText;
 
   const bt = d.backtest;
-  const selMape1d = bt.selected_mape ?? bt.arima_mape;
-  const selMape30d = bt.mape_30d_sel ?? bt.mape_30d_arima;
+  const selMape1d = activeView ? activeView.mape1d : (bt.selected_mape ?? bt.arima_mape);
+  const selMape30d = activeView ? activeView.mape30d : (bt.mape_30d_sel ?? bt.mape_30d_arima);
   const explainBt = d.regime === 'pegged'
     ? 'Historical prediction error is effectively zero under a fixed-rate regime.'
-    : `<strong>Strict ${bt.horizon_days}-Day Out-of-Sample MAPE Benchmark:</strong> Trained strictly on past data and evaluated on the final ${bt.horizon_days} unseen trading sessions, <strong>${d.model.label}</strong> achieved <strong>${selMape1d}%</strong> 1-day rolling MAPE and <strong>${selMape30d ?? '—'}%</strong> 30-day multi-horizon MAPE (${
+    : `<strong>Strict ${bt.horizon_days}-Day Out-of-Sample MAPE Benchmark:</strong> Trained strictly on past data and evaluated on the final ${bt.horizon_days} unseen trading sessions, <strong>${modelLabel}</strong> achieved <strong>${selMape1d}%</strong> 1-day rolling MAPE and <strong>${selMape30d ?? '—'}%</strong> 30-day multi-horizon MAPE (${
       bt.beats_rwd
         ? `beating Random Walk with Drift by ${bt.rmse_vs_rwd_pct.toFixed(2)}% lower RMSE`
         : `${Math.abs(bt.rmse_vs_rwd_pct).toFixed(2)}% behind Random Walk RMSE — typical in highly efficient currency markets`
-    }). Compare all 6 benchmark models by MAPE below.`;
+    }). Compare all 5 selectable models, any active live blend, and Random Walk benchmarks below.`;
 
   return { execStory, explainFc, explainSpc, explainDiag, explainBt };
 }
@@ -435,6 +589,14 @@ export function describeDriver(term, est, pVal) {
     return {
       label: 'Volatility Persistence (GARCH β₁)',
       meaning: 'Measures how long turbulent currency regimes linger before calming back toward baseline.'
+    };
+  }
+  if (term === 'gjr_gamma1') {
+    return {
+      label: 'Asymmetric Leverage (GJR γ₁)',
+      meaning: est > 0
+        ? 'Positive leverage: sharp currency depreciation shocks amplify volatility more strongly than equivalent appreciation moves.'
+        : 'Symmetric or negative asymmetry: strengthening and weakening shocks impact volatility similarly.'
     };
   }
   if (term === 'student_df') {

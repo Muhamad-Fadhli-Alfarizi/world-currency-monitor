@@ -19,7 +19,7 @@ import {
   spcBucket,
   statusMeta,
   plainStatusSentence
-} from './data.js?v=7';
+} from './data.js?v=8';
 
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
 const TOPO_URL = 'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js';

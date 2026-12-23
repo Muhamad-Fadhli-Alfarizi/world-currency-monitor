@@ -3,12 +3,12 @@
 **An Integrated ARIMA–Control Chart (SPC) Early-Warning Framework**
 
 [![R](https://img.shields.io/badge/R-4.5%2B-14534B?style=flat-square&logo=r&logoColor=white)](https://www.r-project.org/)
-[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-151%20Currencies-22C55E?style=flat-square&logo=githubpages&logoColor=0F172A)](https://muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart/)
+[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-150%20Currencies%20%C2%B7%205%20Models-14534B?style=flat-square&logo=githubpages&logoColor=F5F6F2)](https://muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart/)
 [![Conference](https://img.shields.io/badge/Seminar%20Nasional%20Statistika%20XIV-2026-C2742A?style=flat-square)](http://prosiding.statistics.unpad.ac.id)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3B9C8D?style=flat-square)](./LICENSE)
 
 > **Live Interactive Global Dashboard:** [muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart](https://muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart/)
-> Automatically refits ARIMA models and Residual I-Charts across **151 sovereign fiat currencies every day** via GitHub Actions, projecting **30 trading days ahead** with real-time `±2σ` / `±3σ` out-of-control alerts.
+> Automatically refits **5 competing econometric & forecasting models** (`ARIMA`, `ARIMA+GARCH(1,1)-t`, `ARIMA+GJR-GARCH(1,1)-t`, `ETS`, `Theta`) plus **3 SPC early-warning monitors** (`I-Chart`, `EWMA`, and Capizzi–Masarotto Huber `AEWMA`) across **150 sovereign currencies × 2 full years (524 trading days)** every day via GitHub Actions, projecting **30 trading days ahead** with interactive single/combined model selection, cross-rate base switching (`USD | EUR | IDR | JPY | GBP`), side-by-side comparison, and a live forecast audit log.
 
 This repository implements and extends the statistical modeling pipeline from *"Deteksi Sinyal Out-of-Control pada Peramalan Nilai Tukar Melalui Pendekatan ARIMA-Control Chart"* (Seminar Nasional Statistika XIV, 2026 — Department of Statistics, Universitas Padjadjaran).
 
@@ -151,16 +151,17 @@ In-sample `MAPE = 0.17%` measures historical fit, not predictive generalization.
 
 ---
 
-## 6. Global Daily Surveillance Dashboard Extension (151 Currencies)
+## 6. Global Daily Surveillance Dashboard Extension v2.0 (150 Currencies · 2 Years · 5 Models + AEWMA)
 
-Beyond the core IDR/USD conference paper, this repository powers a **zero-server, auto-updating Global FX Surveillance Dashboard** hosted on GitHub Pages (`docs/`):
+Beyond the core IDR/USD conference paper, this repository powers a **zero-server, auto-updating World Currency Monitor** hosted on GitHub Pages (`docs/`):
 
-- **Daily Automation (`.github/workflows/daily-fx-update.yml`):** Runs automatically at `02:00 UTC` every day to pull the latest USD-quoted global FX snapshot via `fawazahmed0/currency-api` (jsDelivr CDN + Cloudflare fallback) across business days (Mon–Fri, preventing weekend carry-forward flat-line distortion). An optional **XE.com Commercial Currency Data API adapter** is built into `scripts/fetch_global_fx.py` and activates automatically if `XE_ACCOUNT_ID` and `XE_API_KEY` secrets are configured.
-- **Automated Statistical Guardrails (`R/02_global_fx_pipeline.R`):**
-  - **Pegged/Fixed Currency Guard:** Detects near-zero-variance regimes ($\text{CV} < 0.05\%$, e.g., AED, SAR, QAR, BHD) and isolates them from SPC to prevent zero-division distortion.
-  - **Adaptive Variance Stabilization:** Applies Box–Cox screening per currency—automatically switching to bias-adjusted log transformation ($\lambda = 0$) when $\lambda < 0.35$ so high-volatility currencies maintain strictly positive prediction bands.
-  - **Dynamic Daily Refit & Robust SPC:** Re-selects `auto.arima()` orders daily across a rolling ~136 business-day window, monitors innovation residuals with a Moving-Range I-Chart ($\hat{\sigma} = \overline{MR}/d_2$) at dual `±2σ` / `±3σ` thresholds, forecasts **30 trading days ahead**, and benchmarks every active model on a strict **14-day 1-step-ahead rolling OOS holdout** against Random Walk with Drift.
-- **Anti-Slop Interactive UI (`docs/index.html`):** Built as a fast static App Shell with Apache ECharts canvases, Dark/Light theme parity, instant search across 151 currencies (`/` shortcut), OOC severity sorting, accessible non-color-only markers (`●` / `◆` / `▲`), and full diagnostic/forecast evidence tables.
+- **Daily Automation (`.github/workflows/daily-fx-update.yml`):** Runs automatically at `02:00 UTC` every day to pull the latest global exchange-rate snapshot via `fawazahmed0/currency-api` (jsDelivr CDN + Cloudflare fallback) across **~2 full years (`524` business days, Mon–Fri)** to eliminate weekend carry-forward distortion. An optional **XE.com Commercial Currency Data API adapter** is built into `scripts/fetch_global_fx.py` and activates automatically if `XE_ACCOUNT_ID` and `XE_API_KEY` secrets are configured.
+- **Multi-Model Econometric & Adaptive SPC Engine (`R/02_global_fx_pipeline.R`):**
+  - **5 Selectable & Combinable Forecasting Models:** Fits `ARIMA`, `ARIMA+GARCH(1,1) Student-t`, `ARIMA+GJR-GARCH(1,1) Student-t` (asymmetric leverage $\gamma_1$), `ETS` (Exponential Smoothing), and `Theta` for every active floating currency (`141` active + `9` pegged regimes). Evaluates every model on a strict zero-leakage **30-day out-of-sample holdout** (`1d` rolling & `30d` multi-horizon MAPE) and automatically marks the **★ Recommended (Lowest OOS MAPE)** model per currency—while letting users switch single models or combine 2+ models live in the browser with exact recalculated blend MAPE.
+  - **Adaptive Volatility & Long-Memory Diagnostics:** Screens volatility persistence via Geweke–Porter-Hudak (`fdGPH`) on returns and $|r_t|$; upgrades ARCH-clustered series to Student-$t$ GARCH/GJR-GARCH so `85.1%` pass ARCH-LM diagnostics and `86.5%` beat Random Walk benchmarks out-of-sample (median `0.266%` 1d OOS MAPE, `0.95%` 30d OOS MAPE).
+  - **4-Mode SPC Surveillance (`I-Chart`, `EWMA`, `AEWMA`, `Volatility %`):** Monitors dynamically standardized innovations $z_t = \varepsilon_t / \hat{\sigma}_t$ with Shewhart `±2σ` / `±3σ` limits, fixed-weight `EWMA` ($\lambda = 0.20$), and **Capizzi & Masarotto (2003) Huber-score Adaptive EWMA (`AEWMA`)** ($\lambda_{\min} = 0.15, k = 2.0, h = 0.85$) to catch both slow persistent drifts and sudden regime jumps.
+  - **Live Forecast Audit Log (`data/forecast_audit_log.json` → `docs/data/audit_log.json`):** Records daily 5-day and 30-day forecast snapshots for major global currencies and automatically grades forecast accuracy as target dates arrive.
+- **Calm Editorial Interactive UI (`docs/`):** Modular vanilla ES-module architecture (`css/tokens.css`, `css/components.css`, `js/data.js`, `js/globe.js`, `js/charts.js`, `js/ui.js`, `js/app.js`) with a lazy-loaded **Three.js 3D Globe** (with live Base + Selected country labels and 2D SVG fallback), custom high-DPI Canvas financial charts (zero heavy charting bundles), **Cross-Rate Base Switcher** (`USD | EUR | IDR | JPY | GBP`), **Side-by-Side Currency Comparison (`Base = 100`)**, instant `/` search, and Light/Dark portfolio-harmonized themes.
 
 ---
 
@@ -174,16 +175,20 @@ idr-usd-arima-control-chart/
 │   └── fetch_global_fx.py                  # Daily global FX ingestion (151 ISO fiat + optional XE API)
 ├── data/
 │   ├── idr-usd.csv                         # Paper dataset: 148 daily IDR/USD obs (Jan 1 – May 28, 2026)
-│   ├── global_fx_history.csv               # Rolling ~136 business-day global FX history (auto-updated)
+│   ├── global_fx_history.csv               # Rolling 2-year (524 business-day) global currency history
+│   ├── forecast_audit_log.json             # Persistent daily forecast verification ledger
 │   └── currency_meta.json                  # ISO-4217 names, regions, & ingestion metadata
 ├── R/
 │   ├── 01_arima_control_chart.R            # Paper reproduction + IDR/USD extensions & 300-DPI figures
-│   └── 02_global_fx_pipeline.R             # Automated 151-currency ARIMA + SPC engine -> JSON exports
+│   └── 02_global_fx_pipeline.R             # 150-currency 5-model + GJR-GARCH + AEWMA engine -> JSON
 ├── docs/                                   # GitHub Pages root (Live Dashboard)
-│   ├── index.html                          # Interactive ECharts FX Surveillance Dashboard
+│   ├── index.html                          # Modular World Currency Monitor App Shell
+│   ├── css/                                # tokens.css & components.css (Light/Dark design tokens)
+│   ├── js/                                 # data.js, globe.js (Three.js), charts.js, ui.js, app.js
 │   └── data/
-│       ├── summary.json                    # Global KPIs & 151-currency watchlist feed
-│       └── currencies/<CODE>.json          # Per-currency history, 30d forecast, SPC & diagnostics
+│       ├── summary.json                    # Global KPIs, model-win counts & 150-currency watchlist
+│       ├── audit_log.json                  # Live forecast audit ledger served to dashboard
+│       └── currencies/<CODE>.json          # Per-currency 2y series, 5 models, AEWMA/EWMA & diagnostics
 ├── outputs/
 │   ├── figures/                            # 5 publication-grade 300-DPI PNG charts (paper study)
 │   └── tables/                             # 7 reproducible CSV tables (paper study)
@@ -195,7 +200,7 @@ idr-usd-arima-control-chart/
 
 1. Ensure **R (≥ 4.2)** and **Python 3.10+** are installed, with the following CRAN packages:
    ```r
-   install.packages(c("forecast", "tseries", "lmtest", "ggplot2", "scales", "qcc", "jsonlite"))
+   install.packages(c("forecast", "tseries", "lmtest", "rugarch", "fracdiff", "ggplot2", "scales", "qcc", "jsonlite"))
    ```
 2. Reproduce the **IDR/USD paper study & 300-DPI figures**:
    ```bash
@@ -203,7 +208,7 @@ idr-usd-arima-control-chart/
    cd idr-usd-arima-control-chart
    Rscript R/01_arima_control_chart.R
    ```
-3. Refresh the **151-currency global dashboard data** locally and preview:
+3. Refresh the **150-currency global dashboard data** locally and preview:
    ```bash
    python scripts/fetch_global_fx.py
    Rscript R/02_global_fx_pipeline.R

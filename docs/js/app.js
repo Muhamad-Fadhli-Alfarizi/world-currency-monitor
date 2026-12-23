@@ -1,20 +1,24 @@
 /**
- * World Currency Monitor — Main Application Orchestrator
- * Manages Theme (localStorage + prefers-color-scheme), Global State,
- * Globe <-> Explorer <-> Charts <-> Tables Synchronization, and Error/Stale States.
+ * World Currency Monitor — Main Application Orchestrator (v2.0)
+ * Manages 5-Model Studio (Single + Live Combination), Base Currency Cross-Rates,
+ * Triple/Adaptive SPC (I-Chart, EWMA, AEWMA, Volatility), Side-by-Side Comparison,
+ * Live Forecast Audit Log, and Theme Persistence.
  */
 
 import {
   REGION_ANCHOR,
   fetchSummary,
   fetchCurrencyDetail,
+  fetchAuditLog,
   enrichCurrencies,
   getGeoInfo,
   checkDataFreshness,
-  statusMeta
-} from './data.js?v=7';
-import { createEditorialGlobe } from './globe.js?v=7';
-import { createForecastChart, createControlChart } from './charts.js?v=7';
+  statusMeta,
+  resolveActiveModelView,
+  convertDetailToBase
+} from './data.js?v=8';
+import { createEditorialGlobe } from './globe.js?v=8';
+import { createForecastChart, createControlChart, createComparisonChart } from './charts.js?v=8';
 import {
   el,
   renderKpisAndBriefing,
@@ -24,18 +28,29 @@ import {
   syncExplorerSelection,
   renderSpotlight,
   renderSimulator,
-  renderTables
-} from './ui.js?v=7';
+  renderTables,
+  renderComparisonUI
+} from './ui.js?v=8';
 import { icon } from './icons.js';
 
 const THEME_KEY = 'currency-monitor-theme';
 
 const state = {
   summary: null,
+  auditLog: null,
   enriched: [],
   filtered: [],
   selectedCode: 'IDR',
+  rawDetail: null,
   currentDetail: null,
+  baseCurrency: 'USD',
+  baseDetail: null,
+  baseScale: 1,
+  modelCombineMode: false,
+  selectedModels: [],
+  activeView: null,
+  compareCodes: ['IDR', 'MYR', 'SGD', 'JPY'],
+  compareWindow: '180',
   guided: true,
   filter: 'all',
   region: 'all',
@@ -54,10 +69,12 @@ const state = {
   globeSpcFilter: 'all',
   fcChart: null,
   spcChart: null,
+  cmpChart: null,
   globe: null
 };
 
 const isDark = () => document.documentElement.dataset.theme === 'dark';
+const yieldFrame = () => new Promise((r) => setTimeout(r, 0));
 
 function hydrateIcons() {
   document.querySelectorAll('[data-icon]').forEach((node) => {
@@ -84,7 +101,9 @@ function applyTheme(dark, persist = false) {
   requestAnimationFrame(() => {
     if (state.fcChart) state.fcChart.redraw();
     if (state.spcChart) state.spcChart.redraw();
+    if (state.cmpChart) state.cmpChart.redraw();
     if (state.globe) state.globe.setTheme(dark);
+    refreshComparison();
   });
 }
 
@@ -108,10 +127,33 @@ function updateGlobeHud(code, pauseSpin = false) {
   }
 }
 
-function renderAllCharts(d) {
-  if (!d) return;
+function renderActiveCurrencyView() {
+  if (!state.rawDetail) return;
+  const converted = convertDetailToBase(state.rawDetail, state.baseCurrency, state.baseDetail);
+  const d = converted.detail;
+  state.currentDetail = d;
+
+  const activeView = resolveActiveModelView(d, state.selectedModels);
+  state.activeView = activeView;
+  if (activeView) state.selectedModels = activeView.ids;
+
+  // Build effective detail object where forecast points reflect selected/combined model
+  const chartDetail = activeView ? {
+    ...d,
+    forecast: {
+      ...d.forecast,
+      point: activeView.fc.point,
+      lo80:  activeView.fc.lo80,
+      hi80:  activeView.fc.hi80,
+      lo95:  activeView.fc.lo95,
+      hi95:  activeView.fc.hi95
+    }
+  } : d;
+
+  const geo = getGeoInfo(d.code);
+  renderSpotlight(chartDetail, geo, state, activeView);
   if (state.fcChart) {
-    state.fcChart.render(d, {
+    state.fcChart.render(chartDetail, {
       showCI: state.showCI,
       showRW: state.showRW,
       showFitted: state.showFitted,
@@ -119,15 +161,38 @@ function renderAllCharts(d) {
     });
   }
   if (state.spcChart) {
-    state.spcChart.render(d, {
+    state.spcChart.render(chartDetail, {
       spcUnit: state.spcUnit,
       show3s: state.show3s,
       histWindow: state.histWindow
     });
   }
+  renderTables(chartDetail, state.fcTableMode, activeView, state.auditLog);
 }
 
-const yieldFrame = () => new Promise((r) => setTimeout(r, 0));
+async function setBaseCurrency(baseCode) {
+  state.baseCurrency = baseCode;
+  document.querySelectorAll('.base-btn').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.baseCode === baseCode));
+  });
+  if (baseCode === 'USD') {
+    state.baseDetail = null;
+    state.baseScale = 1;
+  } else {
+    try {
+      const bd = await fetchCurrencyDetail(baseCode);
+      state.baseDetail = bd;
+      state.baseScale = 1 / (Number(bd.spot) || 1);
+    } catch (_) {
+      state.baseDetail = null;
+      state.baseScale = 1;
+      state.baseCurrency = 'USD';
+    }
+  }
+  renderExplorerList(state);
+  renderActiveCurrencyView();
+  refreshComparison();
+}
 
 async function selectCurrency(code, scrollToDesk = false, pauseSpin = false) {
   state.selectedCode = code;
@@ -146,28 +211,13 @@ async function selectCurrency(code, scrollToDesk = false, pauseSpin = false) {
 
   try {
     const detail = await fetchCurrencyDetail(code);
-    state.currentDetail = detail;
-    const geo = getGeoInfo(detail.code);
-    renderSpotlight(detail, geo, state);
-    await yieldFrame();
-    if (state.fcChart) {
-      state.fcChart.render(detail, {
-        showCI: state.showCI,
-        showRW: state.showRW,
-        showFitted: state.showFitted,
-        histWindow: state.histWindow
-      });
+    state.rawDetail = detail;
+    // Reset to auto-recommended lowest-MAPE model when switching countries (unless combine mode active)
+    if (!state.modelCombineMode) {
+      state.selectedModels = [detail.recommended_model || 'arima'];
     }
     await yieldFrame();
-    if (state.spcChart) {
-      state.spcChart.render(detail, {
-        spcUnit: state.spcUnit,
-        show3s: state.show3s,
-        histWindow: state.histWindow
-      });
-    }
-    await yieldFrame();
-    renderTables(detail, state.fcTableMode);
+    renderActiveCurrencyView();
     if (scrollToDesk) {
       el('currency-desk').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -180,6 +230,40 @@ async function selectCurrency(code, scrollToDesk = false, pauseSpin = false) {
   }
 }
 
+async function refreshComparison() {
+  if (!state.enriched.length || !state.cmpChart) return;
+  const validCodes = state.compareCodes.filter((cd) => state.enriched.some((c) => c.code === cd));
+  if (!validCodes.length) return;
+  try {
+    const details = await Promise.all(validCodes.map((cd) => fetchCurrencyDetail(cd)));
+    const convertedList = details.map((raw) => {
+      const conv = convertDetailToBase(raw, state.baseCurrency, state.baseDetail).detail;
+      const geo = getGeoInfo(conv.code);
+      return { ...conv, country: geo ? geo.country : conv.name };
+    });
+    renderComparisonUI(convertedList, state);
+    state.cmpChart.render(
+      convertedList.map((d) => ({
+        code: d.code,
+        country: d.country,
+        dates: d.series.dates,
+        values: d.series.actual
+      })),
+      state.compareWindow
+    );
+  } catch (err) {
+    console.error('Comparison load error:', err);
+  }
+}
+
+function populateCompareDropdown() {
+  const sel = el('compare-add-select');
+  if (!sel || !state.enriched.length) return;
+  const sorted = [...state.enriched].sort((a, b) => a.country.localeCompare(b.country));
+  sel.innerHTML = `<option value="">+ Add country...</option>` +
+    sorted.map((c) => `<option value="${c.code}">${c.country} (${c.code})</option>`).join('');
+}
+
 function setStatusFilter(f) {
   state.filter = f;
   document.querySelectorAll('[data-filter]').forEach((b) => {
@@ -189,96 +273,100 @@ function setStatusFilter(f) {
 }
 
 function wireEvents() {
-  // Subtle reading progress bar
   window.addEventListener('scroll', () => {
     const h = document.documentElement;
     const pct = Math.min(100, (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100);
     el('scroll-progress').style.width = `${pct}%`;
   }, { passive: true });
 
-  // Theme Toggle + live OS preference sync (when user hasn't manually overridden)
   el('theme-toggle').addEventListener('click', () => applyTheme(!isDark(), true));
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
   mq.addEventListener('change', (e) => {
-    try {
-      if (!localStorage.getItem(THEME_KEY)) applyTheme(e.matches, false);
-    } catch (_) {}
+    try { if (!localStorage.getItem(THEME_KEY)) applyTheme(e.matches, false); } catch (_) {}
   });
 
-  // Plain-English Guides Toggle
   el('guide-toggle').addEventListener('click', (e) => {
     state.guided = !state.guided;
     e.currentTarget.setAttribute('aria-checked', String(state.guided));
-    document.querySelectorAll('.guided-box').forEach((box) => {
-      box.classList.toggle('is-hidden', !state.guided);
+    document.querySelectorAll('.guided-box').forEach((box) => box.classList.toggle('is-hidden', !state.guided));
+  });
+
+  // Base Currency Cross-Rate Switcher
+  document.querySelectorAll('.base-btn').forEach((btn) => {
+    btn.addEventListener('click', () => setBaseCurrency(btn.dataset.baseCode));
+  });
+
+  // Model Studio: Single vs Combine + Model Chip Toggles + Use Recommended
+  document.querySelectorAll('.model-mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.modelCombineMode = btn.dataset.modelMode === 'combine';
+      document.querySelectorAll('.model-mode-btn').forEach((b) => {
+        b.setAttribute('aria-pressed', String((b.dataset.modelMode === 'combine') === state.modelCombineMode));
+      });
+      if (!state.modelCombineMode && state.selectedModels.length > 1) {
+        state.selectedModels = [state.selectedModels[0]];
+        renderActiveCurrencyView();
+      }
     });
   });
 
-  // Command-Palette Search + Clear + `/` Shortcut + Escape
-  const search = el('search-input');
-  search.addEventListener('input', (e) => {
-    state.query = e.target.value;
-    renderExplorerList(state);
+  el('model-studio-chips').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-model-id]');
+    if (!btn) return;
+    const id = btn.dataset.modelId;
+    if (state.modelCombineMode) {
+      const has = state.selectedModels.includes(id);
+      if (has && state.selectedModels.length > 1) {
+        state.selectedModels = state.selectedModels.filter((x) => x !== id);
+      } else if (!has) {
+        state.selectedModels = [...state.selectedModels, id];
+      }
+    } else {
+      state.selectedModels = [id];
+    }
+    renderActiveCurrencyView();
   });
-  search.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && search.value) {
-      state.query = '';
-      search.value = '';
-      renderExplorerList(state);
+
+  el('model-studio-summary').addEventListener('click', (e) => {
+    if (e.target.closest('#btn-use-recommended') && state.rawDetail) {
+      state.modelCombineMode = false;
+      document.querySelectorAll('.model-mode-btn').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.modelMode === 'single'));
+      });
+      state.selectedModels = [state.rawDetail.recommended_model || 'arima'];
+      renderActiveCurrencyView();
     }
   });
-  el('clear-search-btn').addEventListener('click', () => {
-    state.query = '';
-    search.value = '';
-    renderExplorerList(state);
-    search.focus();
+
+  // Search + Clear + `/` Shortcut
+  const search = el('search-input');
+  search.addEventListener('input', (e) => { state.query = e.target.value; renderExplorerList(state); });
+  search.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && search.value) { state.query = ''; search.value = ''; renderExplorerList(state); }
   });
+  el('clear-search-btn').addEventListener('click', () => { state.query = ''; search.value = ''; renderExplorerList(state); search.focus(); });
   document.addEventListener('keydown', (e) => {
     const act = document.activeElement;
     const typing = act && (act.tagName === 'INPUT' || act.tagName === 'TEXTAREA' || act.tagName === 'SELECT');
-    if (e.key === '/' && !typing) {
-      e.preventDefault();
-      search.focus();
-    }
+    if (e.key === '/' && !typing) { e.preventDefault(); search.focus(); }
   });
 
-  // Region & Sort Dropdowns
   el('region-select').addEventListener('change', (e) => {
     state.region = e.target.value;
     renderExplorerList(state);
-    if (state.globe && REGION_ANCHOR[state.region]) {
-      state.globe.focusCurrency(REGION_ANCHOR[state.region], false);
-    }
+    if (state.globe && REGION_ANCHOR[state.region]) state.globe.focusCurrency(REGION_ANCHOR[state.region], false);
   });
-  el('sort-select').addEventListener('change', (e) => {
-    state.sort = e.target.value;
-    renderExplorerList(state);
-  });
+  el('sort-select').addEventListener('change', (e) => { state.sort = e.target.value; renderExplorerList(state); });
 
-  // Status Filter Chips & KPI Card Shortcuts
-  document.querySelectorAll('[data-filter]').forEach((b) => {
-    b.addEventListener('click', () => setStatusFilter(b.dataset.filter));
-  });
-  el('kpi-btn-ooc').addEventListener('click', () => {
-    setStatusFilter('ooc');
-    el('currency-desk').scrollIntoView({ behavior: 'smooth' });
-  });
-  el('mini-btn-ooc').addEventListener('click', () => {
-    setStatusFilter('ooc');
-    el('currency-desk').scrollIntoView({ behavior: 'smooth' });
-  });
-  el('kpi-btn-watch').addEventListener('click', () => {
-    setStatusFilter('watch');
-    el('currency-desk').scrollIntoView({ behavior: 'smooth' });
-  });
+  document.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => setStatusFilter(b.dataset.filter)));
+  el('kpi-btn-ooc').addEventListener('click', () => { setStatusFilter('ooc'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
+  el('mini-btn-ooc').addEventListener('click', () => { setStatusFilter('ooc'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
+  el('kpi-btn-watch').addEventListener('click', () => { setStatusFilter('watch'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
 
-  // Globe Controls
   document.querySelectorAll('.globe-layer-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.globeLayer = btn.dataset.globeLayer;
-      document.querySelectorAll('.globe-layer-btn').forEach((b) => {
-        b.setAttribute('aria-pressed', String(b.dataset.globeLayer === state.globeLayer));
-      });
+      document.querySelectorAll('.globe-layer-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.globeLayer === state.globeLayer)));
       if (state.globe) state.globe.setLayerMode(state.globeLayer);
     });
   });
@@ -286,15 +374,11 @@ function wireEvents() {
   document.querySelectorAll('.globe-spc-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.globeSpcFilter = btn.dataset.globeSpc;
-      document.querySelectorAll('.globe-spc-btn').forEach((b) => {
-        b.setAttribute('aria-pressed', String(b.dataset.globeSpc === state.globeSpcFilter));
-      });
+      document.querySelectorAll('.globe-spc-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.globeSpc === state.globeSpcFilter)));
       if (state.globe) state.globe.setSpcFilter(state.globeSpcFilter);
       if (state.enriched.length && (state.globeSpcFilter === 'red' || state.globeSpcFilter === 'orange')) {
         const target = [...state.enriched]
-          .filter((c) => state.globeSpcFilter === 'red'
-            ? c.spc_status === 'Action (±3σ)'
-            : (c.spc_status === 'Warning (±2σ)' || c.spc_status === 'Watch (5d)'))
+          .filter((c) => state.globeSpcFilter === 'red' ? c.spc_status === 'Action (±3σ)' : (c.spc_status === 'Warning (±2σ)' || c.spc_status === 'Watch (5d)'))
           .sort((a, b) => Math.abs(b.latest_z) - Math.abs(a.latest_z))[0];
         if (target) selectCurrency(target.code, false, false);
       }
@@ -309,46 +393,27 @@ function wireEvents() {
     el('globe-spin-btn').setAttribute('aria-pressed', String(next));
   });
 
-  // Major Currency Anchors, Ticker & Biggest Shock CTA
-  document.querySelectorAll('.hero-coin').forEach((btn) => {
-    btn.addEventListener('click', () => selectCurrency(btn.dataset.quickCode, false, false));
-  });
+  document.querySelectorAll('.hero-coin').forEach((btn) => btn.addEventListener('click', () => selectCurrency(btn.dataset.quickCode, false, false)));
   el('currency-ticker').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-ticker-code]');
     if (btn) selectCurrency(btn.dataset.tickerCode, true, false);
   });
   el('btn-jump-top-alert').addEventListener('click', () => {
-    const top = [...state.enriched]
-      .filter((c) => c.regime === 'active')
-      .sort((a, b) => Math.abs(b.latest_z) - Math.abs(a.latest_z))[0];
-    if (top) {
-      setStatusFilter('ooc');
-      selectCurrency(top.code, true, false);
-    }
+    const top = [...state.enriched].filter((c) => c.regime === 'active').sort((a, b) => Math.abs(b.latest_z) - Math.abs(a.latest_z))[0];
+    if (top) { setStatusFilter('ooc'); selectCurrency(top.code, true, false); }
   });
 
-  // Watchlist Selection + Progressive Scroll Append + Full Keyboard Arrow Navigation
   const wl = el('watchlist-body');
   wl.addEventListener('scroll', () => {
-    if (wl.scrollTop + wl.clientHeight >= wl.scrollHeight - 120) {
-      appendMoreExplorerRows(state);
-    }
+    if (wl.scrollTop + wl.clientHeight >= wl.scrollHeight - 120) appendMoreExplorerRows(state);
   }, { passive: true });
   const moreWrap = el('watchlist-more-wrap');
-  if (moreWrap) {
-    moreWrap.addEventListener('click', (e) => {
-      if (e.target.closest('[data-load-more]')) appendMoreExplorerRows(state);
-    });
-  }
+  if (moreWrap) moreWrap.addEventListener('click', (e) => { if (e.target.closest('[data-load-more]')) appendMoreExplorerRows(state); });
   wl.addEventListener('click', (e) => {
     if (e.target.closest('#reset-empty-filters')) {
-      state.query = '';
-      state.filter = 'all';
-      state.region = 'all';
-      el('search-input').value = '';
-      el('region-select').value = 'all';
-      setStatusFilter('all');
-      return;
+      state.query = ''; state.filter = 'all'; state.region = 'all';
+      el('search-input').value = ''; el('region-select').value = 'all';
+      setStatusFilter('all'); return;
     }
     const r = e.target.closest('[data-code]');
     if (r) selectCurrency(r.dataset.code, false, false);
@@ -356,136 +421,117 @@ function wireEvents() {
   wl.addEventListener('keydown', (e) => {
     const r = e.target.closest('[data-code]');
     if (!r) return;
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      selectCurrency(r.dataset.code, false, false);
-    } else if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      const next = r.nextElementSibling;
-      if (next && next.dataset.code) next.focus();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      const prev = r.previousElementSibling;
-      if (prev && prev.dataset.code) prev.focus();
-    }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectCurrency(r.dataset.code, false, false); }
+    else if (e.key === 'ArrowDown' && r.nextElementSibling?.dataset.code) { e.preventDefault(); r.nextElementSibling.focus(); }
+    else if (e.key === 'ArrowUp' && r.previousElementSibling?.dataset.code) { e.preventDefault(); r.previousElementSibling.focus(); }
   });
 
-  // Currency Impact Calculator
+  // Impact Calculator
   el('sim-usd-input').addEventListener('input', (e) => {
     state.simUsd = Number(e.target.value) || 1;
-    renderSimulator(state.currentDetail, state.simUsd);
+    renderSimulator(state.currentDetail, state.simUsd, state.activeView, state.baseCurrency);
   });
   document.querySelectorAll('.sim-preset').forEach((b) => {
     b.addEventListener('click', () => {
       state.simUsd = Number(b.dataset.simAmt);
       el('sim-usd-input').value = state.simUsd;
-      renderSimulator(state.currentDetail, state.simUsd);
+      renderSimulator(state.currentDetail, state.simUsd, state.activeView, state.baseCurrency);
     });
   });
 
   // Forecast & Control Chart Controls
-  el('toggle-ci').addEventListener('click', (e) => {
-    state.showCI = !state.showCI;
-    e.currentTarget.setAttribute('aria-pressed', String(state.showCI));
-    renderAllCharts(state.currentDetail);
-  });
-  el('toggle-rw').addEventListener('click', (e) => {
-    state.showRW = !state.showRW;
-    e.currentTarget.setAttribute('aria-pressed', String(state.showRW));
-    renderAllCharts(state.currentDetail);
-  });
-  el('toggle-fitted').addEventListener('click', (e) => {
-    state.showFitted = !state.showFitted;
-    e.currentTarget.setAttribute('aria-pressed', String(state.showFitted));
-    renderAllCharts(state.currentDetail);
-  });
+  el('toggle-ci').addEventListener('click', (e) => { state.showCI = !state.showCI; e.currentTarget.setAttribute('aria-pressed', String(state.showCI)); renderActiveCurrencyView(); });
+  el('toggle-rw').addEventListener('click', (e) => { state.showRW = !state.showRW; e.currentTarget.setAttribute('aria-pressed', String(state.showRW)); renderActiveCurrencyView(); });
+  el('toggle-fitted').addEventListener('click', (e) => { state.showFitted = !state.showFitted; e.currentTarget.setAttribute('aria-pressed', String(state.showFitted)); renderActiveCurrencyView(); });
   document.querySelectorAll('.win-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.histWindow = btn.dataset.window;
-      document.querySelectorAll('.win-btn').forEach((b) => {
-        b.setAttribute('aria-pressed', String(b.dataset.window === state.histWindow));
-      });
-      renderAllCharts(state.currentDetail);
+      document.querySelectorAll('.win-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.window === state.histWindow)));
+      renderActiveCurrencyView();
     });
   });
   document.querySelectorAll('.spc-unit-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.spcUnit = btn.dataset.spcUnit;
-      document.querySelectorAll('.spc-unit-btn').forEach((b) => {
-        b.setAttribute('aria-pressed', String(b.dataset.spcUnit === state.spcUnit));
-      });
-      const toggle3s = el('toggle-3s');
-      if (toggle3s) toggle3s.classList.toggle('is-hidden', state.spcUnit !== 'z');
-      if (state.currentDetail) {
-        renderSpotlight(state.currentDetail, getGeoInfo(state.currentDetail.code), state);
-        renderAllCharts(state.currentDetail);
-      }
+      document.querySelectorAll('.spc-unit-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.spcUnit === state.spcUnit)));
+      const t3 = el('toggle-3s');
+      if (t3) t3.classList.toggle('is-hidden', state.spcUnit !== 'z');
+      renderActiveCurrencyView();
     });
   });
-  el('toggle-3s').addEventListener('click', (e) => {
-    state.show3s = !state.show3s;
-    e.currentTarget.setAttribute('aria-pressed', String(state.show3s));
-    renderAllCharts(state.currentDetail);
+  el('toggle-3s').addEventListener('click', (e) => { state.show3s = !state.show3s; e.currentTarget.setAttribute('aria-pressed', String(state.show3s)); renderActiveCurrencyView(); });
+
+  // Comparison Controls
+  el('compare-active-tags').addEventListener('click', (e) => {
+    const rm = e.target.closest('[data-remove-compare]');
+    if (!rm || state.compareCodes.length <= 2) return;
+    state.compareCodes = state.compareCodes.filter((c) => c !== rm.dataset.removeCompare);
+    refreshComparison();
+  });
+  el('compare-add-select').addEventListener('change', (e) => {
+    const cd = e.target.value;
+    e.target.value = '';
+    if (!cd || state.compareCodes.includes(cd)) return;
+    state.compareCodes = [...state.compareCodes.slice(0, 3), cd];
+    refreshComparison();
+  });
+  document.querySelectorAll('[data-compare-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.compareCodes = btn.dataset.comparePreset.split(',');
+      refreshComparison();
+    });
+  });
+  document.querySelectorAll('.cmp-win-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.compareWindow = btn.dataset.cmpWin;
+      document.querySelectorAll('.cmp-win-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cmpWin === state.compareWindow)));
+      refreshComparison();
+    });
   });
 
-  // Underline Evidence Tabs (with ArrowLeft / ArrowRight APG keyboard support)
+  // Underline Evidence Tabs
   const tabs = Array.from(document.querySelectorAll('[data-tab]'));
   const activateTab = (t) => {
     state.activeTab = t;
     tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-    ['ooc', 'diag', 'backtest', 'forecast-tbl', 'method'].forEach((p) => {
-      el(`panel-${p}`).classList.toggle('is-hidden', p !== t);
-    });
+    ['ooc', 'diag', 'backtest', 'forecast-tbl', 'method'].forEach((p) => el(`panel-${p}`).classList.toggle('is-hidden', p !== t));
   };
   tabs.forEach((btn, idx) => {
     btn.addEventListener('click', () => activateTab(btn.dataset.tab));
     btn.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        const next = tabs[(idx + 1) % tabs.length];
-        next.focus();
-        activateTab(next.dataset.tab);
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
-        prev.focus();
-        activateTab(prev.dataset.tab);
-      }
+      if (e.key === 'ArrowRight') { e.preventDefault(); const n = tabs[(idx + 1) % tabs.length]; n.focus(); activateTab(n.dataset.tab); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); const p = tabs[(idx - 1 + tabs.length) % tabs.length]; p.focus(); activateTab(p.dataset.tab); }
     });
   });
 
-  // Forecast Schedule Density
   document.querySelectorAll('.fc-mode-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.fcTableMode = btn.dataset.fcMode;
-      document.querySelectorAll('.fc-mode-btn').forEach((b) => {
-        b.setAttribute('aria-pressed', String(b.dataset.fcMode === state.fcTableMode));
-      });
-      if (state.currentDetail) renderTables(state.currentDetail, state.fcTableMode);
+      document.querySelectorAll('.fc-mode-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fcMode === state.fcTableMode)));
+      renderActiveCurrencyView();
     });
   });
 
-  // Copy CSV
   el('copy-fc-csv').addEventListener('click', async () => {
     const d = state.currentDetail;
+    const av = state.activeView;
     if (!d) return;
+    const fc = av ? av.fc : d.forecast;
     const rows = [
-      'day,date,projected_rate,lo80,hi80,lo95,hi95,baseline',
+      `day,date,model,base,projected_rate,lo80,hi80,lo95,hi95,baseline`,
       ...d.forecast.dates.map((dt, i) => [
-        i + 1, dt, d.forecast.point[i], d.forecast.lo80[i], d.forecast.hi80[i],
-        d.forecast.lo95[i], d.forecast.hi95[i], d.forecast.rw_drift[i]
+        i + 1, dt, `"${av ? av.shortLabel : d.model.label}"`, state.baseCurrency,
+        fc.point[i], fc.lo80[i], fc.hi80[i], fc.lo95[i], fc.hi95[i], d.forecast.rw_drift[i]
       ].join(','))
     ];
     try {
       await navigator.clipboard.writeText(rows.join('\n'));
-      const btn = el('copy-fc-csv');
-      const lbl = btn.querySelector('.copy-label');
+      const lbl = el('copy-fc-csv').querySelector('.copy-label');
       if (lbl) lbl.textContent = 'Copied!';
       setTimeout(() => { if (lbl) lbl.textContent = 'Copy CSV'; }, 1600);
     } catch (_) {}
   });
 
-  // Retry buttons for Error States
   const retryGlobal = el('retry-global-btn');
   if (retryGlobal) retryGlobal.addEventListener('click', () => loadAll());
   const retryDetail = el('retry-detail-btn');
@@ -500,10 +546,7 @@ function wireScrollReveal() {
   }
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        io.unobserve(entry.target);
-      }
+      if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
     }
   }, { threshold: 0.08 });
   nodes.forEach((n) => io.observe(n));
@@ -514,11 +557,11 @@ async function loadAll() {
   if (errGlobal) errGlobal.classList.add('is-hidden');
 
   try {
-    const data = await fetchSummary();
+    const [data, audit] = await Promise.all([fetchSummary(), fetchAuditLog()]);
     state.summary = data;
+    state.auditLog = audit;
     state.enriched = enrichCurrencies(data.currencies);
 
-    // Check Stale Data (> 72h)
     const freshness = checkDataFreshness(data.meta.updated_at_utc);
     const staleBanner = el('stale-data-banner');
     if (staleBanner && freshness.isStale) {
@@ -531,6 +574,7 @@ async function loadAll() {
     renderTicker(state.enriched);
     await yieldFrame();
     renderExplorerList(state);
+    populateCompareDropdown();
     await yieldFrame();
 
     if (!state.globe) {
@@ -544,6 +588,8 @@ async function loadAll() {
     const valid = new Set(data.currencies.map((c) => c.code));
     const initial = valid.has(hash) ? hash : (valid.has('IDR') ? 'IDR' : data.currencies[0].code);
     await selectCurrency(initial, false, false);
+    await yieldFrame();
+    refreshComparison();
   } catch (err) {
     console.error('Bootstrap error:', err);
     if (errGlobal) errGlobal.classList.remove('is-hidden');
@@ -556,6 +602,7 @@ function boot() {
   updateThemeButton();
   state.fcChart = createForecastChart('chart-forecast');
   state.spcChart = createControlChart('chart-spc');
+  state.cmpChart = createComparisonChart('chart-compare');
   wireEvents();
   wireScrollReveal();
   loadAll();

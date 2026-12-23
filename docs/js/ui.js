@@ -5,15 +5,18 @@
  */
 
 import {
+  BASE_CURRENCIES,
+  MODEL_ORDER,
   fmtNum,
   fmtPct,
   fmtShortDate,
   statusMeta,
   severityRank,
   buildNarratives,
-  describeDriver
-} from './data.js?v=7';
-import { renderSparklineSvg } from './charts.js?v=7';
+  describeDriver,
+  resolveActiveModelView
+} from './data.js?v=8';
+import { renderSparklineSvg, COMPARE_PALETTE, COMPARE_PALETTE_DARK } from './charts.js?v=8';
 
 export const el = (id) => document.getElementById(id);
 
@@ -56,17 +59,17 @@ export function renderKpisAndBriefing(summary, enriched) {
   el('mini-wn').textContent = `${m.median_oos_mape_1d ?? '—'}%`;
 
   el('global-pulse-narrative').innerHTML = `
-    Modeled across <strong>${m.business_days} trading days (~2 years)</strong> for <strong>${m.active_models} active currencies</strong> (<strong>${m.garch_upgraded_count ?? 0}</strong> upgraded to <strong>ARIMA–GARCH-t</strong>),
-    <strong>${oocToday} currencies triggered shock alerts today</strong> (${m.today_action_alerts} critical ±3σ, ${m.today_warn_alerts} warning ±2σ, plus <strong>${m.today_ewma_alerts ?? 0} EWMA drift</strong> alerts).
+    Modeled across <strong>${m.business_days} trading days (~2 years)</strong> for <strong>${m.active_models} active currencies</strong> using <strong>5 competing models</strong> (ARIMA, GARCH-t, GJR-GARCH-t, ETS, Theta),
+    <strong>${oocToday} currencies triggered shock alerts today</strong> (${m.today_action_alerts} critical ±3σ, ${m.today_warn_alerts} warning ±2σ, plus <strong>${m.today_aewma_alerts ?? m.today_ewma_alerts ?? 0} AEWMA/EWMA</strong> drift signals).
     Sharpest surprise: <strong>${top.country} (${top.code})</strong> at <strong>${top.latest_z >= 0 ? '+' : ''}${top.latest_z.toFixed(2)}σ</strong> · Median OOS MAPE: <strong>${m.median_oos_mape_1d ?? '—'}%</strong> (1d) / <strong>${m.median_oos_mape_30d ?? '—'}%</strong> (30d).
   `;
 
   // KPI Cards + Calm Count-Up + Subtle Distribution Sparklines
   animateCountUp(el('kpi-total'), m.total_currencies);
-  el('kpi-total-sub').textContent = `${m.garch_upgraded_count ?? 0} GARCH-t · ${(m.active_models - (m.garch_upgraded_count ?? 0))} ARIMA · ${m.pegged_currencies} fixed`;
+  el('kpi-total-sub').textContent = `${m.active_models} floating · 5 models · ${m.pegged_currencies} fixed`;
 
   animateCountUp(el('kpi-today-ooc'), oocToday);
-  el('kpi-today-sub').textContent = `${m.today_action_alerts} critical · ${m.today_warn_alerts} warn · ${m.today_ewma_alerts ?? 0} EWMA`;
+  el('kpi-today-sub').textContent = `${m.today_action_alerts} critical · ${m.today_warn_alerts} warn · ${m.today_aewma_alerts ?? 0} AEWMA`;
 
   animateCountUp(el('kpi-5d-watch'), m.recent_5d_alerts);
   animateCountUp(el('kpi-wn-pass'), m.arch_pass_pct ?? m.white_noise_pass_pct, '%', 1);
@@ -131,10 +134,12 @@ export function renderTicker(enriched) {
 /* ---------- Explorer List Filtering & Progressive Rendering (151 items -> fast 30-item chunks) ---------- */
 const PAGE_SIZE = 35;
 
-function rowHtml(c, selectedCode) {
+function rowHtml(c, selectedCode, baseScale = 1, baseCode = 'USD') {
   const sm = statusMeta(c.spc_status, c.regime);
   const sel = c.code === selectedCode;
   const fcCls = c.fc_30d_delta_pct > 0.25 ? 'delta-pos' : c.fc_30d_delta_pct < -0.25 ? 'delta-neg' : 'delta-flat';
+  const spotShow = c.code === baseCode ? 1 : (c.spot * baseScale);
+  const dShow = spotShow >= 1000 ? 2 : spotShow >= 10 ? 4 : 4;
   return `
     <div role="option" tabindex="0" data-code="${c.code}" aria-selected="${sel}" class="currency-row">
       <div class="currency-row__left">
@@ -145,7 +150,7 @@ function rowHtml(c, selectedCode) {
         <div class="currency-row__sub">${c.name} · ${c.region8}</div>
       </div>
       <div class="currency-row__right">
-        <div class="currency-row__spot mono">${fmtNum(c.spot, Math.min(c.digits, 4))}</div>
+        <div class="currency-row__spot mono">${fmtNum(spotShow, dShow)}</div>
         <div class="currency-row__meta mono">
           <span class="${fcCls}">${fmtPct(c.fc_30d_delta_pct)}</span>
           <span class="status-badge ${sm.badgeClass}">
@@ -174,7 +179,7 @@ export function appendMoreExplorerRows(state) {
   if (!body || !state.filtered || state.renderedCount >= state.filtered.length) return;
   const next = state.filtered.slice(state.renderedCount, state.renderedCount + PAGE_SIZE);
   state.renderedCount += next.length;
-  body.insertAdjacentHTML('beforeend', next.map((c) => rowHtml(c, state.selectedCode)).join(''));
+  body.insertAdjacentHTML('beforeend', next.map((c) => rowHtml(c, state.selectedCode, state.baseScale || 1, state.baseCurrency || 'USD')).join(''));
   updateLoadMoreSlot(state);
 }
 
@@ -237,28 +242,90 @@ export function renderExplorerList(state) {
 
   const initial = list.slice(0, PAGE_SIZE);
   state.renderedCount = initial.length;
-  body.innerHTML = initial.map((c) => rowHtml(c, state.selectedCode)).join('');
+  body.innerHTML = initial.map((c) => rowHtml(c, state.selectedCode, state.baseScale || 1, state.baseCurrency || 'USD')).join('');
   updateLoadMoreSlot(state);
 }
 
-/* ---------- Selected Country Spotlight & Impact Calculator ---------- */
-export function renderSimulator(d, simUsd) {
+/* ---------- Selected Country Spotlight, Model Studio & Impact Calculator ---------- */
+export function renderSimulator(d, simUsd, activeView, baseCurrency = 'USD') {
   if (!d) return;
+  const baseInfo = BASE_CURRENCIES[baseCurrency] || BASE_CURRENCIES.USD;
+  const symEl = el('sim-base-symbol');
+  const codeEl = el('sim-base-code');
+  if (symEl) symEl.textContent = baseInfo.symbol;
+  if (codeEl) codeEl.textContent = baseInfo.code;
+  const presetGroup = document.querySelector('.preset-group');
+  if (presetGroup) presetGroup.setAttribute('aria-label', `Preset ${baseInfo.code} amounts`);
+  document.querySelectorAll('.sim-preset').forEach((btn) => {
+    const val = Number(btn.dataset.simAmt);
+    const lbl = val >= 1000 ? `${val / 1000}K` : String(val);
+    btn.textContent = `${baseInfo.symbol}${lbl}`;
+  });
+
   const amt = Math.max(1, Number(simUsd) || 1000);
   const nowVal = amt * d.spot;
-  const fcEnd = d.forecast.point[d.forecast.point.length - 1];
+  const fcPts = activeView ? activeView.fc.point : d.forecast.point;
+  const fcEnd = fcPts[fcPts.length - 1];
   const futVal = amt * fcEnd;
   const diff = futVal - nowVal;
   const cls = diff > 0 ? 'delta-pos' : diff < 0 ? 'delta-neg' : 'delta-flat';
   el('sim-output').innerHTML = `Today: <strong>${fmtNum(nowVal, 2)} ${d.code}</strong> → 30-Day Outlook: <strong>${fmtNum(futVal, 2)} ${d.code}</strong> <span class="${cls}">(${diff >= 0 ? '+' : ''}${fmtNum(diff, 2)})</span>`;
 }
 
-export function renderSpotlight(d, geo, state) {
+export function renderModelStudio(d, state, activeView) {
+  const chipsEl = el('model-studio-chips');
+  const sumEl = el('model-studio-summary');
+  if (!chipsEl || !sumEl) return;
+
+  if (d.regime === 'pegged' || !d.models) {
+    chipsEl.innerHTML = `<span class="micro-tag">■ Fixed / Pegged Rate — Multi-model forecasting bypassed</span>`;
+    sumEl.innerHTML = `<span>Spot rate stays anchored near <strong>${fmtNum(d.spot, d.digits)} ${d.code}</strong> per 1 ${state.baseCurrency}.</span>`;
+    return;
+  }
+
+  const recId = d.recommended_model;
+  chipsEl.innerHTML = MODEL_ORDER.map((id) => {
+    const m = d.models[id];
+    if (!m || m.available === false) return '';
+    const pressed = activeView && activeView.ids.includes(id);
+    const isRec = id === recId;
+    return `
+      <button type="button" data-model-id="${id}" aria-pressed="${pressed}" class="model-chip">
+        ${isRec ? '<span class="model-chip__star" title="Recommended (Lowest OOS MAPE)">★</span>' : ''}
+        <span>${m.short_name}</span>
+        <span class="model-chip__mape">${Number(m.mape_1d).toFixed(2)}%</span>
+      </button>`;
+  }).join('');
+
+  const recMod = d.models[recId];
+  const fcEnd = activeView.fc.point[activeView.fc.point.length - 1];
+  const fcDelta = ((fcEnd - d.spot) / d.spot) * 100;
+  sumEl.innerHTML = `
+    <div>
+      Active: <strong>${activeView.shortLabel}</strong>
+      ${activeView.isRecommended ? '<span class="status-badge status-badge--safe" style="margin-left:6px;">★ Recommended (Lowest MAPE)</span>' : ''}
+      ${activeView.isCombined ? '<span class="micro-tag" style="margin-left:6px;">Equal-Weight Live Blend</span>' : ''}
+    </div>
+    <div class="mono" style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+      <span>1d MAPE: <strong>${activeView.mape1d}%</strong></span>
+      <span>30d MAPE: <strong>${activeView.mape30d}%</strong></span>
+      <span>30d Target: <strong>${fmtNum(fcEnd, d.digits)}</strong> (${fmtPct(fcDelta)})</span>
+      ${!activeView.isRecommended && recMod ? `<button type="button" id="btn-use-recommended" class="btn btn--subtle btn--sm" style="min-height:26px;padding:0.15rem 0.55rem;font-size:0.72rem;">★ Use ${recMod.short_name}</button>` : ''}
+    </div>
+  `;
+}
+
+export function renderSpotlight(d, geo, state, activeView) {
   const sm = statusMeta(d.spc.status, d.regime);
+  const baseInfo = BASE_CURRENCIES[state.baseCurrency] || BASE_CURRENCIES.USD;
   el('sel-country').textContent = geo ? geo.country : d.name;
   el('sel-code').textContent = d.code;
   el('sel-name').textContent = d.name;
   el('sel-region').textContent = geo ? geo.region : d.region;
+  const quoteEl = el('sel-base-quote');
+  if (quoteEl) quoteEl.textContent = `Per 1 ${baseInfo.name} (${baseInfo.code})`;
+  const schedNote = el('schedule-base-note');
+  if (schedNote) schedNote.textContent = `(per 1 ${baseInfo.name})`;
 
   const badge = el('sel-spc-badge');
   badge.className = `status-badge ${sm.badgeClass}`;
@@ -269,21 +336,21 @@ export function renderSpotlight(d, geo, state) {
   chgEl.textContent = `1d: ${fmtPct(d.chg_1d_pct)} · 1m: ${fmtPct(d.chg_30d_pct)}`;
   chgEl.className = `figure-block__sub mono ${d.chg_1d_pct > 0 ? 'delta-pos' : d.chg_1d_pct < 0 ? 'delta-neg' : 'delta-flat'}`;
 
-  const fcEnd = d.forecast.point[d.forecast.point.length - 1];
+  const fcPts = activeView ? activeView.fc.point : d.forecast.point;
+  const fcEnd = fcPts[fcPts.length - 1];
   const fcDelta = ((fcEnd - d.spot) / d.spot) * 100;
   el('sel-fc-30d').textContent = fmtNum(fcEnd, d.digits);
   const fcEl = el('sel-fc-delta');
   fcEl.textContent = `${fmtPct(fcDelta)} by ${fmtShortDate(d.forecast.dates[d.forecast.dates.length - 1])}`;
   fcEl.className = `figure-block__sub mono ${fcDelta > 0.25 ? 'delta-pos' : fcDelta < -0.25 ? 'delta-neg' : 'delta-flat'}`;
 
-  el('sel-model-label').textContent = d.model.label;
+  el('sel-model-label').textContent = activeView ? activeView.label : d.model.label;
   const pillsWrap = el('sel-diag-pills');
   if (d.regime === 'pegged') {
     pillsWrap.innerHTML = `<span class="micro-tag">Fixed-Rate Guard</span>`;
   } else {
-    const bt = d.backtest || {};
-    const m1 = bt.selected_mape ?? bt.arima_mape;
-    const m30 = bt.mape_30d_sel ?? bt.mape_30d_arima;
+    const m1 = activeView ? activeView.mape1d : (d.backtest.selected_mape ?? d.backtest.arima_mape);
+    const m30 = activeView ? activeView.mape30d : (d.backtest.mape_30d_sel ?? d.backtest.mape_30d_arima);
     const mk = (lbl, ok) => `<span class="micro-tag ${ok ? 'micro-tag--ok' : 'micro-tag--warn'}">${ok ? '✓' : '!'} ${lbl}</span>`;
     pillsWrap.innerHTML =
       `<span class="micro-tag">1d MAPE ${m1}%</span>` +
@@ -292,7 +359,7 @@ export function renderSpotlight(d, geo, state) {
       mk(d.model.garch_used ? 'ARCH-Clean' : 'Steady σ', d.diagnostics.homoscedastic_pass);
   }
 
-  const narr = buildNarratives(d, geo);
+  const narr = buildNarratives(d, geo, activeView, state.baseCurrency);
   el('sel-executive-story').textContent = narr.execStory;
   el('explain-forecast').textContent = narr.explainFc;
   el('explain-spc').textContent = narr.explainSpc;
@@ -300,18 +367,25 @@ export function renderSpotlight(d, geo, state) {
   el('explain-backtest').innerHTML = narr.explainBt;
 
   const sigToday = d.series.sigma_pct ? d.series.sigma_pct[d.series.sigma_pct.length - 1] : null;
-  if (state.spcUnit === 'ewma') {
+  if (state.spcUnit === 'aewma') {
     el('spc-limits-readout').innerHTML =
-      `<span class="micro-tag">λ = ${d.spc.ewma_lambda ?? 0.20} · L = ${d.spc.ewma_L ?? 2.814}</span>
+      `<span class="micro-tag">Huber AEWMA · λmin=${d.spc.aewma_lambda_min ?? 0.15} · k=${d.spc.aewma_k ?? 2.0}</span>
+       <span class="status-badge ${d.spc.aewma_alert ? 'status-badge--crit' : 'status-badge--safe'}">${d.spc.aewma_alert ? '▲ Adaptive Alert' : '● Normal Regime'}</span>
+       <span class="micro-tag">At = ${d.spc.aewma_latest >= 0 ? '+' : ''}${d.spc.aewma_latest ?? 0} (±${d.spc.aewma_ucl ?? 0.85})</span>
+       <span class="micro-tag">Adaptive Weight wt = ${d.spc.aewma_weight ?? 0.15}</span>`;
+  } else if (state.spcUnit === 'ewma') {
+    el('spc-limits-readout').innerHTML =
+      `<span class="micro-tag">Fixed EWMA · λ = ${d.spc.ewma_lambda ?? 0.20} · L = ${d.spc.ewma_L ?? 2.814}</span>
        <span class="status-badge ${d.spc.ewma_alert ? 'status-badge--crit' : 'status-badge--safe'}">${d.spc.ewma_alert ? '▲ Active Drift Alert' : '● Normal Drift'}</span>
        <span class="micro-tag">Latest Et = ${d.spc.ewma_latest >= 0 ? '+' : ''}${d.spc.ewma_latest ?? 0} (Limit ±${d.spc.ewma_ucl ?? 0.94})</span>
        <span class="micro-tag">${d.spc.ewma_ooc_cnt ?? 0} total drift days</span>`;
   } else if (state.spcUnit === 'vol') {
-    const g = d.model.garch;
+    const gjr = d.model.gjr_garch;
+    const g = gjr || d.model.garch;
     el('spc-limits-readout').innerHTML =
       `<span class="micro-tag">Daily σ̂t = ${sigToday !== null ? `${sigToday}%` : '—'}</span>
        <span class="micro-tag">Annualized ≈ ${sigToday !== null ? `${(sigToday * Math.sqrt(252)).toFixed(1)}%` : '—'}</span>
-       ${g ? `<span class="status-badge status-badge--safe">GARCH(1,1)-t · α₁+β₁ = ${g.persistence} · df ν = ${g.df_student}</span>` : '<span class="micro-tag">20-Day Rolling Realized Volatility</span>'}`;
+       ${g ? `<span class="status-badge status-badge--safe">${gjr ? 'GJR-GARCH-t' : 'GARCH-t'} · α₁+β₁=${g.persistence} · df ν=${g.df_student}${gjr ? ` · γ₁=${gjr.gamma1}` : ''}</span>` : '<span class="micro-tag">20-Day Rolling Realized Volatility</span>'}`;
   } else {
     el('spc-limits-readout').innerHTML =
       `<span class="micro-tag">${d.spc.is_garch_std ? 'Dynamic zt = εt / σ̂t' : 'Center = 0.00σ'}</span>
@@ -320,11 +394,12 @@ export function renderSpotlight(d, geo, state) {
        <span class="micro-tag">Today σ̂t = ${sigToday !== null ? `${sigToday}%` : '—'}</span>`;
   }
 
-  renderSimulator(d, state.simUsd);
+  renderModelStudio(d, state, activeView);
+  renderSimulator(d, state.simUsd, activeView, state.baseCurrency);
 }
 
-/* ---------- Minimalist Sticky Tables ---------- */
-export function renderTables(d, fcTableMode) {
+/* ---------- Minimalist Sticky Tables & Live Audit Log ---------- */
+export function renderTables(d, fcTableMode, activeView, auditLog) {
   const evs = d.spc.events || [];
   el('tab-ooc-badge').textContent = evs.length;
   const dep = evs.filter((e) => e.z_score > 0).length;
@@ -421,22 +496,22 @@ export function renderTables(d, fcTableMode) {
       <td>${desc}</td>
     </tr>`).join('');
 
-  // 3. Backtest Cards & Full 6-Model MAPE Comparison Table (30-Day Holdout)
+  // 3. Backtest Cards & Full 5-Model + Baselines MAPE Comparison Table (30-Day Holdout)
   const bt = d.backtest;
-  const selMape1d = bt.selected_mape ?? bt.arima_mape;
-  const selMape30d = bt.mape_30d_sel ?? bt.mape_30d_arima ?? 0;
-  const win = bt.beats_rwd && d.regime !== 'pegged';
+  const selMape1d = activeView ? activeView.mape1d : (bt.selected_mape ?? bt.arima_mape);
+  const selMape30d = activeView ? activeView.mape30d : (bt.mape_30d_sel ?? bt.mape_30d_arima ?? 0);
+  const win = selMape1d <= bt.rwd_mape && d.regime !== 'pegged';
   el('backtest-cards').innerHTML = `
     <div class="mini-card ${win ? 'mini-card--accent' : ''}">
       <div class="mini-card__head">
-        <span class="mini-card__title">1-Day Rolling OOS MAPE</span>
+        <span class="mini-card__title">Active 1-Day OOS MAPE</span>
         ${win ? '<span class="status-badge status-badge--safe">★ Beats RW</span>' : ''}
       </div>
       <div class="mini-card__metric">${selMape1d}%</div>
-      <div class="mini-card__desc">${d.model.family || 'Selected Model'} (${bt.horizon_days}d holdout)</div>
+      <div class="mini-card__desc">${activeView ? activeView.shortLabel : d.model.family} (${bt.horizon_days}d holdout)</div>
     </div>
     <div class="mini-card">
-      <div class="mini-card__title">30-Day Horizon OOS MAPE</div>
+      <div class="mini-card__title">Active 30-Day OOS MAPE</div>
       <div class="mini-card__metric">${selMape30d}%</div>
       <div class="mini-card__desc">Full 30-trading-day path error</div>
     </div>
@@ -446,44 +521,38 @@ export function renderTables(d, fcTableMode) {
       <div class="mini-card__desc">1d baseline · ${bt.mape_30d_rwd ?? '—'}% over 30d</div>
     </div>`;
 
-  const verdict = d.regime === 'pegged'
-    ? 'Fixed Rate'
-    : (bt.rmse_vs_rwd_pct >= 0 ? `✓ ${bt.rmse_vs_rwd_pct.toFixed(2)}% better RMSE` : `${Math.abs(bt.rmse_vs_rwd_pct).toFixed(2)}% vs RW`);
-
-  const rowsBt = [
-    `<tr class="row-highlight">
-      <td class="cell-strong">${d.model.label} <span class="code-tag" style="margin-left:4px;">Active</span></td>
-      <td class="num cell-strong">${selMape1d}%</td>
-      <td class="num cell-strong">${selMape30d}%</td>
-      <td class="num">${bt.selected_rmse ?? bt.arima_rmse}</td>
-      <td class="num cell-strong" style="color:${bt.beats_rwd ? 'var(--status-safe)' : 'var(--status-warn)'};">${verdict}</td>
-    </tr>`
-  ];
-  if (d.model.garch_used) {
+  const rowsBt = [];
+  if (activeView && activeView.isCombined) {
     rowsBt.push(`
-      <tr>
-        <td>Pure ARIMA (Constant Variance)</td>
-        <td class="num">${bt.arima_mape}%</td>
-        <td class="num">${bt.mape_30d_arima ?? '—'}%</td>
-        <td class="num">${bt.arima_rmse}</td>
-        <td class="num" style="color:var(--text-muted);">Baseline</td>
+      <tr class="row-highlight">
+        <td class="cell-strong">${activeView.shortLabel} <span class="code-tag" style="margin-left:4px;">Active Blend</span></td>
+        <td class="num cell-strong">${activeView.mape1d}%</td>
+        <td class="num cell-strong">${activeView.mape30d}%</td>
+        <td class="num">${activeView.rmse1d}</td>
+        <td class="num cell-strong" style="color:var(--status-safe);">Custom Combination</td>
       </tr>`);
   }
+
+  if (d.models) {
+    for (const id of MODEL_ORDER) {
+      const m = d.models[id];
+      if (!m || m.available === false) continue;
+      const isRec = id === d.recommended_model;
+      const isAct = activeView && !activeView.isCombined && activeView.ids[0] === id;
+      rowsBt.push(`
+        <tr class="${isAct ? 'row-highlight' : ''}">
+          <td class="${isAct || isRec ? 'cell-strong' : ''}">
+            ${m.name}
+            ${isRec ? '<span class="status-badge status-badge--safe" style="margin-left:6px;">★ Lowest MAPE</span>' : ''}
+          </td>
+          <td class="num ${isAct || isRec ? 'cell-strong' : ''}">${m.mape_1d}%</td>
+          <td class="num">${m.mape_30d}%</td>
+          <td class="num">${m.rmse_1d}</td>
+          <td class="num" style="color:${isRec ? 'var(--status-safe)' : 'var(--text-muted)'};">${isRec ? 'Recommended' : 'Selectable'}</td>
+        </tr>`);
+    }
+  }
   rowsBt.push(
-    `<tr>
-      <td>ETS (Exponential Smoothing)</td>
-      <td class="num">${bt.ets_mape ?? '—'}%</td>
-      <td class="num">${bt.mape_30d_ets ?? '—'}%</td>
-      <td class="num">—</td>
-      <td class="num" style="color:var(--text-muted);">Benchmark</td>
-    </tr>`,
-    `<tr>
-      <td>Ensemble (50% ARIMA + 50% ETS)</td>
-      <td class="num">${bt.ensemble_mape ?? '—'}%</td>
-      <td class="num">${bt.mape_30d_ens ?? '—'}%</td>
-      <td class="num">—</td>
-      <td class="num" style="color:var(--text-muted);">Benchmark</td>
-    </tr>`,
     `<tr>
       <td>Random Walk with Drift</td>
       <td class="num">${bt.rwd_mape}%</td>
@@ -501,14 +570,33 @@ export function renderTables(d, fcTableMode) {
   );
   el('backtest-table-body').innerHTML = rowsBt.join('');
 
-  // 4. 30-Day Schedule (Weekly Key Dates vs All 30 Days)
+  // Live Forecast Audit Log Table
+  const auditBody = el('audit-log-body');
+  if (auditBody) {
+    const recs = (auditLog && auditLog.records) ? auditLog.records.filter((r) => r.code === d.code || auditLog.records.length <= 16).slice(0, 12) : [];
+    const showRecs = recs.length ? recs : (auditLog && auditLog.records ? auditLog.records.slice(0, 8) : []);
+    auditBody.innerHTML = !showRecs.length
+      ? `<tr><td colspan="6" style="padding:1rem;text-align:center;color:var(--text-muted);">Daily forecast snapshots are now being logged automatically. Realized 5d &amp; 30d verification will populate as future trading dates arrive.</td></tr>`
+      : showRecs.map((r) => `
+        <tr>
+          <td class="mono">${r.origin_date}</td>
+          <td class="mono cell-strong">${r.code}</td>
+          <td>${r.model}</td>
+          <td class="num">${r.fc_5d} <span style="color:var(--text-muted);font-size:0.7rem;">(${r.target_5d})</span></td>
+          <td class="num">${r.fc_30d} <span style="color:var(--text-muted);font-size:0.7rem;">(${r.target_30d})</span></td>
+          <td><span class="status-badge ${r.status.includes('Verified') ? 'status-badge--safe' : 'status-badge--fixed'}">${r.status}${r.ape_5d !== null ? ` · ${r.ape_5d}%` : ''}</span></td>
+        </tr>`).join('');
+  }
+
+  // 4. 30-Day Schedule (uses active selected or combined model!)
+  const fcUse = activeView ? activeView.fc : d.forecast;
   const keySteps = new Set([0, 4, 9, 14, 19, 24, 29]);
   const idxs = fcTableMode === 'weekly'
     ? d.forecast.dates.map((_, i) => i).filter((i) => keySteps.has(i))
     : d.forecast.dates.map((_, i) => i);
 
   el('fc-table-body').innerHTML = idxs.map((i) => {
-    const pt = d.forecast.point[i];
+    const pt = fcUse.point[i];
     const chg = ((pt - d.spot) / d.spot) * 100;
     const chgCls = chg > 0.2 ? 'delta-pos' : chg < -0.2 ? 'delta-neg' : 'delta-flat';
     return `
@@ -517,8 +605,49 @@ export function renderTables(d, fcTableMode) {
         <td class="mono">${d.forecast.dates[i]}</td>
         <td class="num cell-strong">${fmtNum(pt, d.digits)}</td>
         <td class="num ${chgCls}">${fmtPct(chg)}</td>
-        <td class="num">${fmtNum(d.forecast.lo80[i], d.digits)} – ${fmtNum(d.forecast.hi80[i], d.digits)}</td>
-        <td class="num" style="color:var(--text-muted);">${fmtNum(d.forecast.lo95[i], d.digits)} – ${fmtNum(d.forecast.hi95[i], d.digits)}</td>
+        <td class="num">${fmtNum(fcUse.lo80[i], d.digits)} – ${fmtNum(fcUse.hi80[i], d.digits)}</td>
+        <td class="num" style="color:var(--text-muted);">${fmtNum(fcUse.lo95[i], d.digits)} – ${fmtNum(fcUse.hi95[i], d.digits)}</td>
+      </tr>`;
+  }).join('');
+}
+
+/* ---------- Side-by-Side Comparison Table & Chips ---------- */
+export function renderComparisonUI(compareDetails, state) {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const colors = dark ? COMPARE_PALETTE_DARK : COMPARE_PALETTE;
+  const tagsEl = el('compare-active-tags');
+  const tbody = el('compare-table-body');
+  if (!tagsEl || !tbody) return;
+
+  tagsEl.innerHTML = compareDetails.map((d, idx) => `
+    <span class="compare-tag">
+      <span class="compare-tag__dot" style="background:${colors[idx % colors.length]};"></span>
+      <span>${d.country}</span>
+      <span class="mono" style="color:var(--text-muted);font-size:0.68rem;">${d.code}</span>
+      ${compareDetails.length > 2 ? `<button type="button" class="compare-tag__rm" data-remove-compare="${d.code}" aria-label="Remove ${d.code}">&times;</button>` : ''}
+    </span>`).join('');
+
+  tbody.innerHTML = compareDetails.map((d, idx) => {
+    const sm = statusMeta(d.spc.status, d.regime);
+    const vals = d.series.actual;
+    const chg1y = vals.length > 260 ? ((vals[vals.length - 1] - vals[vals.length - 260]) / vals[vals.length - 260]) * 100 : d.chg_30d_pct;
+    const fcEnd = d.forecast.point[d.forecast.point.length - 1];
+    const fcDelta = ((fcEnd - d.spot) / d.spot) * 100;
+    const volNow = d.series.sigma_pct ? d.series.sigma_pct[d.series.sigma_pct.length - 1] : 0;
+    return `
+      <tr>
+        <td class="cell-strong" style="white-space:nowrap;">
+          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${colors[idx % colors.length]};margin-right:6px;"></span>
+          ${d.country} <span class="code-tag" style="margin-left:4px;">${d.code}</span>
+        </td>
+        <td class="num cell-strong">${fmtNum(d.spot, Math.min(d.digits, 4))}</td>
+        <td class="num ${chg1y > 0 ? 'delta-pos' : 'delta-neg'}">${fmtPct(chg1y)}</td>
+        <td class="num ${fcDelta > 0.2 ? 'delta-pos' : fcDelta < -0.2 ? 'delta-neg' : 'delta-flat'}">${fmtPct(fcDelta)}</td>
+        <td>${d.model.family}</td>
+        <td class="num cell-strong">${d.backtest.selected_mape ?? d.backtest.arima_mape}%</td>
+        <td class="num">${d.backtest.mape_30d_sel ?? '—'}%</td>
+        <td class="num">${Number(volNow).toFixed(3)}%</td>
+        <td style="white-space:nowrap;"><span class="status-badge ${sm.badgeClass}">${sm.glyph} ${sm.short}</span></td>
       </tr>`;
   }).join('');
 }

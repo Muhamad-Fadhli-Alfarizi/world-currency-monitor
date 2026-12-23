@@ -1148,6 +1148,8 @@ html[data-theme="dark"] .globe-contact-shadow {
   gap: var(--space-2);
   text-align: left;
   position: relative;
+  overflow: hidden;
+  min-width: 0;
 }
 
 button.kpi-card:hover {
@@ -1184,27 +1186,38 @@ button.kpi-card:hover {
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .kpi-card__val {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 1.6rem;
+  font-size: clamp(1.25rem, 3.6vw, 1.6rem);
   font-weight: 600;
   line-height: 1.1;
   min-height: 1.8rem;
   letter-spacing: -0.02em;
   color: var(--text-primary);
+  min-width: 0;
 }
 
 .kpi-card__val--warn { color: var(--status-warn); }
 .kpi-card__val--safe { color: var(--status-safe); }
 
 .kpi-spark {
-  width: 62px;
+  width: 56px;
+  max-width: 42%;
   height: 24px;
-  flex-shrink: 0;
+  flex-shrink: 1;
+  min-width: 32px;
   opacity: 0.85;
+  overflow: hidden;
+}
+
+.kpi-spark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .kpi-card__sub {
@@ -2261,6 +2274,212 @@ button.kpi-card:hover {
   justify-content: space-between;
   gap: var(--space-3);
   font-size: 0.85rem;
+}
+
+/* ==========================================================================
+   10. MODEL STUDIO (5-MODEL PICKER + COMBINER), BASE SWITCHER & COMPARISON
+   ========================================================================== */
+.desk-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.base-switcher-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.base-switcher-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.model-studio {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.model-studio__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.model-studio__kicker {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.model-studio__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.model-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 32px;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  transition: background-color var(--dur-fast) var(--ease-calm),
+              border-color var(--dur-fast) var(--ease-calm),
+              color var(--dur-fast) var(--ease-calm);
+}
+
+.model-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.model-chip[aria-pressed="true"] {
+  background: var(--raw-pine-600);
+  color: var(--raw-alabaster);
+  border-color: var(--raw-pine-600);
+}
+
+html[data-theme="dark"] .model-chip[aria-pressed="true"] {
+  background: #173B35;
+  color: #8FE0D1;
+  border-color: rgba(85, 186, 169, 0.48);
+}
+
+.model-chip__star {
+  color: var(--accent-warm);
+  font-size: 0.78rem;
+}
+
+.model-chip[aria-pressed="true"] .model-chip__star {
+  color: var(--raw-ochre-300);
+}
+
+.model-chip__mape {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  opacity: 0.82;
+}
+
+.model-studio__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.model-studio__summary strong {
+  color: var(--text-primary);
+}
+
+/* Side-by-Side Country Comparison Section */
+.compare-section {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-10);
+  scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+}
+
+.compare-card {
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+@media (min-width: 640px) {
+  .compare-card {
+    padding: var(--space-6);
+  }
+}
+
+.compare-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.compare-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.compare-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.compare-tag__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.compare-tag__rm {
+  margin-left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.compare-tag__rm:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.compare-add-select {
+  height: 32px;
+  padding: 0 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  font-size: 0.76rem;
+  color: var(--text-primary);
+  cursor: pointer;
 }
 
 /* Mobile Tight Refinement (360px) */

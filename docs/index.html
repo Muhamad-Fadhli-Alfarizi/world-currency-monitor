@@ -39,9 +39,9 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" /></noscript>
 
   <!-- Modular Design System CSS (Zero CDN Tailwind Runtime) -->
-  <link rel="stylesheet" href="css/tokens.css?v=5" />
-  <link rel="stylesheet" href="css/base.css?v=5" />
-  <link rel="stylesheet" href="css/components.css?v=5" />
+  <link rel="stylesheet" href="css/tokens.css?v=8" />
+  <link rel="stylesheet" href="css/base.css?v=8" />
+  <link rel="stylesheet" href="css/components.css?v=8" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -67,7 +67,7 @@
       <nav class="header-nav" aria-label="Primary sections">
         <a href="#globe-observatory" class="header-nav__link"><span class="header-nav__num">01</span>Globe</a>
         <a href="#currency-desk" class="header-nav__link"><span class="header-nav__num">02</span>Explorer</a>
-        <a href="#evidence" class="header-nav__link"><span class="header-nav__num">03</span>Reports</a>
+        <a href="#compare-desk" class="header-nav__link"><span class="header-nav__num">03</span>Compare</a>
         <a href="#how-it-works" class="header-nav__link"><span class="header-nav__num">04</span>Method</a>
       </nav>
 
@@ -131,7 +131,7 @@
             </h1>
 
             <p class="hero-subtitle">
-              A daily statistical observatory modeling <strong>150 sovereign currencies</strong> across <strong>2 full years</strong> of trading history with adaptive <strong>ARIMA–GARCH(1,1)-t</strong> forecasts, dual <strong>I-Chart &amp; EWMA</strong> shock monitoring, and transparent out-of-sample MAPE benchmarks.
+              A daily statistical observatory modeling <strong>150 sovereign currencies</strong> across <strong>2 full years</strong> of trading history with <strong>5 selectable &amp; combinable models</strong> (ARIMA, GARCH-t, GJR-GARCH-t, ETS, Theta), <strong>I-Chart / EWMA / AEWMA</strong> shock detection, and lowest-MAPE recommendations.
             </p>
 
             <div class="hero-cta-row">
@@ -325,10 +325,20 @@
     <!-- ==================== 5. CURRENCY EXPLORER (MASTER-DETAIL) ==================== -->
     <section id="currency-desk" class="desk-section">
       <div class="container">
-        <div class="section-header reveal">
+        <div class="section-header reveal desk-toolbar">
           <div>
             <h2 class="section-title">Currency Explorer</h2>
-            <p class="section-sub">Filter 151 sovereign currencies by region, stability status, or forecast direction.</p>
+            <p class="section-sub">Filter 150 currencies, pick or combine 5 models, or switch cross-rate base currency.</p>
+          </div>
+          <div class="base-switcher-wrap">
+            <span class="base-switcher-label mono">BASE CURRENCY:</span>
+            <div role="group" aria-label="Switch quote base currency" class="segmented">
+              <button type="button" data-base-code="USD" aria-pressed="true" class="base-btn segmented__btn mono">USD</button>
+              <button type="button" data-base-code="EUR" aria-pressed="false" class="base-btn segmented__btn mono">EUR</button>
+              <button type="button" data-base-code="IDR" aria-pressed="false" class="base-btn segmented__btn mono">IDR</button>
+              <button type="button" data-base-code="JPY" aria-pressed="false" class="base-btn segmented__btn mono">JPY</button>
+              <button type="button" data-base-code="GBP" aria-pressed="false" class="base-btn segmented__btn mono">GBP</button>
+            </div>
           </div>
         </div>
 
@@ -424,7 +434,7 @@
                     <span aria-hidden="true">·</span>
                     <span id="sel-region" class="mono">Southeast Asia</span>
                     <span aria-hidden="true">·</span>
-                    <span class="mono" style="color:var(--text-muted);">Per 1 US Dollar</span>
+                    <span id="sel-base-quote" class="mono" style="color:var(--text-muted);">Per 1 US Dollar (USD)</span>
                   </div>
                 </div>
 
@@ -462,9 +472,9 @@
                 <div class="calculator-bar__left">
                   <label for="sim-usd-input" class="calculator-bar__label">Currency Impact Calculator</label>
                   <div class="usd-input-wrap">
-                    <span class="mono" style="color:var(--accent-text);font-weight:600;">$</span>
+                    <span id="sim-base-symbol" class="mono" style="color:var(--accent-text);font-weight:600;">$</span>
                     <input id="sim-usd-input" type="number" min="1" step="100" value="1000" class="usd-input" />
-                    <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">USD</span>
+                    <span id="sim-base-code" class="mono" style="font-size:0.7rem;color:var(--text-muted);">USD</span>
                   </div>
                   <div class="preset-group" role="group" aria-label="Preset USD amounts">
                     <button type="button" data-sim-amt="100" class="sim-preset chip mono">$100</button>
@@ -481,7 +491,7 @@
               <div class="chart-card__head">
                 <div>
                   <h3 class="chart-card__title">30-Trading-Day Currency Forecast</h3>
-                  <p class="chart-card__sub">Historical rate paired with 30-day ARIMA projection and 80% / 95% prediction bands</p>
+                  <p class="chart-card__sub">Historical rate paired with selectable 30-day model projection and 80% / 95% prediction bands</p>
                 </div>
                 <div class="chart-controls">
                   <button type="button" id="toggle-ci" aria-pressed="true" class="chip">Likely Bands</button>
@@ -494,6 +504,19 @@
                     <button type="button" data-window="all" aria-pressed="false" class="win-btn segmented__btn mono">2Y</button>
                   </div>
                 </div>
+              </div>
+
+              <!-- Interactive 5-Model Selector & Live Model Combiner -->
+              <div class="model-studio" aria-label="Forecasting model selector and combiner">
+                <div class="model-studio__top">
+                  <span class="model-studio__kicker">Model Studio · Pick 1 Model or Combine 2+ Models (★ = Lowest OOS MAPE)</span>
+                  <div role="group" aria-label="Model selection mode" class="segmented">
+                    <button type="button" data-model-mode="single" aria-pressed="true" class="model-mode-btn segmented__btn">Single Model</button>
+                    <button type="button" data-model-mode="combine" aria-pressed="false" class="model-mode-btn segmented__btn">Combine (Blend)</button>
+                  </div>
+                </div>
+                <div id="model-studio-chips" class="model-studio__chips"></div>
+                <div id="model-studio-summary" class="model-studio__summary"></div>
               </div>
 
               <div class="chart-legend" aria-hidden="true">
@@ -520,10 +543,11 @@
                 <div class="chart-controls">
                   <div role="group" aria-label="Control chart view" class="segmented">
                     <button type="button" data-spc-unit="z" aria-pressed="true" class="spc-unit-btn segmented__btn">I-Chart (σ)</button>
-                    <button type="button" data-spc-unit="ewma" aria-pressed="false" class="spc-unit-btn segmented__btn">EWMA Drift</button>
+                    <button type="button" data-spc-unit="ewma" aria-pressed="false" class="spc-unit-btn segmented__btn">EWMA</button>
+                    <button type="button" data-spc-unit="aewma" aria-pressed="false" class="spc-unit-btn segmented__btn">AEWMA</button>
                     <button type="button" data-spc-unit="vol" aria-pressed="false" class="spc-unit-btn segmented__btn">Volatility (%)</button>
                   </div>
-                  <button type="button" id="toggle-3s" aria-pressed="true" class="chip">Show ±3σ Line</button>
+                  <button type="button" id="toggle-3s" aria-pressed="true" class="chip">Show ±3σ</button>
                 </div>
               </div>
 
@@ -639,12 +663,35 @@
                       <tbody id="backtest-table-body"></tbody>
                     </table>
                   </div>
+
+                  <!-- Live Forecast Audit Log -->
+                  <div style="display:flex;flex-direction:column;gap:0.65rem;margin-top:0.5rem;">
+                    <div class="panel-toolbar">
+                      <h4 style="font-size:0.9rem;">Live Forecast Audit Log (Real-Time Snapshot Tracker)</h4>
+                      <span class="micro-tag">Auto-archived daily at 02:00 UTC</span>
+                    </div>
+                    <div class="table-wrap thin-scroll">
+                      <table class="data-table">
+                        <thead>
+                          <tr>
+                            <th>Origin Date</th>
+                            <th>Code</th>
+                            <th>Model</th>
+                            <th class="num">5d Forecast</th>
+                            <th class="num">30d Forecast</th>
+                            <th>Audit Status</th>
+                          </tr>
+                        </thead>
+                        <tbody id="audit-log-body"></tbody>
+                      </table>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- TAB 4: 30-DAY SCHEDULE -->
                 <div id="panel-forecast-tbl" role="tabpanel" class="tab-panel is-hidden">
                   <div class="panel-toolbar">
-                    <p class="panel-lead">Projected exchange rates over the next 30 trading days (per 1 US Dollar) with 80% likely and 95% wide ranges.</p>
+                    <p class="panel-lead">Projected exchange rates over the next 30 trading days <span id="schedule-base-note">(per 1 US Dollar)</span> with 80% likely and 95% wide ranges.</p>
                     <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
                       <div role="group" aria-label="Schedule density" class="segmented">
                         <button type="button" data-fc-mode="weekly" aria-pressed="true" class="fc-mode-btn segmented__btn">Weekly Key Dates</button>
@@ -690,7 +737,62 @@
       </div>
     </section>
 
-    <!-- ==================== 9. HOW IT WORKS: EDITORIAL TIMELINE + RESEARCH CITATION ==================== -->
+    <!-- ==================== 8B. SIDE-BY-SIDE COUNTRY COMPARISON ==================== -->
+    <section id="compare-desk" class="compare-section reveal">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Side-by-Side Currency Comparison</h2>
+            <p class="section-sub">Compare 2 to 4 currencies simultaneously on a normalized trajectory (Base = 100), daily volatility, and OOS MAPE.</p>
+          </div>
+          <div class="globe-chip-group">
+            <button type="button" data-compare-preset="IDR,MYR,SGD,JPY" class="chip">ASEAN + JPY</button>
+            <button type="button" data-compare-preset="EUR,GBP,CHF,JPY" class="chip">G4 Majors</button>
+            <button type="button" data-compare-preset="IDR,BRL,MXN,ZAR" class="chip">Emerging 4</button>
+          </div>
+        </div>
+
+        <article class="card compare-card">
+          <div class="compare-controls">
+            <div class="compare-pill-row">
+              <div id="compare-active-tags" class="compare-pill-row"></div>
+              <select id="compare-add-select" aria-label="Add currency to comparison" class="compare-add-select">
+                <option value="">+ Add country...</option>
+              </select>
+            </div>
+            <div role="group" aria-label="Comparison window" class="segmented">
+              <button type="button" data-cmp-win="60" aria-pressed="false" class="cmp-win-btn segmented__btn mono">60D</button>
+              <button type="button" data-cmp-win="180" aria-pressed="true" class="cmp-win-btn segmented__btn mono">180D</button>
+              <button type="button" data-cmp-win="260" aria-pressed="false" class="cmp-win-btn segmented__btn mono">1Y</button>
+              <button type="button" data-cmp-win="all" aria-pressed="false" class="cmp-win-btn segmented__btn mono">2Y</button>
+            </div>
+          </div>
+
+          <div id="chart-compare" class="chart-stage"></div>
+
+          <div class="table-wrap thin-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Country</th>
+                  <th class="num">Current Rate</th>
+                  <th class="num">1Y Change</th>
+                  <th class="num">30d Outlook</th>
+                  <th>Best Model</th>
+                  <th class="num">1d MAPE</th>
+                  <th class="num">30d MAPE</th>
+                  <th class="num">Daily σ̂t</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="compare-table-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 9. HOW IT WORKS: EDITORIAL TIMELINE ==================== -->
     <section id="how-it-works" class="method-section reveal" style="scroll-margin-top:calc(var(--nav-height) + 1rem);">
       <div class="container">
         <div class="section-header">
@@ -709,14 +811,14 @@
 
           <article class="card step-card">
             <span class="step-card__num" aria-hidden="true">02</span>
-            <h3 class="step-card__title">Adaptive ARIMA–GARCH-t</h3>
-            <p class="step-card__desc">Fixed-rate currencies are isolated. Floating currencies undergo Box–Cox &amp; long-memory (<code>fdGPH</code>) screening, then automatically upgrade to <code>ARIMA–GARCH(1,1) Student-t</code> whenever ARCH volatility clustering or fat tails appear.</p>
+            <h3 class="step-card__title">5 Competing &amp; Combinable Models</h3>
+            <p class="step-card__desc">Each active currency fits <strong>ARIMA</strong>, <strong>ARIMA–GARCH-t</strong>, asymmetric <strong>GJR-GARCH-t</strong>, <strong>ETS</strong>, and <strong>Theta</strong>. The lowest-MAPE model is auto-recommended, or users can combine 2+ models live.</p>
           </article>
 
           <article class="card step-card">
             <span class="step-card__num" aria-hidden="true">03</span>
-            <h3 class="step-card__title">Dual SPC: I-Chart + EWMA</h3>
-            <p class="step-card__desc">Dynamic standardized residuals (<code>zt = εt / σ̂t</code>) feed both a Shewhart I-Chart (±2σ / ±3σ) for sharp single-day shocks and an EWMA chart (<code>λ = 0.20</code>) for persistent multi-day currency drifts.</p>
+            <h3 class="step-card__title">Triple SPC: I-Chart, EWMA &amp; AEWMA</h3>
+            <p class="step-card__desc">Dynamic standardized residuals (<code>zt = εt / σ̂t</code>) power a Shewhart I-Chart (±2σ/±3σ), fixed EWMA (<code>λ=0.20</code>), and Huber-score <strong>AEWMA</strong> (Capizzi &amp; Masarotto 2003) that adapts weight automatically to shocks and drifts.</p>
           </article>
 
           <article class="card step-card">
@@ -740,6 +842,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=7"></script>
+  <script type="module" src="js/app.js?v=8"></script>
 </body>
 </html>

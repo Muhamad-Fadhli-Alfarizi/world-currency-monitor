@@ -4,7 +4,7 @@
  * for instantaneous Light/Dark theme synchronization and publication-grade typography.
  */
 
-import { fmtNum, fmtShortDate } from './data.js?v=7';
+import { fmtNum, fmtShortDate } from './data.js?v=8';
 
 function readChartTokens() {
   const cs = getComputedStyle(document.documentElement);
@@ -388,7 +388,7 @@ export function createControlChart(containerId) {
     const t = readChartTokens();
     const { ctx, w, h } = setupHiDpiCanvas(canvas, container);
 
-    const mode = opts.spcUnit || 'z'; // 'z' (I-Chart) | 'ewma' (EWMA Drift) | 'vol' (Daily Volatility %)
+    const mode = opts.spcUnit || 'z'; // 'z' | 'ewma' | 'aewma' | 'vol'
     const nAll = d.series.dates.length;
     const winN = opts.histWindow === '60' ? 60
       : opts.histWindow === '180' ? 180
@@ -401,6 +401,9 @@ export function createControlChart(containerId) {
     const zArr = d.series.z_scores.slice(startIdx);
     const ewArr = (d.series.ewma || d.series.z_scores.map(() => 0)).slice(startIdx);
     const ewUclArr = (d.series.ewma_ucl || d.series.z_scores.map(() => 0.94)).slice(startIdx);
+    const aewArr = (d.series.aewma || ewArr).slice(startIdx);
+    const aewUclArr = (d.series.aewma_ucl || d.series.z_scores.map(() => 0.85)).slice(startIdx);
+    const aewWtArr = (d.series.aewma_weight || d.series.z_scores.map(() => 0.15)).slice(startIdx);
     const volArr = (d.series.sigma_pct || d.series.z_scores.map(() => 0)).slice(startIdx);
     const resArr = d.series.residuals.slice(startIdx);
     const totalN = dates.length;
@@ -469,19 +472,21 @@ export function createControlChart(containerId) {
       return;
     }
 
-    if (mode === 'ewma') {
-      const uclEnd = ewUclArr[ewUclArr.length - 1] || 0.94;
-      const maxEw = ewArr.reduce((m, v) => Math.max(m, Math.abs(v || 0)), 0);
-      const maxAbs = Math.max(uclEnd * 1.35, maxEw * 1.18, 1.2);
+    if (mode === 'ewma' || mode === 'aewma') {
+      const isAdaptive = mode === 'aewma';
+      const lineArr = isAdaptive ? aewArr : ewArr;
+      const limArr = isAdaptive ? aewUclArr : ewUclArr;
+      const uclEnd = limArr[limArr.length - 1] || (isAdaptive ? 0.85 : 0.94);
+      const maxVal = lineArr.reduce((m, v) => Math.max(m, Math.abs(v || 0)), 0);
+      const maxAbs = Math.max(uclEnd * 1.35, maxVal * 1.18, 1.2);
       const yMax = Math.ceil(maxAbs * 4) / 4;
       const yAt = (v) => padT + (1 - (v + yMax) / (2 * yMax)) * plotH;
-      layout = { d, mode, dates, actualSlice, zArr, ewArr, ewUclArr, volArr, resArr, padL, padR, padT, padB, plotW, plotH, totalN, xAt, yAt };
+      layout = { d, mode, dates, actualSlice, zArr, ewArr, ewUclArr, aewArr, aewUclArr, aewWtArr, volArr, resArr, padL, padR, padT, padB, plotW, plotH, totalN, xAt, yAt };
 
-      // Safe EWMA corridor polygon
       ctx.beginPath();
-      ctx.moveTo(xAt(0), yAt(ewUclArr[0]));
-      for (let i = 1; i < totalN; i++) ctx.lineTo(xAt(i), yAt(ewUclArr[i]));
-      for (let i = totalN - 1; i >= 0; i--) ctx.lineTo(xAt(i), yAt(-ewUclArr[i]));
+      ctx.moveTo(xAt(0), yAt(limArr[0]));
+      for (let i = 1; i < totalN; i++) ctx.lineTo(xAt(i), yAt(limArr[i]));
+      for (let i = totalN - 1; i >= 0; i--) ctx.lineTo(xAt(i), yAt(-limArr[i]));
       ctx.closePath();
       ctx.fillStyle = t.zoneSafe;
       ctx.fill();
@@ -502,7 +507,6 @@ export function createControlChart(containerId) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = t.axis;
       for (let i = 0; i < totalN; i += stepX) ctx.fillText(fmtShortDate(dates[i]), xAt(i), padT + plotH + 10);
 
-      // Center & ±UCL EWMA curves
       const yCL = Math.round(yAt(0)) + 0.5;
       ctx.strokeStyle = t.safe; ctx.lineWidth = 1.1;
       ctx.beginPath(); ctx.moveTo(padL, yCL); ctx.lineTo(padL + plotW, yCL); ctx.stroke();
@@ -511,36 +515,34 @@ export function createControlChart(containerId) {
 
       ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = t.warn; ctx.lineWidth = 1.25;
       ctx.beginPath();
-      for (let i = 0; i < totalN; i++) (i === 0 ? ctx.moveTo : ctx.lineTo).call(ctx, xAt(i), yAt(ewUclArr[i]));
+      for (let i = 0; i < totalN; i++) (i === 0 ? ctx.moveTo : ctx.lineTo).call(ctx, xAt(i), yAt(limArr[i]));
       ctx.stroke();
       ctx.beginPath();
-      for (let i = 0; i < totalN; i++) (i === 0 ? ctx.moveTo : ctx.lineTo).call(ctx, xAt(i), yAt(-ewUclArr[i]));
+      for (let i = 0; i < totalN; i++) (i === 0 ? ctx.moveTo : ctx.lineTo).call(ctx, xAt(i), yAt(-limArr[i]));
       ctx.stroke();
       ctx.restore();
 
       ctx.fillStyle = t.warn; ctx.font = '600 9.5px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillText('+UCL', padL + plotW + 5, yAt(uclEnd));
-      ctx.fillText('-LCL', padL + plotW + 5, yAt(-uclEnd));
+      ctx.fillText(isAdaptive ? '+h' : '+UCL', padL + plotW + 5, yAt(uclEnd));
+      ctx.fillText(isAdaptive ? '-h' : '-LCL', padL + plotW + 5, yAt(-uclEnd));
 
-      // EWMA line
       ctx.beginPath();
-      for (let i = 0; i < totalN; i++) (i === 0 ? ctx.moveTo : ctx.lineTo).call(ctx, xAt(i), yAt(ewArr[i]));
-      ctx.strokeStyle = t.spcLine; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke();
+      for (let i = 0; i < totalN; i++) (i === 0 ? ctx.moveTo : ctx.lineTo).call(ctx, xAt(i), yAt(lineArr[i]));
+      ctx.strokeStyle = isAdaptive ? t.actual : t.spcLine; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke();
 
-      // Drift breach points
       for (let i = 0; i < totalN; i++) {
-        if (Math.abs(ewArr[i]) <= ewUclArr[i]) continue;
-        const cx = xAt(i), cy = yAt(ewArr[i]);
+        if (Math.abs(lineArr[i]) <= limArr[i]) continue;
+        const cx = xAt(i), cy = yAt(lineArr[i]);
         ctx.beginPath(); ctx.arc(cx, cy, 3.8, 0, Math.PI * 2);
         ctx.fillStyle = t.crit; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = t.surface; ctx.stroke();
       }
 
       if (hoverIdx >= 0 && hoverIdx < totalN) {
-        const cx = xAt(hoverIdx), cy = yAt(ewArr[hoverIdx]);
+        const cx = xAt(hoverIdx), cy = yAt(lineArr[hoverIdx]);
         ctx.save(); ctx.strokeStyle = t.crosshair; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke(); ctx.restore();
         ctx.beginPath(); ctx.arc(cx, cy, 4.4, 0, Math.PI * 2);
-        ctx.fillStyle = Math.abs(ewArr[hoverIdx]) > ewUclArr[hoverIdx] ? t.crit : t.spcLine;
+        ctx.fillStyle = Math.abs(lineArr[hoverIdx]) > limArr[hoverIdx] ? t.crit : t.spcLine;
         ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = t.surface; ctx.stroke();
       }
       return;
@@ -654,7 +656,7 @@ export function createControlChart(containerId) {
       hoverIdx = idx;
       draw();
     }
-    const { d, mode, dates, actualSlice, zArr, ewArr, ewUclArr, volArr } = layout;
+    const { d, mode, dates, actualSlice, zArr, ewArr, ewUclArr, aewArr, aewUclArr, aewWtArr, volArr } = layout;
     const z = Number(zArr[idx]);
     const ew = Number(ewArr[idx]);
     const ucl = Number(ewUclArr[idx]);
@@ -664,6 +666,15 @@ export function createControlChart(containerId) {
     if (mode === 'vol') {
       rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">Daily σ̂t</span><span class="chart-tooltip__v" style="color:var(--accent-warm)">${vol.toFixed(3)}%</span></div>`;
       rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">Annualized</span><span>${(vol * Math.sqrt(252)).toFixed(1)}%</span></div>`;
+    } else if (mode === 'aewma') {
+      const ae = Number(aewArr[idx]);
+      const alim = Number(aewUclArr[idx]);
+      const wt = Number(aewWtArr[idx]);
+      const sev = Math.abs(ae) > alim ? '▲ Adaptive Alert' : '● Normal Regime';
+      rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">AEWMA (At)</span><span class="chart-tooltip__v">${ae >= 0 ? '+' : ''}${ae.toFixed(3)}</span></div>`;
+      rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">Weight wt</span><span>${wt.toFixed(2)} (Huber)</span></div>`;
+      rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">Limit (±h)</span><span>±${alim.toFixed(3)}</span></div>`;
+      rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">Status</span><span>${sev}</span></div>`;
     } else if (mode === 'ewma') {
       const ewSev = Math.abs(ew) > ucl ? '▲ Persistent Drift' : '● Normal Trend';
       rowsHtml += `<div class="chart-tooltip__row"><span class="chart-tooltip__k">EWMA (Et)</span><span class="chart-tooltip__v">${ew >= 0 ? '+' : ''}${ew.toFixed(3)}</span></div>`;
@@ -708,7 +719,152 @@ export function createControlChart(containerId) {
 }
 
 /* ==========================================================================
-   3. MINI INLINE SVG SPARKLINE FOR KPI CARDS
+   3. SIDE-BY-SIDE NORMALIZED MULTI-CURRENCY COMPARISON CHART (Base = 100)
+   ========================================================================== */
+export const COMPARE_PALETTE = ['#14534B', '#C2742A', '#3B8A9E', '#A53A33'];
+export const COMPARE_PALETTE_DARK = ['#55BAA9', '#E6AA5F', '#78C2D4', '#E5877E'];
+
+export function createComparisonChart(containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return null;
+
+  container.innerHTML = '';
+  const canvas = document.createElement('canvas');
+  canvas.className = 'chart-canvas';
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', 'Side-by-side normalized currency comparison chart');
+  const tooltip = document.createElement('div');
+  tooltip.className = 'chart-tooltip mono';
+  container.appendChild(canvas);
+  container.appendChild(tooltip);
+
+  let current = null;
+  let hoverIdx = -1;
+  let layout = null;
+
+  function draw() {
+    if (!current || !current.items.length) return;
+    const { items, windowSize } = current;
+    const t = readChartTokens();
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const colors = dark ? COMPARE_PALETTE_DARK : COMPARE_PALETTE;
+    const { ctx, w, h } = setupHiDpiCanvas(canvas, container);
+
+    const nAll = items[0].dates.length;
+    const winN = windowSize === '60' ? 60 : windowSize === '180' ? 180 : windowSize === '260' ? 260 : nAll;
+    const startIdx = Math.max(0, nAll - winN);
+    const dates = items[0].dates.slice(startIdx);
+    const totalN = dates.length;
+
+    const normSeries = items.map((it, idx) => {
+      const sl = it.values.slice(startIdx);
+      const base = Number(sl[0]) || 1;
+      return {
+        code: it.code,
+        country: it.country,
+        color: colors[idx % colors.length],
+        vals: sl.map((v) => (v / base) * 100)
+      };
+    });
+
+    const allVals = normSeries.flatMap((s) => s.vals);
+    const minY = Math.min(100, ...allVals);
+    const maxY = Math.max(100, ...allVals);
+    const padY = (maxY - minY) * 0.1 || 1;
+    const { lo, hi, ticks } = niceTicks(minY - padY, maxY + padY, 5);
+
+    const padL = 52;
+    const padR = 20;
+    const padT = 18;
+    const padB = 30;
+    const plotW = Math.max(80, w - padL - padR);
+    const plotH = Math.max(80, h - padT - padB);
+    const xAt = (i) => padL + (i / Math.max(1, totalN - 1)) * plotW;
+    const yAt = (v) => padT + (1 - (v - lo) / Math.max(1e-9, hi - lo)) * plotH;
+    layout = { dates, normSeries, totalN, padL, padR, padT, padB, plotW, plotH, xAt, yAt };
+
+    ctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+    for (const tv of ticks) {
+      const y = Math.round(yAt(tv)) + 0.5;
+      if (y < padT - 4 || y > padT + plotH + 4) continue;
+      ctx.strokeStyle = tv === 100 ? t.divider : t.grid;
+      ctx.lineWidth = tv === 100 ? 1.1 : 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+      ctx.fillStyle = t.axis;
+      ctx.fillText(tv.toFixed(1), padL - 7, y);
+    }
+
+    const maxLabels = Math.max(3, Math.floor(plotW / 76));
+    const stepX = Math.max(1, Math.ceil((totalN - 1) / (maxLabels - 1)));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = t.axis;
+    for (let i = 0; i < totalN; i += stepX) ctx.fillText(fmtShortDate(dates[i]), xAt(i), padT + plotH + 10);
+
+    for (const s of normSeries) {
+      ctx.beginPath();
+      for (let i = 0; i < totalN; i++) (i === 0 ? ctx.moveTo : ctx.lineTo).call(ctx, xAt(i), yAt(s.vals[i]));
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 2.0;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+
+    if (hoverIdx >= 0 && hoverIdx < totalN) {
+      const cx = xAt(hoverIdx);
+      ctx.save(); ctx.strokeStyle = t.crosshair; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke(); ctx.restore();
+      for (const s of normSeries) {
+        ctx.beginPath();
+        ctx.arc(cx, yAt(s.vals[hoverIdx]), 4, 0, Math.PI * 2);
+        ctx.fillStyle = s.color; ctx.fill();
+        ctx.lineWidth = 1.6; ctx.strokeStyle = t.surface; ctx.stroke();
+      }
+    }
+  }
+
+  function onPointer(e) {
+    if (!layout) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    if (mx < layout.padL - 8 || mx > rect.width - layout.padR + 8) { clearHover(); return; }
+    const frac = Math.max(0, Math.min(1, (mx - layout.padL) / Math.max(1, layout.plotW)));
+    const idx = Math.round(frac * (layout.totalN - 1));
+    if (idx !== hoverIdx) { hoverIdx = idx; draw(); }
+    let html = `<div class="chart-tooltip__date">${layout.dates[idx]} (Base=100)</div>`;
+    for (const s of layout.normSeries) {
+      const delta = s.vals[idx] - 100;
+      html += `<div class="chart-tooltip__row"><span style="color:${s.color};font-weight:700;">● ${s.code}</span><span class="chart-tooltip__v">${s.vals[idx].toFixed(2)} (${delta >= 0 ? '+' : ''}${delta.toFixed(2)}%)</span></div>`;
+    }
+    tooltip.innerHTML = html;
+    tooltip.classList.add('is-visible');
+    positionTooltip(tooltip, container, mx, my);
+  }
+
+  function clearHover() {
+    if (hoverIdx !== -1) { hoverIdx = -1; draw(); }
+    tooltip.classList.remove('is-visible');
+  }
+
+  canvas.addEventListener('pointermove', onPointer);
+  canvas.addEventListener('pointerleave', clearHover);
+  const ro = new ResizeObserver(() => requestAnimationFrame(draw));
+  ro.observe(container);
+
+  return {
+    render(items, windowSize = '180') {
+      current = { items, windowSize };
+      hoverIdx = -1;
+      tooltip.classList.remove('is-visible');
+      draw();
+    },
+    redraw() { draw(); },
+    destroy() { ro.disconnect(); }
+  };
+}
+
+/* ==========================================================================
+   4. MINI INLINE SVG SPARKLINE FOR KPI CARDS
    ========================================================================== */
 export function renderSparklineSvg(values, colorVar = 'var(--accent)') {
   if (!values || values.length < 2) return '';
