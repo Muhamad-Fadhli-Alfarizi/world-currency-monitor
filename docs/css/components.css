@@ -2760,8 +2760,8 @@ body.is-entering-dashboard #kpi-section {
 }
 
 @keyframes coverFadeOut {
-  0%   { opacity: 1; filter: blur(0px); }
-  100% { opacity: 0; filter: blur(6px); }
+  0%   { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 @keyframes coverTopExit {

@@ -110,11 +110,12 @@ export function createEditorialGlobe(containerId, options = {}) {
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+  const isEmbedded = (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
 
   const state = {
     mode: 'loading', // 'loading' | 'webgl' | 'svg'
     dark: document.documentElement.dataset.theme === 'dark',
-    autoSpin: !prefersReducedMotion,
+    autoSpin: !prefersReducedMotion && !isEmbedded,
     spinSpeed: 0,
     idleTimer: null,
     inView: true,
@@ -200,6 +201,9 @@ export function createEditorialGlobe(containerId, options = {}) {
   let globeTexture = null;
   let texCanvas = null;
   let texCtx = null;
+  let baseCanvas = null;
+  let baseCtx = null;
+  let baseDirty = true;
   let atmoMat = null;
   let arcGroup = null;
   let rafId = null;
@@ -367,8 +371,72 @@ export function createEditorialGlobe(containerId, options = {}) {
     return idx > 0 && idx < state.idToCode.length ? state.idToCode[idx] : null;
   }
 
-  /* ---------- WebGL Texture Painting ---------- */
-  function drawWorldTexture() {
+  /* ---------- WebGL Texture Painting (Cached Base Layer + Instant Hover Overlay) ---------- */
+  function paintPolygonTo(ctx, geom, style, w, h, texScale) {
+    ctx.fillStyle = style.fill;
+    ctx.strokeStyle = style.stroke;
+    ctx.lineWidth = Math.max(0.7, style.lw * (texScale * 0.62));
+    ctx.lineJoin = 'round';
+    const drawRing = (ring) => {
+      if (!ring || ring.length < 2) return;
+      ctx.beginPath();
+      let prevLon = null;
+      for (let i = 0; i < ring.length; i++) {
+        const [lon, lat] = ring[i];
+        const x = ((lon + 180) / 360) * w;
+        const y = ((90 - lat) / 180) * h;
+        if (i === 0 || (prevLon !== null && Math.abs(lon - prevLon) > 180)) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+        prevLon = lon;
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    };
+    if (geom.type === 'Polygon') {
+      for (const r of geom.coordinates) drawRing(r);
+    } else if (geom.type === 'MultiPolygon') {
+      for (const poly of geom.coordinates) for (const r of poly) drawRing(r);
+    }
+  }
+
+  function rebuildBaseMap(t) {
+    if (!baseCtx || !baseCanvas) return;
+    const w = baseCanvas.width;
+    const h = baseCanvas.height;
+    const texScale = w / 1024;
+
+    const grad = baseCtx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, t.oceanTop);
+    grad.addColorStop(0.5, t.oceanMid);
+    grad.addColorStop(1, t.oceanBot);
+    baseCtx.fillStyle = grad;
+    baseCtx.fillRect(0, 0, w, h);
+
+    // Whisper-soft cartographic graticule
+    baseCtx.strokeStyle = t.grid;
+    baseCtx.lineWidth = Math.max(0.75, texScale * 0.52);
+    for (let lon = -180; lon <= 180; lon += 20) {
+      const x = ((lon + 180) / 360) * w;
+      baseCtx.beginPath(); baseCtx.moveTo(x, 0); baseCtx.lineTo(x, h); baseCtx.stroke();
+    }
+    for (let lat = -60; lat <= 60; lat += 20) {
+      const y = ((90 - lat) / 180) * h;
+      baseCtx.beginPath(); baseCtx.moveTo(0, y); baseCtx.lineTo(w, y); baseCtx.stroke();
+    }
+
+    if (state.worldFeatures) {
+      for (const feat of state.worldFeatures) {
+        if (!feat.geometry) continue;
+        const idStr = String(feat.id || '').padStart(3, '0');
+        const code = NUM_TO_CURR[idStr] || null;
+        paintPolygonTo(baseCtx, feat.geometry, getCountryFill(code, false, false, t), w, h, texScale);
+      }
+    }
+    baseDirty = false;
+  }
+
+  function drawWorldTexture(forceBase = false) {
     if (state.mode === 'svg') {
       renderSvgFallback();
       return;
@@ -377,57 +445,16 @@ export function createEditorialGlobe(containerId, options = {}) {
     const t = readGlobeTokens();
     const w = texCanvas.width;
     const h = texCanvas.height;
-
-    const grad = texCtx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, t.oceanTop);
-    grad.addColorStop(0.5, t.oceanMid);
-    grad.addColorStop(1, t.oceanBot);
-    texCtx.fillStyle = grad;
-    texCtx.fillRect(0, 0, w, h);
-
     const texScale = w / 1024;
 
-    // Whisper-soft cartographic graticule
-    texCtx.strokeStyle = t.grid;
-    texCtx.lineWidth = Math.max(0.8, texScale * 0.48);
-    for (let lon = -180; lon <= 180; lon += 20) {
-      const x = ((lon + 180) / 360) * w;
-      texCtx.beginPath(); texCtx.moveTo(x, 0); texCtx.lineTo(x, h); texCtx.stroke();
-    }
-    for (let lat = -60; lat <= 60; lat += 20) {
-      const y = ((90 - lat) / 180) * h;
-      texCtx.beginPath(); texCtx.moveTo(0, y); texCtx.lineTo(w, y); texCtx.stroke();
+    if (forceBase || baseDirty) {
+      rebuildBaseMap(t);
     }
 
-    if (state.worldFeatures) {
-      const paintPoly = (geom, style) => {
-        texCtx.fillStyle = style.fill;
-        texCtx.strokeStyle = style.stroke;
-        texCtx.lineWidth = Math.max(0.7, style.lw * (texScale * 0.56));
-        texCtx.lineJoin = 'round';
-        const drawRing = (ring) => {
-          if (!ring || ring.length < 2) return;
-          texCtx.beginPath();
-          let prevLon = null;
-          for (let i = 0; i < ring.length; i++) {
-            const [lon, lat] = ring[i];
-            const x = ((lon + 180) / 360) * w;
-            const y = ((90 - lat) / 180) * h;
-            if (i === 0 || (prevLon !== null && Math.abs(lon - prevLon) > 180)) texCtx.moveTo(x, y);
-            else texCtx.lineTo(x, y);
-            prevLon = lon;
-          }
-          texCtx.closePath();
-          texCtx.fill();
-          texCtx.stroke();
-        };
-        if (geom.type === 'Polygon') {
-          for (const r of geom.coordinates) drawRing(r);
-        } else if (geom.type === 'MultiPolygon') {
-          for (const poly of geom.coordinates) for (const r of poly) drawRing(r);
-        }
-      };
+    // Blit cached FHD base map in <1ms, then paint only hovered/selected country on top
+    texCtx.drawImage(baseCanvas, 0, 0);
 
+    if (state.worldFeatures && (state.hoveredCode || state.selectedCode)) {
       const hoveredQ = [];
       const selectedQ = [];
       for (const feat of state.worldFeatures) {
@@ -436,10 +463,9 @@ export function createEditorialGlobe(containerId, options = {}) {
         const code = NUM_TO_CURR[idStr] || null;
         if (code && code === state.selectedCode) selectedQ.push({ feat, code });
         else if (code && code === state.hoveredCode) hoveredQ.push({ feat, code });
-        else paintPoly(feat.geometry, getCountryFill(code, false, false, t));
       }
-      for (const it of hoveredQ) paintPoly(it.feat.geometry, getCountryFill(it.code, false, true, t));
-      for (const it of selectedQ) paintPoly(it.feat.geometry, getCountryFill(it.code, true, false, t));
+      for (const it of hoveredQ) paintPolygonTo(texCtx, it.feat.geometry, getCountryFill(it.code, false, true, t), w, h, texScale);
+      for (const it of selectedQ) paintPolygonTo(texCtx, it.feat.geometry, getCountryFill(it.code, true, false, t), w, h, texScale);
     }
 
     if (atmoMat) {
@@ -786,9 +812,14 @@ export function createEditorialGlobe(containerId, options = {}) {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: true,
-        powerPreference: 'high-performance'
+        powerPreference: 'default'
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const targetDpr = (w) => {
+        if (isEmbedded) return 1;
+        const cap = w > 720 ? 1.25 : 1.5;
+        return Math.min(window.devicePixelRatio || 1, cap);
+      };
+      renderer.setPixelRatio(targetDpr(width));
       renderer.setSize(width, height, false);
       renderer.outputEncoding = THREE.sRGBEncoding;
 
@@ -822,19 +853,25 @@ export function createEditorialGlobe(containerId, options = {}) {
       globeGroup.rotation.order = 'XYZ';
       scene.add(globeGroup);
 
-      const maxTex = renderer.capabilities.maxTextureSize || 2048;
-      const texW = maxTex >= 4096 ? 4096 : 2048;
+      // Crisp FHD texture (2048x1024; 1024x512 in embedded portfolio preview) — 4x lighter VRAM than 4K
+      const texW = isEmbedded ? 1024 : 2048;
       const texH = texW / 2;
+
+      baseCanvas = document.createElement('canvas');
+      baseCanvas.width = texW;
+      baseCanvas.height = texH;
+      baseCtx = baseCanvas.getContext('2d');
+      baseDirty = true;
 
       texCanvas = document.createElement('canvas');
       texCanvas.width = texW;
       texCanvas.height = texH;
       texCtx = texCanvas.getContext('2d');
       globeTexture = new THREE.CanvasTexture(texCanvas);
-      globeTexture.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
-      globeTexture.minFilter = THREE.LinearMipmapLinearFilter;
+      globeTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      globeTexture.minFilter = THREE.LinearFilter;
       globeTexture.magFilter = THREE.LinearFilter;
-      globeTexture.generateMipmaps = true;
+      globeTexture.generateMipmaps = false;
       globeTexture.encoding = THREE.sRGBEncoding;
 
       // Matte paper-stone globe material (no plastic glare)
@@ -843,7 +880,7 @@ export function createEditorialGlobe(containerId, options = {}) {
         roughness: 0.92,
         metalness: 0.02
       });
-      earthMesh = new THREE.Mesh(new THREE.SphereGeometry(R, 96, 72), sphereMat);
+      earthMesh = new THREE.Mesh(new THREE.SphereGeometry(R, 64, 48), sphereMat);
       globeGroup.add(earthMesh);
 
       // Subtle Warm Fresnel Rim Atmosphere (low intensity, calm editorial feel)
@@ -872,7 +909,7 @@ export function createEditorialGlobe(containerId, options = {}) {
           }
         `
       });
-      scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.045, 72, 56), atmoMat));
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.045, 48, 36), atmoMat));
 
       arcGroup = new THREE.Group();
       globeGroup.add(arcGroup);
@@ -1088,7 +1125,7 @@ export function createEditorialGlobe(containerId, options = {}) {
       state.currencies = list || [];
       state.currMap = new Map(state.currencies.map((c) => [c.code, c]));
       updateSelectedLabelContent();
-      drawWorldTexture();
+      drawWorldTexture(true);
       buildArc(state.selectedCode);
     },
     focusCurrency(code, pauseSpin = false) {
@@ -1112,11 +1149,11 @@ export function createEditorialGlobe(containerId, options = {}) {
     },
     setLayerMode(mode) {
       state.layerMode = mode === 'forecast' ? 'forecast' : 'spc';
-      drawWorldTexture();
+      drawWorldTexture(true);
     },
     setSpcFilter(bucket) {
       state.spcFilter = bucket || 'all';
-      drawWorldTexture();
+      drawWorldTexture(true);
     },
     setAutoSpin(flag) {
       state.autoSpin = Boolean(flag);
@@ -1136,10 +1173,11 @@ export function createEditorialGlobe(containerId, options = {}) {
           if (w && h) {
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
+            renderer.setPixelRatio(isEmbedded ? 1 : Math.min(window.devicePixelRatio || 1, w > 720 ? 1.25 : 1.5));
             renderer.setSize(w, h, false);
           }
         }
-        drawWorldTexture();
+        drawWorldTexture(true);
         buildArc(state.selectedCode);
       });
     },
@@ -1151,6 +1189,7 @@ export function createEditorialGlobe(containerId, options = {}) {
           if (w && h) {
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
+            renderer.setPixelRatio(isEmbedded ? 1 : Math.min(window.devicePixelRatio || 1, w > 720 ? 1.25 : 1.5));
             renderer.setSize(w, h, false);
             renderOneFrame();
           }
