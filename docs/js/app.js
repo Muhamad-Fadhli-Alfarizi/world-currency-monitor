@@ -117,36 +117,125 @@ function mountGlobeTo(slotId) {
   }
 }
 
+const prefersReducedMotion = () =>
+  window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let isViewTransitioning = false;
+
 function enterDashboard(targetCode = null, filterMode = null, scrollToDesk = false) {
-  state.coverOpen = false;
-  document.body.classList.remove('is-cover-open');
+  if (!state.coverOpen || isViewTransitioning) {
+    if (filterMode) setStatusFilter(filterMode);
+    if (targetCode) selectCurrency(targetCode, scrollToDesk, false);
+    return;
+  }
+
   const cov = el('observatory-cover');
-  if (cov) cov.classList.add('is-hidden');
-  mountGlobeTo('dashboard-globe-mount');
+  const finishEnter = () => {
+    state.coverOpen = false;
+    document.body.classList.remove('is-cover-open');
+    if (cov) {
+      cov.classList.remove('is-leaving', 'is-entering');
+      cov.classList.add('is-hidden');
+    }
+    mountGlobeTo('dashboard-globe-mount');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (filterMode) setStatusFilter(filterMode);
+    if (targetCode) {
+      selectCurrency(targetCode, scrollToDesk, false);
+    }
+    requestAnimationFrame(() => {
+      if (state.globe) state.globe.resize();
+      if (state.fcChart) state.fcChart.redraw();
+      if (state.spcChart) state.spcChart.redraw();
+      if (state.cmpChart) state.cmpChart.redraw();
+      if (state.covChart) state.covChart.redraw();
+    });
+  };
+
+  if (prefersReducedMotion() || !cov) {
+    finishEnter();
+    return;
+  }
+
+  isViewTransitioning = true;
+  state.coverOpen = false;
+
+  // Reveal dashboard underneath with staggered cascade while Cover glides/crossfades out
+  document.body.classList.remove('is-cover-open');
+  document.body.classList.add('is-entering-dashboard');
+  cov.classList.remove('is-entering');
+  cov.classList.add('is-leaving');
   window.scrollTo({ top: 0, behavior: 'instant' });
+
   if (filterMode) setStatusFilter(filterMode);
   if (targetCode) {
-    selectCurrency(targetCode, scrollToDesk, false);
+    selectCurrency(targetCode, false, false);
   }
+
+  // Redraw charts while dashboard enters so they are crisp immediately
   requestAnimationFrame(() => {
-    if (state.globe) state.globe.resize();
     if (state.fcChart) state.fcChart.redraw();
     if (state.spcChart) state.spcChart.redraw();
     if (state.cmpChart) state.cmpChart.redraw();
     if (state.covChart) state.covChart.redraw();
   });
+
+  // Hand off the live 3D globe seamlessly into the rising Dashboard Globe card
+  setTimeout(() => {
+    mountGlobeTo('dashboard-globe-mount');
+    requestAnimationFrame(() => {
+      if (state.globe) state.globe.resize();
+    });
+  }, 240);
+
+  // Clean up Cover overlay after exit completes
+  setTimeout(() => {
+    cov.classList.remove('is-leaving');
+    cov.classList.add('is-hidden');
+    if (targetCode && scrollToDesk) {
+      const desk = el('explorer-section');
+      if (desk) desk.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 430);
+
+  // Clean up entrance animation class after stagger finishes
+  setTimeout(() => {
+    document.body.classList.remove('is-entering-dashboard');
+    isViewTransitioning = false;
+  }, 760);
 }
 
 function openCover() {
-  state.coverOpen = true;
-  document.body.classList.add('is-cover-open');
+  if (state.coverOpen || isViewTransitioning) return;
+
   const cov = el('observatory-cover');
-  if (cov) cov.classList.remove('is-hidden');
+  if (prefersReducedMotion() || !cov) {
+    state.coverOpen = true;
+    document.body.classList.add('is-cover-open');
+    if (cov) cov.classList.remove('is-hidden', 'is-leaving', 'is-entering');
+    mountGlobeTo('cover-globe-mount');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    requestAnimationFrame(() => {
+      if (state.globe) state.globe.resize();
+    });
+    return;
+  }
+
+  isViewTransitioning = true;
+  state.coverOpen = true;
+  cov.classList.remove('is-hidden', 'is-leaving');
+  cov.classList.add('is-entering');
   mountGlobeTo('cover-globe-mount');
-  window.scrollTo({ top: 0, behavior: 'instant' });
   requestAnimationFrame(() => {
     if (state.globe) state.globe.resize();
   });
+
+  setTimeout(() => {
+    document.body.classList.add('is-cover-open');
+    cov.classList.remove('is-entering');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    isViewTransitioning = false;
+  }, 460);
 }
 
 function applyTheme(dark, persist = false) {

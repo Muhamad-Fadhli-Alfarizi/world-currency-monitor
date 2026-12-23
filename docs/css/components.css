@@ -2662,10 +2662,10 @@ html[data-theme="dark"] .model-chip[aria-pressed="true"] {
 }
 
 /* ==========================================================================
-   13. FUTURISTIC ORBITAL COVER SCREEN (100dvh Entry Experience)
+   13. FUTURISTIC ORBITAL COVER SCREEN (100dvh Entry Experience + Cinematic Transitions)
    ========================================================================== */
 body.is-cover-open {
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 body.is-cover-open .site-header,
@@ -2686,11 +2686,152 @@ body.is-cover-open #scroll-progress {
   background:
     radial-gradient(ellipse 85% 60% at 50% 92%, var(--accent-soft) 0%, transparent 72%),
     var(--bg-canvas);
-  transition: opacity 0.36s var(--ease-calm), transform 0.36s var(--ease-calm);
+  will-change: opacity, transform;
 }
 
 .cover-screen.is-hidden {
   display: none !important;
+}
+
+/* Cover -> Full Dashboard Cinematic Exit Overlay */
+.cover-screen.is-leaving {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  animation: coverFadeOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cover-screen.is-leaving .cover-topbar {
+  animation: coverTopExit 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cover-screen.is-leaving .cover-center {
+  animation: coverCenterExit 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cover-screen.is-leaving .cover-globe-frame {
+  animation: coverGlobeDive 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cover-screen.is-leaving .cover-dock {
+  animation: coverDockExit 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Full Dashboard -> Cover Cinematic Return */
+.cover-screen.is-entering {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  animation: coverFadeIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cover-screen.is-entering .cover-center {
+  animation: coverCenterEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cover-screen.is-entering .cover-globe-frame {
+  animation: coverGlobeRise 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cover-screen.is-entering .cover-dock {
+  animation: coverDockEnter 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+/* Dashboard Staggered Cascade Reveal when Entering from Cover */
+body.is-entering-dashboard .site-header {
+  animation: dashHeaderIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.is-entering-dashboard .hero-copy {
+  animation: dashRiseIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.07s both;
+}
+
+body.is-entering-dashboard .globe-panel {
+  animation: dashGlobeCardIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.13s both;
+}
+
+body.is-entering-dashboard .ticker-band {
+  animation: dashRiseIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.19s both;
+}
+
+body.is-entering-dashboard #kpi-section {
+  animation: dashRiseIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+
+@keyframes coverFadeOut {
+  0%   { opacity: 1; filter: blur(0px); }
+  100% { opacity: 0; filter: blur(6px); }
+}
+
+@keyframes coverTopExit {
+  0%   { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-16px); }
+}
+
+@keyframes coverCenterExit {
+  0%   { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-30px) scale(0.965); }
+}
+
+@keyframes coverGlobeDive {
+  0%   { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0.15; transform: translateX(-50%) translateY(-22px) scale(1.06); }
+}
+
+@keyframes coverDockExit {
+  0%   { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 24px); }
+}
+
+@keyframes coverFadeIn {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes coverCenterEnter {
+  0%   { opacity: 0; transform: translateY(20px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes coverGlobeRise {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(42px) scale(0.95); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@keyframes coverDockEnter {
+  0%   { opacity: 0; transform: translate(-50%, 18px); }
+  100% { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes dashHeaderIn {
+  0%   { opacity: 0; transform: translateY(-14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dashRiseIn {
+  0%   { opacity: 0; transform: translateY(24px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dashGlobeCardIn {
+  0%   { opacity: 0; transform: translateY(28px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-screen.is-leaving,
+  .cover-screen.is-entering,
+  .cover-screen.is-leaving *,
+  .cover-screen.is-entering *,
+  body.is-entering-dashboard .site-header,
+  body.is-entering-dashboard .hero-copy,
+  body.is-entering-dashboard .globe-panel,
+  body.is-entering-dashboard .ticker-band,
+  body.is-entering-dashboard #kpi-section {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* Subtle futuristic precision grid lines (ultra-faint, zero noise) */
