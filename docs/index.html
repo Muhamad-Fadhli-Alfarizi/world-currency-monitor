@@ -1,1815 +1,753 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>World Currency Monitor — 30-Day Forecast &amp; Stability Observatory · Muhamad Fadhli Alfarizi</title>
-  <meta name="description" content="Daily auto-updating global currency observatory tracking 151 world currencies with 30-day ARIMA forecasts, Statistical Process Control stability checks, and an interactive 3D country globe." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314534B'/%3E%3Ctext x='30' y='47' text-anchor='middle' fill='%23F5F6F2' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='44'%3Ef%3C/text%3E%3C/svg%3E" />
+  <title>World Currency Monitor — 30-Day ARIMA Forecast &amp; Stability Observatory</title>
+  <meta name="description" content="A calm, daily-updated global observatory tracking 151 sovereign currencies with 30-trading-day ARIMA forecasts, Statistical Process Control (±2σ / ±3σ) shock monitoring, and an interactive 3D editorial globe." />
+  <meta name="author" content="Muhamad Fadhli Alfarizi" />
+  <meta name="theme-color" content="#FAF9F5" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1A1917" media="(prefers-color-scheme: dark)" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Open Graph & Social Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="World Currency Monitor — 30-Day Forecast &amp; Stability Observatory" />
+  <meta property="og:description" content="Daily 30-trading-day ARIMA forecasts and Statistical Process Control shock alerts across 151 world currencies." />
+  <meta property="og:url" content="https://muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart/" />
+  <meta property="og:image" content="https://muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart/og-image.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="World Currency Monitor" />
+  <meta name="twitter:description" content="Track 151 world currencies with daily ARIMA forecasts and ±2σ / ±3σ stability alerts." />
 
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231F1E1D'/%3E%3Ctext x='31' y='46' text-anchor='middle' fill='%23FAF9F5' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='42'%3Ef%3C/text%3E%3C/svg%3E" />
 
+  <!-- Anti-FOUC Theme Initialization (Respects saved preference or OS prefers-color-scheme) -->
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            display: ['"Bricolage Grotesque"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
-          },
-          colors: {
-            alabaster: '#F5F6F2',
-            mist: '#E6ECE8',
-            verdigris: '#55BAA9',
-            ochre: {
-              DEFAULT: '#C2742A',
-              600: '#A85C19',
-              700: '#8A4A12',
-              300: '#E6AA5F'
-            },
-            pine: {
-              DEFAULT: '#14534B',
-              600: '#1D6B60',
-              700: '#10423B',
-              800: '#142C28',
-              900: '#0D1F1C',
-              950: '#071311'
-            }
-          }
-        }
-      }
-    };
+    (function () {
+      try {
+        var saved = localStorage.getItem('currency-monitor-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = saved ? saved : (prefersDark ? 'dark' : 'light');
+      } catch (_) {}
+    })();
   </script>
 
-  <style>
-    :root { color-scheme: light; }
-    html.dark { color-scheme: dark; }
+  <!-- Strictly 3 Typography Families: Newsreader (Editorial Serif), Inter (UI), JetBrains Mono (Tabular Data) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" /></noscript>
 
-    body {
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      overflow-x: hidden;
-    }
-    h1, h2, h3, h4, .font-display {
-      font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
-    }
-    .font-mono-tabular {
-      font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-variant-numeric: tabular-nums;
-    }
-    .brand-f {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-style: italic;
-      font-weight: 700;
-      line-height: 1;
-    }
-
-    /* Layered Currency-Studio Ambient Backdrop (gives frosted glass real optical depth) */
-    .ambient-canvas {
-      position: fixed; inset: 0; z-index: -3; pointer-events: none;
-      background-color: #EFF2ED;
-      background-image:
-        radial-gradient(ellipse 65% 50% at 12% 8%, rgba(85, 186, 169, 0.28) 0%, transparent 65%),
-        radial-gradient(ellipse 55% 48% at 88% 16%, rgba(194, 116, 42, 0.18) 0%, transparent 65%),
-        radial-gradient(ellipse 60% 50% at 50% 92%, rgba(20, 83, 75, 0.14) 0%, transparent 68%),
-        radial-gradient(circle at 0 0, rgba(20, 83, 75, 0.10) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px;
-    }
-    html.dark .ambient-canvas {
-      background-color: #06110F;
-      background-image:
-        radial-gradient(ellipse 60% 48% at 15% 10%, rgba(85, 186, 169, 0.17) 0%, transparent 65%),
-        radial-gradient(ellipse 52% 45% at 85% 18%, rgba(194, 116, 42, 0.14) 0%, transparent 65%),
-        radial-gradient(ellipse 58% 48% at 50% 94%, rgba(20, 83, 75, 0.24) 0%, transparent 68%),
-        radial-gradient(circle at 0 0, rgba(85, 186, 169, 0.10) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px;
-    }
-
-    /* Modern Frosted Translucent Glass Surfaces (Signature Pine/Alabaster Palette) */
-    .glass-panel {
-      background: rgba(255, 255, 255, 0.68);
-      backdrop-filter: blur(20px) saturate(145%);
-      -webkit-backdrop-filter: blur(20px) saturate(145%);
-      border: 1px solid rgba(255, 255, 255, 0.78);
-      box-shadow:
-        0 10px 32px -12px rgba(10, 22, 20, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.85);
-    }
-    html.dark .glass-panel {
-      background: rgba(13, 31, 28, 0.62);
-      border: 1px solid rgba(85, 186, 169, 0.18);
-      box-shadow:
-        0 16px 40px -16px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-
-    .glass-soft {
-      background: rgba(245, 246, 242, 0.62);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(20, 83, 75, 0.11);
-    }
-    html.dark .glass-soft {
-      background: rgba(7, 19, 17, 0.52);
-      border: 1px solid rgba(85, 186, 169, 0.14);
-    }
-
-    .glass-nav {
-      background: rgba(245, 246, 242, 0.72);
-      backdrop-filter: blur(22px) saturate(150%);
-      -webkit-backdrop-filter: blur(22px) saturate(150%);
-      border-bottom: 1px solid rgba(20, 83, 75, 0.10);
-    }
-    html.dark .glass-nav {
-      background: rgba(7, 19, 17, 0.74);
-      border-bottom: 1px solid rgba(85, 186, 169, 0.16);
-    }
-
-    #scroll-progress {
-      position: fixed; top: 0; left: 0; height: 2.5px; width: 0%; z-index: 80;
-      background: linear-gradient(90deg, #14534B, #C2742A);
-      transition: width 0.08s linear;
-    }
-    html.dark #scroll-progress { background: linear-gradient(90deg, #55BAA9, #E6AA5F); }
-
-    /* Tactile Interactive Controls */
-    .pill-toggle { transition: all 150ms ease; cursor: pointer; }
-    .pill-toggle[aria-pressed="true"] {
-      background-color: #14534B;
-      color: #F5F6F2;
-      border-color: #14534B;
-      box-shadow: 0 4px 12px -4px rgba(20, 83, 75, 0.45);
-    }
-    html.dark .pill-toggle[aria-pressed="true"] {
-      background-color: #55BAA9;
-      color: #071311;
-      border-color: #55BAA9;
-      box-shadow: 0 4px 14px -4px rgba(85, 186, 169, 0.45);
-    }
-
-    .tab-pill { transition: all 150ms ease; cursor: pointer; }
-    .tab-pill[aria-selected="true"] {
-      background-color: #14534B;
-      color: #F5F6F2;
-    }
-    html.dark .tab-pill[aria-selected="true"] {
-      background-color: #55BAA9;
-      color: #071311;
-    }
-
-    /* Switch */
-    .switch-track { width: 34px; height: 18px; border-radius: 9999px; position: relative; transition: background-color 160ms ease; }
-    .switch-thumb { width: 14px; height: 14px; border-radius: 9999px; position: absolute; top: 2px; left: 2px; transition: transform 160ms ease; }
-    button[aria-checked="true"] .switch-thumb { transform: translateX(16px); }
-
-    /* Country Picker Row */
-    .country-card-row {
-      transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
-      cursor: pointer;
-    }
-    .country-card-row:hover { background-color: rgba(20, 83, 75, 0.06); }
-    html.dark .country-card-row:hover { background-color: rgba(85, 186, 169, 0.09); }
-    .country-card-row[aria-selected="true"] {
-      background: rgba(20, 83, 75, 0.11);
-      border-color: rgba(20, 83, 75, 0.45);
-      box-shadow: inset 3.5px 0 0 #14534B;
-    }
-    html.dark .country-card-row[aria-selected="true"] {
-      background: rgba(85, 186, 169, 0.14);
-      border-color: rgba(85, 186, 169, 0.45);
-      box-shadow: inset 3.5px 0 0 #55BAA9;
-    }
-
-    /* Live Scrolling Currency Ticker */
-    @keyframes currencyMarquee {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-    .ticker-track { display: flex; width: max-content; animation: currencyMarquee 48s linear infinite; }
-    .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
-
-    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
-      outline: 2px solid #C2742A; outline-offset: 2px;
-    }
-    html.dark button:focus-visible, html.dark input:focus-visible, html.dark select:focus-visible, html.dark a:focus-visible {
-      outline-color: #55BAA9;
-    }
-
-    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
-    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(20, 83, 75, 0.25); border-radius: 999px; }
-    html.dark .thin-scroll::-webkit-scrollbar-thumb { background: rgba(85, 186, 169, 0.28); }
-
-    @media (prefers-reduced-motion: reduce) {
-      .ticker-track { animation: none; }
-      *, *::before, *::after { transition-duration: 0.01ms !important; }
-    }
-  </style>
+  <!-- Modular Design System CSS (Zero CDN Tailwind Runtime) -->
+  <link rel="stylesheet" href="css/tokens.css?v=3" />
+  <link rel="stylesheet" href="css/base.css?v=3" />
+  <link rel="stylesheet" href="css/components.css?v=4" />
 </head>
-<body class="text-pine-950 dark:text-alabaster min-h-screen flex flex-col">
-  <div class="ambient-canvas" aria-hidden="true"></div>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
   <div id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- ==================== FLOATING GLASS HEADER ==================== -->
-  <header class="sticky top-0 z-40 glass-nav">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <a href="#top" class="flex items-center gap-3 min-w-0">
-        <span class="w-9 h-9 rounded-xl bg-pine dark:bg-verdigris text-alabaster dark:text-pine-950 flex items-center justify-center shadow-sm shrink-0">
-          <span class="brand-f text-2xl -ml-0.5">f</span>
-        </span>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="font-display font-extrabold text-sm sm:text-base tracking-tight whitespace-nowrap">World Currency Monitor</span>
-            <span class="hidden xl:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono-tabular font-semibold whitespace-nowrap bg-verdigris/20 text-pine dark:text-verdigris">
-              <span class="w-1.5 h-1.5 rounded-full bg-pine dark:bg-verdigris"></span>
-              UPDATED DAILY
+  <!-- ==================== 1. STICKY EDITORIAL NAVBAR ==================== -->
+  <header class="site-header">
+    <div class="container container--hero header-inner">
+      <a href="#top" class="brand">
+        <span class="brand__mark" aria-hidden="true">f</span>
+        <div class="brand__text">
+          <div class="brand__title-row">
+            <span class="brand__name">World Currency Monitor</span>
+            <span class="live-pill">
+              <span class="live-pill__dot" aria-hidden="true"></span>
+              Updated daily
             </span>
           </div>
-          <div id="nav-meta" class="font-mono-tabular text-[10px] text-pine-900/60 dark:text-mist/60 truncate">
-            151 Sovereign Currencies · 30-Day Outlook
-          </div>
+          <span id="nav-meta" class="brand__meta mono">151 Currencies · 30-Day Outlook</span>
         </div>
       </a>
 
-      <nav aria-label="Dashboard navigation" class="hidden lg:flex items-center gap-1 text-xs font-semibold shrink-0">
-        <a href="#globe-observatory" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-pine-900/75 dark:text-mist/80 hover:text-pine dark:hover:text-verdigris hover:bg-pine/5 dark:hover:bg-verdigris/10 transition">
-          <span class="font-mono-tabular text-[10px] text-ochre-600 dark:text-ochre-300 mr-1.5">01</span>Globe Map
-        </a>
-        <a href="#currency-desk" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-pine-900/75 dark:text-mist/80 hover:text-pine dark:hover:text-verdigris hover:bg-pine/5 dark:hover:bg-verdigris/10 transition">
-          <span class="font-mono-tabular text-[10px] text-ochre-600 dark:text-ochre-300 mr-1.5">02</span>Currency Explorer
-        </a>
-        <a href="#evidence" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-pine-900/75 dark:text-mist/80 hover:text-pine dark:hover:text-verdigris hover:bg-pine/5 dark:hover:bg-verdigris/10 transition">
-          <span class="font-mono-tabular text-[10px] text-ochre-600 dark:text-ochre-300 mr-1.5">03</span>Reports &amp; Accuracy
-        </a>
+      <nav class="header-nav" aria-label="Primary sections">
+        <a href="#globe-observatory" class="header-nav__link"><span class="header-nav__num">01</span>Globe</a>
+        <a href="#currency-desk" class="header-nav__link"><span class="header-nav__num">02</span>Explorer</a>
+        <a href="#evidence" class="header-nav__link"><span class="header-nav__num">03</span>Reports</a>
+        <a href="#how-it-works" class="header-nav__link"><span class="header-nav__num">04</span>Method</a>
       </nav>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Plain-English Guide Toggle -->
-        <button id="guide-toggle" type="button" role="switch" aria-checked="true" title="Toggle plain-English explanations"
-                class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl glass-soft text-xs font-semibold hover:border-ochre transition cursor-pointer">
-          <span class="text-[11px]">Guides</span>
-          <span class="switch-track bg-pine dark:bg-verdigris">
-            <span class="switch-thumb bg-alabaster dark:bg-pine-950 shadow-sm"></span>
-          </span>
+      <div class="header-actions">
+        <button id="guide-toggle" type="button" role="switch" aria-checked="true" title="Toggle plain-English explanations" class="switch-btn header-guides">
+          <span>Guides</span>
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
         </button>
 
-        <a href="https://github.com/Muhamad-Fadhli-Alfarizi/idr-usd-arima-control-chart" target="_blank" rel="noopener noreferrer"
-           class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-soft text-xs font-semibold hover:border-ochre transition">
-          <i data-lucide="github" class="w-3.5 h-3.5"></i>
+        <a href="https://github.com/Muhamad-Fadhli-Alfarizi/idr-usd-arima-control-chart" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm header-code">
+          <span data-icon="github" data-icon-size="14"></span>
           <span>Code</span>
         </a>
 
-        <a href="https://muhamad-fadhli-alfarizi.github.io" target="_blank" rel="noopener noreferrer"
-           class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pine hover:bg-pine-700 dark:bg-verdigris dark:hover:bg-alabaster text-alabaster dark:text-pine-950 transition">
+        <a href="https://muhamad-fadhli-alfarizi.github.io" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm header-portfolio">
           <span>Portfolio</span>
-          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          <span data-icon="arrowUpRight" data-icon-size="14"></span>
         </a>
 
-        <button id="theme-toggle" type="button" aria-label="Toggle light and dark theme" title="Switch Light / Dark Mode"
-                class="w-9 h-9 rounded-xl glass-soft hover:border-ochre text-pine dark:text-verdigris flex items-center justify-center transition cursor-pointer">
-          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
-          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
-        </button>
+        <button id="theme-toggle" type="button" class="btn btn--icon" aria-label="Switch color theme" title="Switch Light / Dark Mode"></button>
       </div>
     </div>
   </header>
 
-  <main id="top" class="flex-1">
+  <!-- Optional Stale Data Notice (Shown automatically only if snapshot > 72h old) -->
+  <div id="stale-data-banner" class="stale-banner is-hidden" role="status">
+    <div class="container container--hero stale-banner__inner">
+      <span id="stale-data-text"></span>
+    </div>
+  </div>
 
-    <!-- ==================== 01. TRANSLUCENT CURRENCY HERO + PIN-FREE 3D COUNTRY GLOBE ==================== -->
-    <section id="globe-observatory" class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-5 space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+  <main id="main-content">
+    <div id="top"></div>
 
-        <!-- Left Editorial Lead + Global Briefing (5 cols) -->
-        <div class="lg:col-span-5 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-soft text-[11px] font-mono-tabular">
-              <span class="text-ochre-600 dark:text-ochre-300 font-bold">GLOBAL CURRENCY OBSERVATORY</span>
-              <span class="opacity-30">·</span>
-              <span id="hero-date-tag" class="text-pine-900/70 dark:text-mist/70">Loading...</span>
+    <!-- Global Error Fallback Banner -->
+    <div id="global-error-banner" class="container is-hidden" style="padding-top:1.5rem;">
+      <div class="error-banner" role="alert">
+        <span>Unable to fetch the daily currency dataset. Check your connection and try again.</span>
+        <button id="retry-global-btn" type="button" class="btn btn--ghost btn--sm">
+          <span data-icon="refresh" data-icon-size="14"></span>
+          <span>Retry</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 2. EDITORIAL HERO + CALM 3D GLOBE ==================== -->
+    <section id="globe-observatory" class="hero-section">
+      <div class="container container--hero">
+        <div class="hero-grid">
+          <!-- Left Editorial Column -->
+          <div class="hero-lead">
+            <div class="eyebrow">
+              <span class="eyebrow__accent">Global Currency Observatory</span>
+              <span aria-hidden="true">·</span>
+              <span id="hero-date-tag">Loading window...</span>
             </div>
 
-            <h1 class="font-display text-4xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.0] text-pine-950 dark:text-alabaster">
-              Track every world currency<span class="text-ochre-600 dark:text-ochre-300">.</span>
-              <span class="block text-pine dark:text-verdigris mt-1">Spot shocks early.</span>
+            <h1 class="hero-title">
+              Track every world currency.
+              <em>Spot shocks early.</em>
             </h1>
 
-            <p class="text-sm sm:text-[15px] text-pine-900/80 dark:text-mist/80 leading-relaxed">
-              Every day, statistical models forecast <strong>151 national currencies</strong> 30 trading days ahead and check whether each country's exchange rate is behaving calmly or experiencing an unusual market shock. <strong>Hover any country on the 3D globe</strong> to inspect its live condition, or click to explore full charts.
+            <p class="hero-subtitle">
+              A daily statistical observatory forecasting 151 sovereign currencies 30 trading days ahead, pairing automatic ARIMA modeling with residual control charts (±2σ and ±3σ) to separate calm trends from genuine market shocks.
             </p>
 
-            <div class="flex flex-wrap items-center gap-2.5 pt-1">
-              <a href="#currency-desk" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-pine hover:bg-pine-700 dark:bg-verdigris dark:hover:bg-alabaster text-alabaster dark:text-pine-950 transition shadow-sm">
-                <span>Browse All 151 Currencies</span>
-                <i data-lucide="arrow-down" class="w-4 h-4"></i>
+            <div class="hero-cta-row">
+              <a href="#currency-desk" class="btn btn--primary">
+                <span>Explore 151 Currencies</span>
+                <span data-icon="arrowDown" data-icon-size="15"></span>
               </a>
-              <button type="button" id="btn-jump-top-alert"
-                      class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-red-600/30 dark:border-red-400/35 bg-red-600/10 text-red-700 dark:text-red-300 hover:bg-red-600/20 transition cursor-pointer">
-                <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+              <button type="button" id="btn-jump-top-alert" class="btn btn--ghost">
+                <span data-icon="zap" data-icon-size="15"></span>
                 <span>Inspect Biggest Shock</span>
               </button>
             </div>
+
+            <!-- Daily Global Briefing Editorial Card -->
+            <aside class="briefing-card" aria-label="Daily Global Briefing">
+              <div class="briefing-card__head">
+                <span class="briefing-card__kicker">Daily Global Briefing</span>
+                <span id="pulse-date" class="briefing-card__date mono">—</span>
+              </div>
+              <p id="global-pulse-narrative" class="briefing-card__body">
+                <span class="skeleton skeleton-line" style="margin-bottom:8px;">Loading briefing</span>
+                <span class="skeleton skeleton-line" style="margin-bottom:8px;">Loading daily currency summary</span>
+                <span class="skeleton skeleton-line" style="margin-bottom:8px;">Loading market alert metrics</span>
+                <span class="skeleton skeleton-line" style="width:72%;">Loading model health</span>
+              </p>
+              <div class="briefing-metrics">
+                <div class="briefing-stat">
+                  <span class="briefing-stat__label">Currencies</span>
+                  <span id="mini-total" class="briefing-stat__val mono">—</span>
+                </div>
+                <button type="button" id="mini-btn-ooc" class="briefing-stat" title="Filter Explorer to currencies with alerts today">
+                  <span class="briefing-stat__label">Alerts Today</span>
+                  <span id="mini-ooc" class="briefing-stat__val mono" style="color:var(--status-warn);">—</span>
+                </button>
+                <div class="briefing-stat">
+                  <span class="briefing-stat__label">Model Health</span>
+                  <span id="mini-wn" class="briefing-stat__val mono" style="color:var(--status-safe);">—</span>
+                </div>
+              </div>
+            </aside>
           </div>
 
-          <!-- Translucent Daily Global Summary Card -->
-          <div class="glass-panel rounded-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-mono-tabular text-[10px] uppercase tracking-[0.18em] font-bold text-ochre-600 dark:text-ochre-300">Daily Global Briefing</span>
-              <span id="pulse-date" class="font-mono-tabular text-[11px] text-pine-900/60 dark:text-mist/60">—</span>
-            </div>
-            <p id="global-pulse-narrative" class="text-[13px] leading-relaxed text-pine-900/85 dark:text-mist/85">
-              Loading daily global currency briefing...
-            </p>
-            <div class="grid grid-cols-3 gap-2 pt-1">
-              <div class="glass-soft rounded-xl px-3 py-2">
-                <div class="text-[10px] text-pine-900/60 dark:text-mist/60">Currencies</div>
-                <div id="mini-total" class="font-mono-tabular text-lg font-bold">—</div>
-              </div>
-              <button type="button" id="mini-btn-ooc" class="text-left rounded-xl bg-amber-500/12 border border-amber-500/30 px-3 py-2 hover:border-amber-500 transition cursor-pointer">
-                <div class="text-[10px] text-amber-800 dark:text-amber-300 font-medium">Alerts Today</div>
-                <div id="mini-ooc" class="font-mono-tabular text-lg font-bold text-amber-800 dark:text-amber-300">—</div>
-              </button>
-              <div class="rounded-xl bg-emerald-600/12 border border-emerald-600/25 px-3 py-2">
-                <div class="text-[10px] text-emerald-800 dark:text-emerald-300 font-medium">Model Health</div>
-                <div id="mini-wn" class="font-mono-tabular text-lg font-bold text-emerald-800 dark:text-emerald-300">—</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Modern Glass 3D Interactive Country Globe (7 cols — ZERO floating dots!) -->
-        <div class="lg:col-span-7 flex">
-          <div class="glass-panel relative w-full rounded-3xl overflow-hidden flex flex-col justify-between min-h-[485px] sm:min-h-[535px]">
-            <!-- Soft Architectural Depth Behind Globe -->
-            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(85,186,169,0.16),transparent_64%)] dark:bg-[radial-gradient(circle_at_50%_50%,rgba(85,186,169,0.14),transparent_62%)]"></div>
-
-            <!-- Top Frosted Globe Bar -->
-            <div class="relative z-10 px-4 sm:px-5 pt-4 pb-3 border-b border-pine/10 dark:border-verdigris/15 bg-white/45 dark:bg-pine-950/45 backdrop-blur-md flex flex-wrap items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span id="globe-hud-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 border border-emerald-600/25 shrink-0">Safe Zone</span>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span id="globe-hud-pair" class="font-mono-tabular text-xs font-bold text-pine-950 dark:text-alabaster">IDR</span>
-                    <span class="opacity-35">·</span>
-                    <span id="globe-hud-loc" class="text-xs font-semibold text-pine-900/85 dark:text-mist/90 truncate">Indonesia (Jakarta)</span>
+          <!-- Right Interactive 3D Globe Stage -->
+          <div class="globe-stage">
+            <div class="globe-toolbar">
+              <div class="globe-hud">
+                <span id="globe-hud-status-pill" class="status-badge status-badge--safe">
+                  <span class="status-badge__glyph" aria-hidden="true">●</span>Safe Zone
+                </span>
+                <div class="globe-hud__meta">
+                  <div class="globe-hud__title">
+                    <span id="globe-hud-pair" class="mono">IDR</span>
+                    <span style="opacity:0.35;" aria-hidden="true">·</span>
+                    <span id="globe-hud-loc">Indonesia (Jakarta)</span>
                   </div>
-                  <div id="globe-hud-coords" class="font-mono-tabular text-[10px] text-pine-900/55 dark:text-mist/55">Hover any country to inspect · Click to open charts</div>
+                  <span id="globe-hud-coords" class="globe-hud__sub mono">Hover any country to inspect · Click to explore</span>
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                <div role="group" aria-label="Globe color layer" class="inline-flex items-center gap-1 rounded-xl glass-soft p-0.5 text-[11px] font-semibold">
-                  <button type="button" data-globe-layer="spc" aria-pressed="true" class="globe-layer-btn pill-toggle px-2.5 py-1 rounded-lg">Stability Map</button>
-                  <button type="button" data-globe-layer="forecast" aria-pressed="false" class="globe-layer-btn pill-toggle px-2.5 py-1 rounded-lg">30-Day Outlook</button>
+              <div class="globe-controls">
+                <div role="group" aria-label="Globe color layer" class="segmented">
+                  <button type="button" data-globe-layer="spc" aria-pressed="true" class="globe-layer-btn segmented__btn">Stability Map</button>
+                  <button type="button" data-globe-layer="forecast" aria-pressed="false" class="globe-layer-btn segmented__btn">30-Day Outlook</button>
                 </div>
-                <button type="button" id="globe-refocus-btn" title="Center globe on selected country"
-                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl glass-soft text-[11px] font-semibold hover:border-ochre transition cursor-pointer">
-                  <i data-lucide="crosshair" class="w-3.5 h-3.5 text-ochre-600 dark:text-ochre-300"></i>
-                  <span class="hidden sm:inline">Center</span>
+                <button type="button" id="globe-refocus-btn" class="btn btn--subtle btn--sm" title="Center globe on selected country">
+                  <span data-icon="crosshair" data-icon-size="14"></span>
+                  <span>Center Orbit</span>
                 </button>
-                <button type="button" id="globe-spin-btn" aria-pressed="true" title="Toggle gentle orbit"
-                        class="pill-toggle inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl glass-soft text-[11px] font-semibold">
-                  <i data-lucide="orbit" class="w-3.5 h-3.5"></i>
-                  <span class="hidden sm:inline">Orbit</span>
+                <button type="button" id="globe-spin-btn" aria-pressed="true" class="chip" title="Toggle slow auto-rotation">
+                  <span data-icon="orbit" data-icon-size="14"></span>
+                  <span>Orbit</span>
                 </button>
               </div>
             </div>
 
-            <!-- Interactive Traffic-Light Zone Filter Strip -->
-            <div class="relative z-10 px-4 sm:px-5 py-2 bg-white/30 dark:bg-pine-950/35 border-b border-pine/10 dark:border-verdigris/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Highlight countries by stability status">
-                <button type="button" data-globe-spc="all" aria-pressed="true" class="globe-spc-btn pill-toggle px-2.5 py-0.5 rounded-lg font-semibold glass-soft">All</button>
-                <button type="button" data-globe-spc="safe" aria-pressed="false" class="globe-spc-btn pill-toggle inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg font-semibold border border-emerald-600/25 bg-emerald-600/10 text-emerald-800 dark:text-emerald-300">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Safe
-                </button>
-                <button type="button" data-globe-spc="orange" aria-pressed="false" class="globe-spc-btn pill-toggle inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg font-semibold border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300">
-                  <span class="w-2 h-2 rounded-full bg-amber-500"></span>Warning (Orange)
-                </button>
-                <button type="button" data-globe-spc="red" aria-pressed="false" class="globe-spc-btn pill-toggle inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg font-semibold border border-red-600/30 bg-red-600/10 text-red-700 dark:text-red-300">
-                  <span class="w-2 h-2 rounded-full bg-red-500"></span>Critical (Red)
-                </button>
-                <button type="button" data-globe-spc="pegged" aria-pressed="false" class="globe-spc-btn pill-toggle inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg font-semibold border border-slate-400/30 bg-slate-500/10 text-slate-700 dark:text-slate-300">
-                  <span class="w-2 h-2 rounded-full bg-slate-400"></span>Fixed Rate
-                </button>
-              </div>
-              <div class="hidden sm:flex items-center gap-3 text-[10px] font-mono-tabular text-pine-900/65 dark:text-mist/70">
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-ochre-600 dark:bg-ochre-300 border border-pine-950 dark:border-white"></span>Selected</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-verdigris border border-pine-950 dark:border-white"></span>Hovered</span>
-              </div>
+            <!-- 3D WebGL Canvas (with automatic 2D SVG Fallback) -->
+            <div class="globe-canvas-wrap">
+              <div id="currency-globe-canvas" aria-label="Interactive 3D world currency stability globe"></div>
             </div>
 
-            <!-- Clean 3D WebGL Globe Canvas (Zero Floating Balls/Dots) -->
-            <div id="currency-globe-canvas" class="relative flex-1 w-full min-h-[340px] sm:min-h-[395px]" aria-label="Interactive 3D world currency globe"></div>
-
-            <!-- Bottom Quick Country Jump Bar -->
-            <div class="relative z-10 px-4 sm:px-5 py-2.5 border-t border-pine/10 dark:border-verdigris/15 bg-white/45 dark:bg-pine-950/50 backdrop-blur-md flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" data-quick-code="IDR" aria-pressed="true" class="hero-coin pill-toggle px-2.5 py-1 rounded-lg glass-soft font-mono-tabular font-semibold text-[11px]">Rp Indonesia</button>
-                <button type="button" data-quick-code="EUR" aria-pressed="false" class="hero-coin pill-toggle px-2.5 py-1 rounded-lg glass-soft font-mono-tabular font-semibold text-[11px]">€ Eurozone</button>
-                <button type="button" data-quick-code="JPY" aria-pressed="false" class="hero-coin pill-toggle px-2.5 py-1 rounded-lg glass-soft font-mono-tabular font-semibold text-[11px]">¥ Japan</button>
-                <button type="button" data-quick-code="GBP" aria-pressed="false" class="hero-coin pill-toggle px-2.5 py-1 rounded-lg glass-soft font-mono-tabular font-semibold text-[11px]">£ UK</button>
-                <button type="button" data-quick-code="BRL" aria-pressed="false" class="hero-coin pill-toggle hidden sm:inline-flex px-2.5 py-1 rounded-lg glass-soft font-mono-tabular font-semibold text-[11px]">R$ Brazil</button>
+            <!-- Clean Compact Legend Chips + Major Currency Quick Anchors -->
+            <div class="globe-footer">
+              <div class="globe-footer__row">
+                <div class="globe-chip-group" role="group" aria-label="Filter globe by stability status">
+                  <button type="button" data-globe-spc="all" aria-pressed="true" class="globe-spc-btn chip">All</button>
+                  <button type="button" data-globe-spc="safe" aria-pressed="false" class="globe-spc-btn chip">
+                    <span class="chip__dot chip__dot--safe" aria-hidden="true"></span>Safe
+                  </button>
+                  <button type="button" data-globe-spc="orange" aria-pressed="false" class="globe-spc-btn chip">
+                    <span class="chip__dot chip__dot--warn" aria-hidden="true"></span>Warning
+                  </button>
+                  <button type="button" data-globe-spc="red" aria-pressed="false" class="globe-spc-btn chip">
+                    <span class="chip__dot chip__dot--crit" aria-hidden="true"></span>Critical
+                  </button>
+                  <button type="button" data-globe-spc="pegged" aria-pressed="false" class="globe-spc-btn chip">
+                    <span class="chip__dot chip__dot--fixed" aria-hidden="true"></span>Fixed
+                  </button>
+                </div>
+                <span class="globe-hint mono">Drag to rotate · Ctrl+Scroll to zoom</span>
               </div>
-              <span class="font-mono-tabular text-[10px] text-pine-900/55 dark:text-mist/55">Drag to rotate · Hover country to inspect</span>
+
+              <div class="globe-footer__row">
+                <div class="globe-chip-group" role="group" aria-label="Quick jump to major currencies">
+                  <button type="button" data-quick-code="IDR" aria-pressed="true" class="hero-coin chip mono">IDR · Indonesia</button>
+                  <button type="button" data-quick-code="EUR" aria-pressed="false" class="hero-coin chip mono">EUR · Eurozone</button>
+                  <button type="button" data-quick-code="JPY" aria-pressed="false" class="hero-coin chip mono">JPY · Japan</button>
+                  <button type="button" data-quick-code="GBP" aria-pressed="false" class="hero-coin chip mono">GBP · UK</button>
+                  <button type="button" data-quick-code="BRL" aria-pressed="false" class="hero-coin chip mono">BRL · Brazil</button>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- PRESERVED LIVE SCROLLING CURRENCY TICKER RIBBON (MODERN FROSTED GLASS) -->
-      <div class="ticker-wrap glass-panel rounded-2xl py-2.5 overflow-hidden">
-        <div id="currency-ticker" class="ticker-track items-center gap-2.5 px-4 font-mono-tabular text-xs"></div>
-      </div>
-
-      <!-- CLEAN TRANSLUCENT KPI METRICS RIBBON -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div class="glass-panel rounded-2xl p-4">
-          <div class="flex items-center justify-between text-xs font-medium text-pine-900/65 dark:text-mist/65">
-            <span>Currencies Tracked</span>
-            <i data-lucide="globe" class="w-4 h-4 text-pine dark:text-verdigris"></i>
-          </div>
-          <div id="kpi-total" class="font-display text-2xl font-extrabold font-mono-tabular mt-1.5">—</div>
-          <div id="kpi-total-sub" class="text-[11px] text-pine-900/60 dark:text-mist/60 mt-0.5">—</div>
-        </div>
-
-        <button type="button" id="kpi-btn-ooc" class="glass-panel text-left rounded-2xl p-4 hover:border-amber-500 transition cursor-pointer">
-          <div class="flex items-center justify-between text-xs font-medium text-pine-900/65 dark:text-mist/65">
-            <span>Unusual Moves Today</span>
-            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 dark:text-amber-300"></i>
-          </div>
-          <div id="kpi-today-ooc" class="font-display text-2xl font-extrabold font-mono-tabular text-amber-700 dark:text-amber-300 mt-1.5">—</div>
-          <div id="kpi-today-sub" class="text-[11px] text-pine-900/60 dark:text-mist/60 mt-0.5">—</div>
-        </button>
-
-        <button type="button" id="kpi-btn-watch" class="glass-panel text-left rounded-2xl p-4 hover:border-pine dark:hover:border-verdigris transition cursor-pointer">
-          <div class="flex items-center justify-between text-xs font-medium text-pine-900/65 dark:text-mist/65">
-            <span>5-Day Active Watch</span>
-            <i data-lucide="radar" class="w-4 h-4 text-pine dark:text-verdigris"></i>
-          </div>
-          <div id="kpi-5d-watch" class="font-display text-2xl font-extrabold font-mono-tabular mt-1.5">—</div>
-          <div class="text-[11px] text-pine-900/60 dark:text-mist/60 mt-0.5">Recent alerts in past week</div>
-        </button>
-
-        <div class="glass-panel rounded-2xl p-4">
-          <div class="flex items-center justify-between text-xs font-medium text-pine-900/65 dark:text-mist/65">
-            <span>Healthy Models</span>
-            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700 dark:text-emerald-300"></i>
-          </div>
-          <div id="kpi-wn-pass" class="font-display text-2xl font-extrabold font-mono-tabular text-emerald-700 dark:text-emerald-300 mt-1.5">—</div>
-          <div class="text-[11px] text-pine-900/60 dark:text-mist/60 mt-0.5">Passed residual noise check</div>
-        </div>
-
-        <div class="glass-panel rounded-2xl p-4 col-span-2 sm:col-span-1">
-          <div class="flex items-center justify-between text-xs font-medium text-pine-900/65 dark:text-mist/65">
-            <span>Beats Baseline</span>
-            <i data-lucide="trending-up" class="w-4 h-4 text-pine dark:text-verdigris"></i>
-          </div>
-          <div id="kpi-rw-beat" class="font-display text-2xl font-extrabold font-mono-tabular mt-1.5">—</div>
-          <div id="kpi-rw-sub" class="text-[11px] text-pine-900/60 dark:text-mist/60 mt-0.5">—</div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 02. IMPROVED COUNTRY & CURRENCY EXPLORER + DEEP-DIVE CHARTS ==================== -->
-    <section id="currency-desk" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start scroll-mt-20">
+    <!-- ==================== 3. CALM SCROLLING CURRENCY TICKER ==================== -->
+    <section class="ticker-section" aria-label="Selected world exchange rates">
+      <div class="ticker-shell">
+        <div id="currency-ticker" class="ticker-track"></div>
+      </div>
+    </section>
 
-      <!-- LEFT RAIL (4 cols): UPGRADED SMART SEARCH, 8 COMPLETE REGIONS & 7 SORT MODES -->
-      <aside aria-label="World currency explorer" class="lg:col-span-4 glass-panel rounded-3xl flex flex-col overflow-hidden lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)]">
-        <div class="p-4 border-b border-pine/10 dark:border-verdigris/15 space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="font-display text-base font-extrabold text-pine-950 dark:text-alabaster">Choose a Country</h2>
-              <p class="text-[11px] text-pine-900/60 dark:text-mist/60">Search by country, city, currency, or region</p>
+    <!-- ==================== 4. KPI CARDS WITH SPARKLINES ==================== -->
+    <section class="kpi-section reveal" aria-label="Global stability summary metrics">
+      <div class="container">
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-card__top">
+              <span class="kpi-card__label">Currencies Tracked</span>
+              <span class="kpi-card__icon" data-icon="globe" data-icon-size="15"></span>
             </div>
-            <span id="watchlist-count" class="px-2.5 py-1 rounded-full glass-soft font-mono-tabular text-[11px] font-bold text-pine dark:text-verdigris">—</span>
+            <div class="kpi-card__mid">
+              <div id="kpi-total" class="kpi-card__val">—</div>
+              <div id="spark-total"></div>
+            </div>
+            <div id="kpi-total-sub" class="kpi-card__sub">—</div>
           </div>
 
-          <!-- Smart Search Input with Clear Button -->
-          <div class="relative">
-            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-pine-900/45 dark:text-mist/45 pointer-events-none"></i>
-            <input id="search-input" type="text" placeholder="Try Indonesia, Tokyo, Euro, Rupiah, Africa..."
-                   aria-label="Search by country, city, currency name, code, or region"
-                   class="w-full pl-10 pr-12 py-2.5 rounded-xl text-xs bg-white/85 dark:bg-pine-950/85 border border-pine/15 dark:border-verdigris/25 placeholder:text-pine-900/45 dark:placeholder:text-mist/45" />
-            <button id="clear-search-btn" type="button" aria-label="Clear search" style="display:none" class="z-10 absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-pine/15 dark:bg-verdigris/20 text-pine-950 dark:text-alabaster flex items-center justify-center text-xs font-bold cursor-pointer hover:bg-ochre hover:text-white transition">&times;</button>
-            <kbd id="search-kbd" class="hidden sm:inline-block pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono-tabular rounded border border-pine/15 dark:border-verdigris/20 text-pine-900/50 dark:text-mist/50">/</kbd>
+          <button type="button" id="kpi-btn-ooc" class="card kpi-card">
+            <div class="kpi-card__top">
+              <span class="kpi-card__label">Alerts Today</span>
+              <span class="kpi-card__icon" data-icon="alert" data-icon-size="15"></span>
+            </div>
+            <div class="kpi-card__mid">
+              <div id="kpi-today-ooc" class="kpi-card__val kpi-card__val--warn">—</div>
+              <div id="spark-ooc"></div>
+            </div>
+            <div id="kpi-today-sub" class="kpi-card__sub">—</div>
+          </button>
+
+          <button type="button" id="kpi-btn-watch" class="card kpi-card">
+            <div class="kpi-card__top">
+              <span class="kpi-card__label">5-Day Active Watch</span>
+              <span class="kpi-card__icon" data-icon="radar" data-icon-size="15"></span>
+            </div>
+            <div class="kpi-card__mid">
+              <div id="kpi-5d-watch" class="kpi-card__val">—</div>
+              <div id="spark-watch"></div>
+            </div>
+            <div class="kpi-card__sub">Recent breaches in past week</div>
+          </button>
+
+          <div class="card kpi-card">
+            <div class="kpi-card__top">
+              <span class="kpi-card__label">Model Health</span>
+              <span class="kpi-card__icon" data-icon="shield" data-icon-size="15"></span>
+            </div>
+            <div class="kpi-card__mid">
+              <div id="kpi-wn-pass" class="kpi-card__val kpi-card__val--safe">—</div>
+              <div id="spark-wn"></div>
+            </div>
+            <div class="kpi-card__sub">Passed white-noise residual check</div>
           </div>
 
-          <!-- Clear 2-Control Filter Row: Region Dropdown (All 8 Regions!) + Sort By Dropdown (7 Options!) -->
-          <div class="grid grid-cols-2 gap-2">
-            <div class="space-y-1">
-              <label for="region-select" class="block text-[10px] font-mono-tabular uppercase font-semibold text-pine-900/55 dark:text-mist/55">Region (8 Areas)</label>
-              <select id="region-select" class="w-full px-2.5 py-2 rounded-xl text-xs font-medium bg-white/85 dark:bg-pine-950/85 border border-pine/15 dark:border-verdigris/25 cursor-pointer">
-                <option value="all">All World Regions</option>
-                <option value="Southeast Asia">Southeast Asia</option>
-                <option value="East & South Asia">East &amp; South Asia</option>
-                <option value="Europe">Europe</option>
-                <option value="North & Central America">North &amp; Central America</option>
-                <option value="South America">South America</option>
-                <option value="Middle East">Middle East</option>
-                <option value="Africa">Africa</option>
-                <option value="Oceania">Oceania</option>
-              </select>
+          <div class="card kpi-card">
+            <div class="kpi-card__top">
+              <span class="kpi-card__label">Beats Baseline</span>
+              <span class="kpi-card__icon" data-icon="trendingUp" data-icon-size="15"></span>
             </div>
-            <div class="space-y-1">
-              <label for="sort-select" class="block text-[10px] font-mono-tabular uppercase font-semibold text-pine-900/55 dark:text-mist/55">Sort Currencies By</label>
-              <select id="sort-select" class="w-full px-2.5 py-2 rounded-xl text-xs font-medium bg-white/85 dark:bg-pine-950/85 border border-pine/15 dark:border-verdigris/25 cursor-pointer">
-                <option value="severity">Most Unusual Today</option>
-                <option value="fc_weak">30d Weakening (High → Low)</option>
-                <option value="fc_strong">30d Strengthening (High → Low)</option>
-                <option value="chg_1d">Biggest Move Today</option>
-                <option value="country">Country Name (A → Z)</option>
-                <option value="code">Currency Code (A → Z)</option>
-                <option value="accuracy">Most Accurate Model</option>
-              </select>
+            <div class="kpi-card__mid">
+              <div id="kpi-rw-beat" class="kpi-card__val">—</div>
+              <div id="spark-rw"></div>
             </div>
+            <div id="kpi-rw-sub" class="kpi-card__sub">—</div>
           </div>
+        </div>
+      </div>
+    </section>
 
-          <!-- Plain-English Status Filter Pills -->
-          <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter by stability status">
-            <button type="button" data-filter="all" aria-pressed="true" class="pill-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold glass-soft">All</button>
-            <button type="button" data-filter="ooc" aria-pressed="false" class="pill-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold glass-soft">Alerts Today</button>
-            <button type="button" data-filter="watch" aria-pressed="false" class="pill-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold glass-soft">5-Day Watch</button>
-            <button type="button" data-filter="active" aria-pressed="false" class="pill-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold glass-soft">Market-Driven</button>
-            <button type="button" data-filter="pegged" aria-pressed="false" class="pill-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold glass-soft">Fixed Rate</button>
+    <!-- ==================== 5. CURRENCY EXPLORER (MASTER-DETAIL) ==================== -->
+    <section id="currency-desk" class="desk-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <h2 class="section-title">Currency Explorer</h2>
+            <p class="section-sub">Filter 151 sovereign currencies by region, stability status, or forecast direction.</p>
           </div>
         </div>
 
-        <!-- Scrollable Country & Currency Card List (Spacious, Unmistakable Hierarchy) -->
-        <div id="watchlist-body" role="listbox" aria-label="World currencies" class="divide-y divide-pine/10 dark:divide-verdigris/10 overflow-y-auto thin-scroll max-h-[390px] lg:max-h-none flex-1">
-          <div class="p-8 text-center text-xs text-pine-900/55 dark:text-mist/55">Loading 151 currencies...</div>
-        </div>
-      </aside>
-
-      <!-- RIGHT ANALYTICAL CANVAS (8 cols) -->
-      <div class="lg:col-span-8 space-y-5 min-w-0">
-
-        <!-- SELECTED COUNTRY SPOTLIGHT + PLAIN-ENGLISH SUMMARY + IMPACT CALCULATOR -->
-        <article class="glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
-          <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-1.5 min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 id="sel-country" class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-pine-950 dark:text-alabaster">Indonesia</h2>
-                <span id="sel-code" class="font-mono-tabular text-xs font-bold px-2.5 py-1 rounded-lg bg-pine/10 dark:bg-verdigris/15 text-pine dark:text-verdigris">IDR</span>
-                <span id="sel-spc-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold">—</span>
+        <div class="desk-grid">
+          <!-- Left Master Rail -->
+          <aside class="card explorer-rail" aria-label="World currency directory">
+            <div class="explorer-head">
+              <div class="explorer-head__row">
+                <h3 class="explorer-head__title">Choose a Country</h3>
+                <span id="watchlist-count" class="count-pill mono">—</span>
               </div>
-              <div class="flex flex-wrap items-center gap-2 text-xs text-pine-900/70 dark:text-mist/75">
-                <span id="sel-name" class="font-medium">Indonesian Rupiah</span>
-                <span class="opacity-35">·</span>
-                <span id="sel-region" class="font-mono-tabular">Southeast Asia</span>
-                <span class="opacity-35">·</span>
-                <span class="font-mono-tabular opacity-80">Quoted per 1 US Dollar</span>
+
+              <!-- Command-Palette Search -->
+              <div class="cmd-search">
+                <span class="cmd-search__icon" data-icon="search" data-icon-size="15"></span>
+                <input id="search-input" type="text" inputmode="search" autocomplete="off"
+                       placeholder="Search country, city, currency, code..."
+                       aria-label="Search by country, city, currency name, code, or region"
+                       class="cmd-search__input" />
+                <button id="clear-search-btn" type="button" aria-label="Clear search" class="cmd-search__clear">&times;</button>
+                <kbd id="search-kbd" class="cmd-search__kbd" aria-hidden="true">/</kbd>
               </div>
-            </div>
 
-            <div class="flex flex-wrap items-center gap-5">
-              <div>
-                <div class="text-[11px] font-medium text-pine-900/60 dark:text-mist/60">Current Rate</div>
-                <div id="sel-spot" class="font-mono-tabular text-2xl font-bold text-pine-950 dark:text-alabaster">—</div>
-                <div id="sel-chg" class="font-mono-tabular text-[11px]">—</div>
-              </div>
-              <div class="pl-5 border-l border-pine/15 dark:border-verdigris/20">
-                <div class="text-[11px] font-medium text-ochre-600 dark:text-ochre-300">30-Day Projection</div>
-                <div id="sel-fc-30d" class="font-mono-tabular text-2xl font-bold text-ochre-600 dark:text-ochre-300">—</div>
-                <div id="sel-fc-delta" class="font-mono-tabular text-[11px]">—</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Plain-English Story Box -->
-          <div class="guided-box glass-soft rounded-2xl p-4 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-xs font-bold text-pine dark:text-verdigris">
-                <i data-lucide="sparkles" class="w-4 h-4"></i>
-                <span>What This Means in Plain English</span>
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5 font-mono-tabular text-[10px]">
-                <span class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-pine-900 border border-pine/15 dark:border-verdigris/20 font-semibold" id="sel-model-label">—</span>
-                <span id="sel-diag-pills" class="flex items-center gap-1"></span>
-              </div>
-            </div>
-            <p id="sel-executive-story" class="text-[13.5px] leading-relaxed text-pine-900/85 dark:text-mist/85">
-              Loading plain-English currency summary...
-            </p>
-          </div>
-
-          <!-- Currency Impact Calculator -->
-          <div class="glass-soft rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-semibold text-pine-900/80 dark:text-mist/80">Currency Impact Calculator:</span>
-              <div class="inline-flex items-center rounded-xl bg-white/90 dark:bg-pine-900 border border-pine/20 dark:border-verdigris/25 px-3 py-1.5">
-                <span class="font-mono-tabular text-xs font-bold text-pine dark:text-verdigris mr-1.5">$</span>
-                <input id="sim-usd-input" type="number" min="1" step="100" value="1000" aria-label="USD amount"
-                       class="w-20 bg-transparent font-mono-tabular text-xs font-bold text-pine-950 dark:text-alabaster focus:outline-none" />
-                <span class="font-mono-tabular text-[10px] text-pine-900/50 dark:text-mist/50 ml-1">USD</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <button type="button" data-sim-amt="100" class="sim-preset px-2.5 py-1 rounded-lg text-[11px] font-mono-tabular glass-soft hover:border-ochre cursor-pointer">$100</button>
-                <button type="button" data-sim-amt="1000" class="sim-preset px-2.5 py-1 rounded-lg text-[11px] font-mono-tabular glass-soft hover:border-ochre cursor-pointer">$1K</button>
-                <button type="button" data-sim-amt="10000" class="sim-preset px-2.5 py-1 rounded-lg text-[11px] font-mono-tabular glass-soft hover:border-ochre cursor-pointer">$10K</button>
-              </div>
-            </div>
-            <div id="sim-output" class="font-mono-tabular text-xs text-pine-950 dark:text-alabaster">—</div>
-          </div>
-        </article>
-
-        <!-- CHART 1: MODERN 30-DAY CURRENCY FORECAST -->
-        <article class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h3 class="font-display text-lg font-extrabold text-pine-950 dark:text-alabaster">30-Trading-Day Currency Forecast</h3>
-              <p class="text-xs text-pine-900/65 dark:text-mist/65 mt-0.5">
-                Solid line = historical rate · Dashed line = projected path · Shaded bands = 80% &amp; 95% likely range
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" id="toggle-ci" aria-pressed="true" class="pill-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold glass-soft">Likely Bands</button>
-              <button type="button" id="toggle-rw" aria-pressed="true" class="pill-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold glass-soft">Baseline</button>
-              <button type="button" id="toggle-fitted" aria-pressed="false" class="pill-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold glass-soft">Model Fit</button>
-              <div class="inline-flex items-center gap-1 rounded-xl glass-soft p-0.5">
-                <button type="button" data-window="30" aria-pressed="false" class="win-btn pill-toggle px-2.5 py-1 rounded-lg text-[10px] font-mono-tabular">30D</button>
-                <button type="button" data-window="60" aria-pressed="false" class="win-btn pill-toggle px-2.5 py-1 rounded-lg text-[10px] font-mono-tabular">60D</button>
-                <button type="button" data-window="all" aria-pressed="true" class="win-btn pill-toggle px-2.5 py-1 rounded-lg text-[10px] font-mono-tabular">All</button>
-              </div>
-            </div>
-          </div>
-
-          <div id="chart-forecast" class="w-full h-[320px] sm:h-[355px]" role="img" aria-label="30-day currency rate forecast chart"></div>
-
-          <div class="guided-box glass-soft rounded-2xl border-l-[3px] border-pine dark:border-verdigris px-4 py-3 text-[13px] leading-relaxed text-pine-900/85 dark:text-mist/85">
-            <span class="font-bold text-pine dark:text-verdigris mr-1">How to read this chart:</span>
-            <span id="explain-forecast">—</span>
-          </div>
-        </article>
-
-        <!-- CHART 2: MODERN STABILITY & SHOCK MONITOR (SPC RESIDUAL I-CHART) -->
-        <article class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h3 class="font-display text-lg font-extrabold text-pine-950 dark:text-alabaster">Daily Shock &amp; Stability Monitor (Control Chart)</h3>
-              <p class="text-xs text-pine-900/65 dark:text-mist/65 mt-0.5">
-                Measures unexpected daily surprises after removing normal currency trends — spots abnormal events cleanly
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <div role="group" aria-label="Chart scale" class="inline-flex items-center gap-1 rounded-xl glass-soft p-0.5">
-                <button type="button" data-spc-unit="z" aria-pressed="true" class="spc-unit-btn pill-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold">Shock Score (σ)</button>
-                <button type="button" data-spc-unit="raw" aria-pressed="false" class="spc-unit-btn pill-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold">Raw Error</button>
-              </div>
-              <button type="button" id="toggle-3s" aria-pressed="true" class="pill-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold glass-soft">Show ±3σ Red Line</button>
-            </div>
-          </div>
-
-          <div id="spc-limits-readout" class="flex flex-wrap items-center gap-2 text-[11px] font-mono-tabular"></div>
-
-          <div id="chart-spc" class="w-full h-[280px] sm:h-[310px]" role="img" aria-label="Currency stability residual control chart"></div>
-
-          <div class="guided-box glass-soft rounded-2xl border-l-[3px] border-ochre-600 dark:border-ochre-300 px-4 py-3 text-[13px] leading-relaxed text-pine-900/85 dark:text-mist/85">
-            <span class="font-bold text-ochre-700 dark:text-ochre-300 mr-1">Stability takeaway:</span>
-            <span id="explain-spc">—</span>
-          </div>
-        </article>
-
-        <!-- ==================== 03. READABLE REPORTS, ACCURACY & PLAIN-ENGLISH TABLES ==================== -->
-        <article id="evidence" class="glass-panel rounded-3xl overflow-hidden scroll-mt-20">
-          <div class="p-3.5 border-b border-pine/10 dark:border-verdigris/15 bg-white/40 dark:bg-pine-950/45 flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Detailed currency reports">
-            <button type="button" role="tab" data-tab="ooc" aria-selected="true" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold">
-              Unusual Moves <span id="tab-ooc-badge" class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono-tabular bg-black/15">0</span>
-            </button>
-            <button type="button" role="tab" data-tab="diag" aria-selected="false" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold">Model Health &amp; Drivers</button>
-            <button type="button" role="tab" data-tab="backtest" aria-selected="false" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold">Accuracy Check (14d)</button>
-            <button type="button" role="tab" data-tab="forecast-tbl" aria-selected="false" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold">30-Day Schedule</button>
-            <button type="button" role="tab" data-tab="method" aria-selected="false" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold">How It Works</button>
-          </div>
-
-          <div class="p-5 sm:p-6">
-            <!-- TAB 1: UNUSUAL MOVES -->
-            <div id="panel-ooc" role="tabpanel" class="space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <p class="text-pine-900/80 dark:text-mist/80 max-w-2xl">Every trading day where this currency jumped sharply beyond its normal range (Orange ±2σ Early Warning or Red ±3σ Critical Alert), newest first.</p>
-                <span id="ooc-asymmetry-note" class="px-2.5 py-1 rounded-lg bg-ochre/10 dark:bg-ochre/15 font-mono-tabular text-[11px] font-semibold text-ochre-700 dark:text-ochre-300"></span>
-              </div>
-              <div class="overflow-x-auto thin-scroll rounded-2xl border border-pine/10 dark:border-verdigris/15 bg-white/50 dark:bg-pine-950/40">
-                <table class="w-full text-[13px] text-left border-collapse">
-                  <thead class="bg-pine/5 dark:bg-pine-950/80">
-                    <tr class="border-b border-pine/15 dark:border-verdigris/20 text-[11px] font-semibold text-pine-900/75 dark:text-mist/75">
-                      <th class="py-3 px-4">Date</th>
-                      <th class="py-3 px-3 text-right">Rate</th>
-                      <th class="py-3 px-3 text-right">1-Day Change</th>
-                      <th class="py-3 px-3 text-right">Shock Size</th>
-                      <th class="py-3 px-3">Alert Level</th>
-                      <th class="py-3 px-4">Plain-English Summary</th>
-                    </tr>
-                  </thead>
-                  <tbody id="ooc-table-body" class="divide-y divide-pine/10 dark:divide-verdigris/10"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- TAB 2: MODEL HEALTH & DRIVERS -->
-            <div id="panel-diag" role="tabpanel" class="hidden space-y-6">
-              <div id="explain-diag" class="guided-box glass-soft rounded-2xl p-4 text-[13px] leading-relaxed text-pine-900/85 dark:text-mist/85"></div>
-              <div id="diag-health-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-
-              <div class="space-y-2.5">
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                  <h4 class="font-display text-sm font-bold text-pine-950 dark:text-alabaster">What Drives Today's Forecast Model</h4>
-                  <div id="fit-ic-strip" class="flex flex-wrap gap-3 text-[11px] font-mono-tabular text-pine-900/65 dark:text-mist/65"></div>
+              <!-- Region (8 Complete Regions) & Sort (7 Modes) -->
+              <div class="explorer-selects">
+                <div>
+                  <label for="region-select" class="field-label">Region (8 Areas)</label>
+                  <select id="region-select" class="select-control">
+                    <option value="all">All World Regions</option>
+                    <option value="Southeast Asia">Southeast Asia</option>
+                    <option value="East & South Asia">East &amp; South Asia</option>
+                    <option value="Europe">Europe</option>
+                    <option value="North & Central America">North &amp; Central America</option>
+                    <option value="South America">South America</option>
+                    <option value="Middle East">Middle East</option>
+                    <option value="Africa">Africa</option>
+                    <option value="Oceania">Oceania</option>
+                  </select>
                 </div>
-                <div class="overflow-x-auto rounded-2xl border border-pine/10 dark:border-verdigris/15 bg-white/50 dark:bg-pine-950/40">
-                  <table class="w-full text-[13px] text-left border-collapse">
-                    <thead class="bg-pine/5 dark:bg-pine-950/80">
-                      <tr class="border-b border-pine/15 dark:border-verdigris/20 text-[11px] font-semibold text-pine-900/75 dark:text-mist/75">
-                        <th class="py-2.5 px-4">Model Driver</th>
-                        <th class="py-2.5 px-3 text-right">Value</th>
-                        <th class="py-2.5 px-3 text-right">p-value</th>
-                        <th class="py-2.5 px-3">Strength</th>
-                        <th class="py-2.5 px-4">What It Means</th>
-                      </tr>
-                    </thead>
-                    <tbody id="params-table-body" class="divide-y divide-pine/10 dark:divide-verdigris/10"></tbody>
-                  </table>
+                <div>
+                  <label for="sort-select" class="field-label">Sort Currencies By</label>
+                  <select id="sort-select" class="select-control">
+                    <option value="severity">Most Unusual Today</option>
+                    <option value="fc_weak">30d Weakening (High → Low)</option>
+                    <option value="fc_strong">30d Strengthening (High → Low)</option>
+                    <option value="chg_1d">Biggest Move Today</option>
+                    <option value="country">Country Name (A → Z)</option>
+                    <option value="code">Currency Code (A → Z)</option>
+                    <option value="accuracy">Most Accurate Model</option>
+                  </select>
                 </div>
               </div>
 
-              <div class="space-y-2.5">
-                <h4 class="font-display text-sm font-bold text-pine-950 dark:text-alabaster">Statistical Quality Checks</h4>
-                <div class="overflow-x-auto rounded-2xl border border-pine/10 dark:border-verdigris/15 bg-white/50 dark:bg-pine-950/40">
-                  <table class="w-full text-[13px] text-left border-collapse">
-                    <thead class="bg-pine/5 dark:bg-pine-950/80">
-                      <tr class="border-b border-pine/15 dark:border-verdigris/20 text-[11px] font-semibold text-pine-900/75 dark:text-mist/75">
-                        <th class="py-2.5 px-4">Quality Check</th>
-                        <th class="py-2.5 px-3 text-right">p-value</th>
-                        <th class="py-2.5 px-3">Outcome</th>
-                        <th class="py-2.5 px-4">What It Means</th>
-                      </tr>
-                    </thead>
-                    <tbody id="diag-table-body" class="divide-y divide-pine/10 dark:divide-verdigris/10"></tbody>
-                  </table>
-                </div>
+              <!-- Status Filter Chips -->
+              <div class="explorer-filters" role="group" aria-label="Filter currencies by status">
+                <button type="button" data-filter="all" aria-pressed="true" class="chip">All</button>
+                <button type="button" data-filter="ooc" aria-pressed="false" class="chip">Alerts Today</button>
+                <button type="button" data-filter="watch" aria-pressed="false" class="chip">5-Day Watch</button>
+                <button type="button" data-filter="active" aria-pressed="false" class="chip">Market-Driven</button>
+                <button type="button" data-filter="pegged" aria-pressed="false" class="chip">Fixed Rate</button>
               </div>
             </div>
 
-            <!-- TAB 3: ACCURACY CHECK (14D) -->
-            <div id="panel-backtest" role="tabpanel" class="hidden space-y-5">
-              <div id="explain-backtest" class="guided-box glass-soft rounded-2xl p-4 text-[13px] leading-relaxed text-pine-900/85 dark:text-mist/85"></div>
-              <div id="backtest-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
-              <div class="overflow-x-auto rounded-2xl border border-pine/10 dark:border-verdigris/15 bg-white/50 dark:bg-pine-950/40">
-                <table class="w-full text-[13px] text-left border-collapse">
-                  <thead class="bg-pine/5 dark:bg-pine-950/80">
-                    <tr class="border-b border-pine/15 dark:border-verdigris/20 text-[11px] font-semibold text-pine-900/75 dark:text-mist/75">
-                      <th class="py-2.5 px-4">Forecasting Method (Last 14 Unseen Days)</th>
-                      <th class="py-2.5 px-3 text-right">Avg Error (%)</th>
-                      <th class="py-2.5 px-3 text-right">Typical Miss (MAE)</th>
-                      <th class="py-2.5 px-3 text-right">RMSE</th>
-                      <th class="py-2.5 px-4 text-right">Verdict</th>
-                    </tr>
-                  </thead>
-                  <tbody id="backtest-table-body" class="divide-y divide-pine/10 dark:divide-verdigris/10"></tbody>
-                </table>
+            <div id="watchlist-body" role="listbox" aria-label="World currencies" class="watchlist-scroll thin-scroll">
+              <div role="option" aria-selected="false" style="padding:1rem;display:flex;flex-direction:column;gap:0.75rem;" aria-busy="true">
+                <div class="skeleton skeleton-line" style="height:44px;"></div>
+                <div class="skeleton skeleton-line" style="height:44px;"></div>
+                <div class="skeleton skeleton-line" style="height:44px;"></div>
+                <div class="skeleton skeleton-line" style="height:44px;"></div>
               </div>
             </div>
+            <div id="watchlist-more-wrap" class="is-hidden" style="padding:0.65rem;text-align:center;border-top:1px solid var(--border-subtle);"></div>
+          </aside>
 
-            <!-- TAB 4: 30-DAY SCHEDULE -->
-            <div id="panel-forecast-tbl" role="tabpanel" class="hidden space-y-3.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-xs text-pine-900/75 dark:text-mist/75">Projected exchange rates over the next 30 trading days (per 1 US Dollar) with likely (80%) and wide (95%) uncertainty ranges.</p>
-                <div class="flex items-center gap-2">
-                  <div role="group" aria-label="Schedule density" class="inline-flex items-center gap-1 rounded-xl glass-soft p-0.5 text-[11px] font-semibold">
-                    <button type="button" data-fc-mode="weekly" aria-pressed="true" class="fc-mode-btn pill-toggle px-2.5 py-1 rounded-lg">Weekly Key Dates</button>
-                    <button type="button" data-fc-mode="all" aria-pressed="false" class="fc-mode-btn pill-toggle px-2.5 py-1 rounded-lg">All 30 Days</button>
+          <!-- Right Detail Analytical Canvas -->
+          <div class="detail-stack">
+            <div id="detail-error-banner" class="error-banner is-hidden" role="alert">
+              <span id="detail-error-msg">Failed to load currency details.</span>
+              <button id="retry-detail-btn" type="button" class="btn btn--ghost btn--sm">Retry</button>
+            </div>
+
+            <!-- Selected Country Spotlight -->
+            <article class="card spotlight">
+              <div class="spotlight__head">
+                <div class="spotlight__identity">
+                  <div class="spotlight__title-row">
+                    <h2 id="sel-country" class="spotlight__country">Indonesia</h2>
+                    <span id="sel-code" class="code-tag">IDR</span>
+                    <span id="sel-spc-badge" class="status-badge status-badge--safe">● Safe Zone</span>
                   </div>
-                  <button type="button" id="copy-fc-csv" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono-tabular font-semibold glass-soft hover:border-ochre cursor-pointer">
-                    <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy CSV</span>
-                  </button>
+                  <div class="spotlight__subtitle">
+                    <span id="sel-name">Indonesian Rupiah</span>
+                    <span aria-hidden="true">·</span>
+                    <span id="sel-region" class="mono">Southeast Asia</span>
+                    <span aria-hidden="true">·</span>
+                    <span class="mono" style="color:var(--text-muted);">Per 1 US Dollar</span>
+                  </div>
+                </div>
+
+                <div class="spotlight__figures">
+                  <div class="figure-block">
+                    <span class="figure-block__label">Current Rate</span>
+                    <span id="sel-spot" class="figure-block__val mono">—</span>
+                    <span id="sel-chg" class="figure-block__sub mono">—</span>
+                  </div>
+                  <div class="figure-block figure-block--bordered">
+                    <span class="figure-block__label" style="color:var(--accent-text);">30-Day Projection</span>
+                    <span id="sel-fc-30d" class="figure-block__val figure-block__val--accent mono">—</span>
+                    <span id="sel-fc-delta" class="figure-block__sub mono">—</span>
+                  </div>
                 </div>
               </div>
-              <div class="overflow-x-auto thin-scroll max-h-[380px] rounded-2xl border border-pine/10 dark:border-verdigris/15 bg-white/50 dark:bg-pine-950/40">
-                <table class="w-full text-[13px] text-left border-collapse">
-                  <thead class="sticky top-0 bg-alabaster/95 dark:bg-pine-950/95 backdrop-blur-sm">
-                    <tr class="border-b border-pine/15 dark:border-verdigris/20 text-[11px] font-semibold text-pine-900/75 dark:text-mist/75">
-                      <th class="py-2.5 px-4">Milestone</th>
-                      <th class="py-2.5 px-3">Trading Date</th>
-                      <th class="py-2.5 px-3 text-right">Projected Rate</th>
-                      <th class="py-2.5 px-3 text-right">Change vs Today</th>
-                      <th class="py-2.5 px-3 text-right">Likely Range (80%)</th>
-                      <th class="py-2.5 px-4 text-right">Wide Range (95%)</th>
-                    </tr>
-                  </thead>
-                  <tbody id="fc-table-body" class="divide-y divide-pine/10 dark:divide-verdigris/10"></tbody>
-                </table>
-              </div>
-            </div>
 
-            <!-- TAB 5: HOW IT WORKS -->
-            <div id="panel-method" role="tabpanel" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 text-[13px] leading-relaxed text-pine-900/85 dark:text-mist/85">
-              <div class="glass-soft rounded-2xl p-4 space-y-1.5">
-                <h4 class="font-display font-bold text-sm text-pine-950 dark:text-alabaster">1. Automatic Daily Refresh</h4>
-                <p>Every day at 02:00 UTC, an automated pipeline collects fresh global exchange rates for 151 sovereign currencies across Mon–Fri trading days (filtering out weekend carry-forward flat lines) and refits every currency's statistical model from scratch.</p>
+              <!-- Plain-English Editorial Callout -->
+              <div class="guided-box editorial-callout">
+                <div class="editorial-callout__head">
+                  <span class="editorial-callout__title">
+                    <span data-icon="sparkles" data-icon-size="14"></span>
+                    <span>In Plain English</span>
+                  </span>
+                  <div class="diag-pill-strip">
+                    <span id="sel-model-label" class="micro-tag">—</span>
+                    <span id="sel-diag-pills" class="diag-pill-strip"></span>
+                  </div>
+                </div>
+                <p id="sel-executive-story" class="editorial-callout__text">Loading plain-English currency summary...</p>
               </div>
-              <div class="glass-soft rounded-2xl p-4 space-y-1.5">
-                <h4 class="font-display font-bold text-sm text-pine-950 dark:text-alabaster">2. Smart ARIMA Forecasting</h4>
-                <p>Fixed/pegged currencies (variation below 0.05%, such as AED, SAR, QAR) are cleanly separated. Market-driven currencies undergo automatic variance screening (Box–Cox log stabilization when needed) and <code>auto.arima()</code> selection to forecast 30 trading days ahead.</p>
+
+              <!-- Currency Impact Calculator -->
+              <div class="calculator-bar">
+                <div class="calculator-bar__left">
+                  <label for="sim-usd-input" class="calculator-bar__label">Currency Impact Calculator</label>
+                  <div class="usd-input-wrap">
+                    <span class="mono" style="color:var(--accent-text);font-weight:600;">$</span>
+                    <input id="sim-usd-input" type="number" min="1" step="100" value="1000" class="usd-input" />
+                    <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">USD</span>
+                  </div>
+                  <div class="preset-group" role="group" aria-label="Preset USD amounts">
+                    <button type="button" data-sim-amt="100" class="sim-preset chip mono">$100</button>
+                    <button type="button" data-sim-amt="1000" class="sim-preset chip mono">$1K</button>
+                    <button type="button" data-sim-amt="10000" class="sim-preset chip mono">$10K</button>
+                  </div>
+                </div>
+                <div id="sim-output" class="calculator-bar__out mono">—</div>
               </div>
-              <div class="glass-soft rounded-2xl p-4 space-y-1.5">
-                <h4 class="font-display font-bold text-sm text-pine-950 dark:text-alabaster">3. Traffic-Light Stability Control Chart</h4>
-                <p>Instead of charting trending raw prices, the control chart monitors each model's clean residuals using a robust Moving-Range spread (σ̂ = MR̄ / 1.128). Green marks normal daily noise, Orange (±2σ) flags early warnings, and Red (±3σ) flags extreme market shocks.</p>
+            </article>
+
+            <!-- 6. FORECAST CHART CARD -->
+            <article class="card chart-card">
+              <div class="chart-card__head">
+                <div>
+                  <h3 class="chart-card__title">30-Trading-Day Currency Forecast</h3>
+                  <p class="chart-card__sub">Historical rate paired with 30-day ARIMA projection and 80% / 95% prediction bands</p>
+                </div>
+                <div class="chart-controls">
+                  <button type="button" id="toggle-ci" aria-pressed="true" class="chip">Likely Bands</button>
+                  <button type="button" id="toggle-rw" aria-pressed="true" class="chip">Baseline</button>
+                  <button type="button" id="toggle-fitted" aria-pressed="false" class="chip">Model Fit</button>
+                  <div role="group" aria-label="History window" class="segmented">
+                    <button type="button" data-window="30" aria-pressed="false" class="win-btn segmented__btn mono">30D</button>
+                    <button type="button" data-window="60" aria-pressed="false" class="win-btn segmented__btn mono">60D</button>
+                    <button type="button" data-window="all" aria-pressed="true" class="win-btn segmented__btn mono">All</button>
+                  </div>
+                </div>
               </div>
-              <div class="glass-soft rounded-2xl p-4 space-y-1.5">
-                <h4 class="font-display font-bold text-sm text-pine-950 dark:text-alabaster">4. Research Foundation</h4>
-                <p>Extended from <em>Alfarizi, M. F., &amp; Fadani, R. I. (2026)</em>, "Out-of-Control Signal Detection in Exchange Rate Forecasting via ARIMA–Control Chart", Seminar Nasional Statistika XIV, Department of Statistics, Universitas Padjadjaran.</p>
+
+              <div class="chart-legend" aria-hidden="true">
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--chart-actual);"></span>Historical</span>
+                <span class="legend-item"><span class="legend-swatch legend-swatch--dashed"></span>Projected Path</span>
+                <span class="legend-item"><span class="legend-swatch legend-swatch--band"></span>80% &amp; 95% Range</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--chart-baseline);opacity:0.75;"></span>Baseline (RW)</span>
               </div>
-            </div>
+
+              <div id="chart-forecast" class="chart-stage"></div>
+
+              <div class="guided-box editorial-callout editorial-callout--calm">
+                <p class="editorial-callout__text"><strong>How to read this chart:</strong> <span id="explain-forecast">—</span></p>
+              </div>
+            </article>
+
+            <!-- 7. CONTROL CHART CARD -->
+            <article class="card chart-card">
+              <div class="chart-card__head">
+                <div>
+                  <h3 class="chart-card__title">Daily Shock &amp; Stability Monitor (Control Chart)</h3>
+                  <p class="chart-card__sub">Monitors residual surprises after removing predictable trend — isolates abnormal market events</p>
+                </div>
+                <div class="chart-controls">
+                  <div role="group" aria-label="Control chart scale" class="segmented">
+                    <button type="button" data-spc-unit="z" aria-pressed="true" class="spc-unit-btn segmented__btn">Shock Score (σ)</button>
+                    <button type="button" data-spc-unit="raw" aria-pressed="false" class="spc-unit-btn segmented__btn">Raw Error</button>
+                  </div>
+                  <button type="button" id="toggle-3s" aria-pressed="true" class="chip">Show ±3σ Line</button>
+                </div>
+              </div>
+
+              <div id="spc-limits-readout" class="spc-readout-strip"></div>
+
+              <div id="chart-spc" class="chart-stage chart-stage--spc"></div>
+
+              <div class="guided-box editorial-callout">
+                <p class="editorial-callout__text"><strong>Stability takeaway:</strong> <span id="explain-spc">—</span></p>
+              </div>
+            </article>
+
+            <!-- 8. REPORTS & ACCURACY (UNDERLINE TABS + MINIMALIST STICKY TABLES) -->
+            <article id="evidence" class="card reports-card">
+              <div class="underline-tabs" role="tablist" aria-label="Detailed currency reports">
+                <button type="button" role="tab" data-tab="ooc" aria-selected="true" class="tab-btn">
+                  <span>Unusual Moves</span>
+                  <span id="tab-ooc-badge" class="tab-badge">0</span>
+                </button>
+                <button type="button" role="tab" data-tab="diag" aria-selected="false" class="tab-btn">Model Health &amp; Drivers</button>
+                <button type="button" role="tab" data-tab="backtest" aria-selected="false" class="tab-btn">Accuracy Check (14d)</button>
+                <button type="button" role="tab" data-tab="forecast-tbl" aria-selected="false" class="tab-btn">30-Day Schedule</button>
+                <button type="button" role="tab" data-tab="method" aria-selected="false" class="tab-btn">How It Works</button>
+              </div>
+
+              <div class="tab-panel-body">
+                <!-- TAB 1: UNUSUAL MOVES -->
+                <div id="panel-ooc" role="tabpanel" class="tab-panel">
+                  <div class="panel-toolbar">
+                    <p class="panel-lead">Every trading day where this currency moved sharply beyond its normal volatility bounds (±2σ Early Warning or ±3σ Critical Alert), newest first.</p>
+                    <span id="ooc-asymmetry-note" class="micro-tag"></span>
+                  </div>
+                  <div class="table-wrap thin-scroll">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Date</th>
+                          <th class="num">Rate</th>
+                          <th class="num">1-Day Change</th>
+                          <th class="num">Shock Size</th>
+                          <th>Alert Level</th>
+                          <th>Summary</th>
+                        </tr>
+                      </thead>
+                      <tbody id="ooc-table-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- TAB 2: MODEL HEALTH & DRIVERS -->
+                <div id="panel-diag" role="tabpanel" class="tab-panel is-hidden">
+                  <div class="guided-box editorial-callout editorial-callout--calm">
+                    <p id="explain-diag" class="editorial-callout__text"></p>
+                  </div>
+                  <div id="diag-health-cards" class="trio-grid"></div>
+
+                  <div style="display:flex;flex-direction:column;gap:0.65rem;">
+                    <div class="panel-toolbar">
+                      <h4 style="font-size:0.9rem;">What Drives Today's Forecast Model</h4>
+                      <div id="fit-ic-strip" class="mono" style="font-size:0.74rem;color:var(--text-muted);"></div>
+                    </div>
+                    <div class="table-wrap thin-scroll">
+                      <table class="data-table">
+                        <thead>
+                          <tr>
+                            <th>Model Driver</th>
+                            <th class="num">Estimate</th>
+                            <th class="num">p-value</th>
+                            <th>Strength</th>
+                            <th>Interpretation</th>
+                          </tr>
+                        </thead>
+                        <tbody id="params-table-body"></tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div style="display:flex;flex-direction:column;gap:0.65rem;">
+                    <h4 style="font-size:0.9rem;">Statistical Quality Checks</h4>
+                    <div class="table-wrap thin-scroll">
+                      <table class="data-table">
+                        <thead>
+                          <tr>
+                            <th>Quality Check</th>
+                            <th class="num">p-value</th>
+                            <th>Outcome</th>
+                            <th>Meaning</th>
+                          </tr>
+                        </thead>
+                        <tbody id="diag-table-body"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TAB 3: ACCURACY CHECK (14D) -->
+                <div id="panel-backtest" role="tabpanel" class="tab-panel is-hidden">
+                  <div class="guided-box editorial-callout editorial-callout--calm">
+                    <p id="explain-backtest" class="editorial-callout__text"></p>
+                  </div>
+                  <div id="backtest-cards" class="trio-grid"></div>
+                  <div class="table-wrap thin-scroll">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Forecasting Method (14d Holdout)</th>
+                          <th class="num">Avg Error</th>
+                          <th class="num">MAE</th>
+                          <th class="num">RMSE</th>
+                          <th class="num">Verdict</th>
+                        </tr>
+                      </thead>
+                      <tbody id="backtest-table-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- TAB 4: 30-DAY SCHEDULE -->
+                <div id="panel-forecast-tbl" role="tabpanel" class="tab-panel is-hidden">
+                  <div class="panel-toolbar">
+                    <p class="panel-lead">Projected exchange rates over the next 30 trading days (per 1 US Dollar) with 80% likely and 95% wide ranges.</p>
+                    <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                      <div role="group" aria-label="Schedule density" class="segmented">
+                        <button type="button" data-fc-mode="weekly" aria-pressed="true" class="fc-mode-btn segmented__btn">Weekly Key Dates</button>
+                        <button type="button" data-fc-mode="all" aria-pressed="false" class="fc-mode-btn segmented__btn">All 30 Days</button>
+                      </div>
+                      <button type="button" id="copy-fc-csv" class="btn btn--ghost btn--sm mono">
+                        <span data-icon="copy" data-icon-size="14"></span>
+                        <span class="copy-label">Copy CSV</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="table-wrap table-wrap--tall thin-scroll">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Milestone</th>
+                          <th>Trading Date</th>
+                          <th class="num">Projected Rate</th>
+                          <th class="num">vs Today</th>
+                          <th class="num">Likely Range (80%)</th>
+                          <th class="num">Wide Range (95%)</th>
+                        </tr>
+                      </thead>
+                      <tbody id="fc-table-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- TAB 5: HOW IT WORKS (Concise Reference Inside Tab) -->
+                <div id="panel-method" role="tabpanel" class="tab-panel is-hidden">
+                  <p class="panel-lead">
+                    This observatory implements an end-to-end daily R &amp; Python pipeline: weekday spot collection → fixed-rate isolation → Box–Cox screening &amp; <code>auto.arima()</code> → Moving-Range residual I-Chart (<code>σ̂ = MR̄ / 1.128</code>). See the full four-step overview and research citation below.
+                  </p>
+                  <a href="#how-it-works" class="btn btn--ghost btn--sm" style="width:fit-content;">
+                    <span>Jump to Methodology &amp; Citation</span>
+                    <span data-icon="arrowDown" data-icon-size="14"></span>
+                  </a>
+                </div>
+              </div>
+            </article>
           </div>
-        </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. HOW IT WORKS: EDITORIAL TIMELINE + RESEARCH CITATION ==================== -->
+    <section id="how-it-works" class="method-section reveal" style="scroll-margin-top:calc(var(--nav-height) + 1rem);">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">How It Works</h2>
+            <p class="section-sub">From daily exchange-rate collection to residual shock detection — transparent and reproducible.</p>
+          </div>
+        </div>
+
+        <div class="timeline-grid">
+          <article class="card step-card">
+            <span class="step-card__num" aria-hidden="true">01</span>
+            <h3 class="step-card__title">Automatic Daily Refresh</h3>
+            <p class="step-card__desc">At 02:00 UTC each day, an automated workflow fetches fresh rates for 151 sovereign currencies across Mon–Fri business sessions, filtering weekend flat carry-forwards.</p>
+          </article>
+
+          <article class="card step-card">
+            <span class="step-card__num" aria-hidden="true">02</span>
+            <h3 class="step-card__title">Adaptive ARIMA Selection</h3>
+            <p class="step-card__desc">Fixed-rate currencies (&lt;0.05% variation, e.g., AED, SAR, QAR) are isolated. Floating currencies undergo Box–Cox variance screening and <code>auto.arima()</code> forecasting 30 trading days ahead.</p>
+          </article>
+
+          <article class="card step-card">
+            <span class="step-card__num" aria-hidden="true">03</span>
+            <h3 class="step-card__title">Residual Control Chart</h3>
+            <p class="step-card__desc">Rather than charting raw trending rates, an Individual Control Chart tracks model residuals using robust Moving-Range spread (<code>σ̂ = MR̄ / 1.128</code>) with ±2σ warning and ±3σ critical limits.</p>
+          </article>
+
+          <article class="card step-card">
+            <span class="step-card__num" aria-hidden="true">04</span>
+            <h3 class="step-card__title">Out-of-Sample Verification</h3>
+            <p class="step-card__desc">Every active model is audited against Box–Ljung white-noise, Shapiro–Wilk, and ARCH tests, plus a strict 14-day rolling one-step-ahead check against Random Walk with Drift.</p>
+          </article>
+        </div>
+
+        <blockquote class="academic-quote">
+          <div class="academic-quote__label">Research Foundation</div>
+          <p class="academic-quote__text">
+            Alfarizi, M. F., &amp; Fadani, R. I. (2026). <em>“Deteksi Sinyal Out-of-Control pada Peramalan Nilai Tukar Melalui Pendekatan ARIMA–Control Chart”</em> (Out-of-Control Signal Detection in Exchange Rate Forecasting via ARIMA–Control Chart).
+          </p>
+          <footer class="academic-quote__meta">
+            Seminar Nasional Statistika XIV (SNS XIV) · Department of Statistics, Universitas Padjadjaran
+          </footer>
+        </blockquote>
       </div>
     </section>
   </main>
 
-  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 mt-4 border-t border-pine/15 dark:border-verdigris/15 text-xs flex flex-wrap items-center justify-between gap-3 text-pine-900/65 dark:text-mist/65">
-    <div class="flex items-center gap-2">
-      <span class="brand-f text-lg text-pine dark:text-verdigris">f</span>
-      <span>Built by <strong class="text-pine-950 dark:text-alabaster">Muhamad Fadhli Alfarizi</strong> · Department of Statistics, Universitas Padjadjaran</span>
+  <!-- ==================== 10. MINIMALIST FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container container--hero footer-inner">
+      <div class="footer-credit">
+        <span class="brand__mark" style="width:24px;height:24px;font-size:0.95rem;border-radius:7px;" aria-hidden="true">f</span>
+        <span>Built by <strong>Muhamad Fadhli Alfarizi</strong> · Department of Statistics, Universitas Padjadjaran</span>
+      </div>
+      <div id="footer-runtime" class="mono">Automated Daily R Engine · 151 Sovereign Currencies</div>
     </div>
-    <div id="footer-runtime" class="font-mono-tabular text-[11px]">Automated Daily R Engine · 151 Sovereign Currencies</div>
   </footer>
 
-  <!-- ==================== 3D GLOBE + WORLD CURRENCY APPLICATION ==================== -->
-  <script src="fx-globe.js"></script>
-  <script>
-    (function () {
-      const state = {
-        summary: null,
-        enriched: [],
-        filtered: [],
-        cache: new Map(),
-        selectedCode: 'IDR',
-        currentDetail: null,
-        guided: true,
-        filter: 'all',
-        region: 'all',
-        sort: 'severity',
-        query: '',
-        showCI: true,
-        showRW: true,
-        showFitted: false,
-        histWindow: 'all',
-        spcUnit: 'z',
-        show3s: true,
-        simUsd: 1000,
-        activeTab: 'ooc',
-        fcTableMode: 'weekly',
-        globeLayer: 'spc',
-        globeSpcFilter: 'all',
-        fcChart: null,
-        spcChart: null,
-        globe: null
-      };
-
-      const el = (id) => document.getElementById(id);
-      const isDark = () => document.documentElement.classList.contains('dark');
-
-      function fmtNum(val, digits = 4) {
-        if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
-        return Number(val).toLocaleString('en-US', {
-          minimumFractionDigits: Math.min(digits, 4),
-          maximumFractionDigits: digits
-        });
-      }
-
-      function fmtPct(val, showSign = true) {
-        if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
-        const n = Number(val);
-        return `${showSign && n > 0 ? '+' : ''}${n.toFixed(2)}%`;
-      }
-
-      function fmtShortDate(iso) {
-        if (!iso || iso.length < 10) return iso || '';
-        const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-        return `${mNames[parseInt(iso.slice(5, 7), 10) - 1] || iso.slice(5, 7)} ${iso.slice(8, 10)}`;
-      }
-
-      function plainBadge(status, regime) {
-        if (regime === 'pegged' || status === 'Pegged') {
-          return { cls: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-400/30', dot: 'bg-slate-400', label: 'Fixed Rate', short: 'Fixed' };
-        }
-        if (status === 'Action (±3σ)') {
-          return { cls: 'bg-red-600/15 text-red-700 dark:text-red-300 border border-red-600/30', dot: 'bg-red-500', label: 'Critical Alert (±3σ)', short: 'Critical' };
-        }
-        if (status === 'Warning (±2σ)') {
-          return { cls: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/35', dot: 'bg-amber-500', label: 'Early Warning (±2σ)', short: 'Warning' };
-        }
-        if (status === 'Watch (5d)') {
-          return { cls: 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border border-amber-500/25', dot: 'bg-amber-400', label: '5-Day Watch', short: 'Watch' };
-        }
-        return { cls: 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 border border-emerald-600/25', dot: 'bg-emerald-500', label: 'Safe Zone', short: 'Safe' };
-      }
-
-      function severityRank(c) {
-        if (c.spc_status === 'Action (±3σ)') return 4;
-        if (c.spc_status === 'Warning (±2σ)') return 3;
-        if (c.spc_status === 'Watch (5d)') return 2;
-        if (c.regime === 'active') return 1;
-        return 0;
-      }
-
-      /* ---------- Global Briefing & Ticker ---------- */
-      function renderGlobalBriefing() {
-        const m = state.summary.meta;
-        const oocToday = m.today_action_alerts + m.today_warn_alerts;
-        const top = [...state.enriched].filter((c) => c.regime === 'active').sort((a, b) => Math.abs(b.latest_z) - Math.abs(a.latest_z))[0];
-        el('pulse-date').textContent = m.history_end;
-        el('mini-total').textContent = m.total_currencies;
-        el('mini-ooc').textContent = oocToday;
-        el('mini-wn').textContent = `${m.white_noise_pass_pct}%`;
-
-        el('global-pulse-narrative').innerHTML = `
-          Out of <strong>${m.active_models} market-driven currencies</strong> updated on <strong>${m.history_end}</strong> (${m.pegged_currencies} fixed-rate currencies separated),
-          <strong>${oocToday} currencies triggered unusual-move alerts today</strong> (${m.today_action_alerts} critical red, ${m.today_warn_alerts} orange warning).
-          The sharpest daily surprise was in <strong>${top.country} (${top.code})</strong> at <strong>${top.latest_z >= 0 ? '+' : ''}${top.latest_z.toFixed(2)}σ</strong>, while <strong>${m.white_noise_pass_pct}%</strong> of active models passed health validation.
-        `;
-      }
-
-      function renderTicker() {
-        const pins = ['IDR', 'EUR', 'JPY', 'GBP', 'SGD', 'CNY', 'MYR', 'AUD', 'CHF', 'KRW', 'INR', 'BRL'];
-        const topAlerts = [...state.enriched]
-          .filter((c) => c.spc_status === 'Action (±3σ)' || c.spc_status === 'Warning (±2σ)')
-          .sort((a, b) => Math.abs(b.latest_z) - Math.abs(a.latest_z))
-          .slice(0, 4).map((c) => c.code);
-        const codes = [...new Set([...pins, ...topAlerts])];
-        const map = new Map(state.enriched.map((c) => [c.code, c]));
-        const items = codes.map((cd) => map.get(cd)).filter(Boolean);
-
-        const mk = (c) => {
-          const st = plainBadge(c.spc_status, c.regime);
-          const chgCol = c.chg_1d_pct > 0 ? 'text-amber-700 dark:text-amber-300' : c.chg_1d_pct < 0 ? 'text-emerald-700 dark:text-emerald-300' : 'opacity-60';
-          return `
-            <button type="button" data-ticker-code="${c.code}"
-                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl glass-soft hover:border-ochre transition cursor-pointer shrink-0">
-              <span class="w-2 h-2 rounded-full ${st.dot}"></span>
-              <span class="font-bold text-pine-950 dark:text-alabaster">${c.code}</span>
-              <span class="text-[11px] font-sans text-pine-900/65 dark:text-mist/65">${c.country}</span>
-              <span class="font-semibold text-pine-950 dark:text-alabaster">${fmtNum(c.spot, Math.min(c.digits, 3))}</span>
-              <span class="${chgCol}">${fmtPct(c.chg_1d_pct)}</span>
-            </button>`;
-        };
-        const html = items.map(mk).join('');
-        el('currency-ticker').innerHTML = html + html;
-      }
-
-      /* ---------- Plain-English Narratives ---------- */
-      function buildNarratives(d, geo) {
-        const country = geo ? geo.country : d.name;
-        const fcEnd = d.forecast.point[d.forecast.point.length - 1];
-        const fcLo95 = d.forecast.lo95[d.forecast.lo95.length - 1];
-        const fcHi95 = d.forecast.hi95[d.forecast.hi95.length - 1];
-        const fcDelta = ((fcEnd - d.spot) / d.spot) * 100;
-        const fcDateEnd = d.forecast.dates[d.forecast.dates.length - 1];
-        const events = d.spc.events || [];
-        const depCnt = events.filter((e) => e.z_score > 0).length;
-        const appCnt = events.length - depCnt;
-        const zNow = d.spc.latest_z;
-
-        let execStory = '';
-        if (d.regime === 'pegged') {
-          execStory = `${country}'s currency (${d.name}) maintains a fixed or tightly pegged rate near ${fmtNum(d.spot, d.digits)} per US Dollar. Because daily swings are essentially zero, the 30-day outlook stays flat through ${fcDateEnd}, and shock alerts are paused to prevent meaningless alarms.`;
-        } else {
-          const dirPhrase = fcDelta > 0.25
-            ? `weaken gradually by ${fcDelta.toFixed(2)}%`
-            : fcDelta < -0.25
-              ? `strengthen gradually by ${Math.abs(fcDelta).toFixed(2)}%`
-              : `stay largely steady (${fmtPct(fcDelta)})`;
-          const stabilityPhrase = Math.abs(zNow) > 3
-            ? `Today's rate jumped sharply (${zNow >= 0 ? '+' : ''}${zNow.toFixed(2)}σ), crossing the red ±3σ critical alert line — signaling an extraordinary external shock.`
-            : Math.abs(zNow) > 2
-              ? `Today triggered an orange ±2σ early warning (${zNow >= 0 ? '+' : ''}${zNow.toFixed(2)}σ), signaling stronger-than-usual movement worth watching.`
-              : `Today's movement sits comfortably inside the green safe zone (${zNow >= 0 ? '+' : ''}${zNow.toFixed(2)}σ), with ${events.length} unusual shock(s) recorded across the past 6 months.`;
-          execStory = `Over the next 30 trading days (through ${fcDateEnd}), the ${d.name} is projected to ${dirPhrase} toward ${fmtNum(fcEnd, d.digits)} per US Dollar, with a 95% plausible corridor between ${fmtNum(fcLo95, d.digits)} and ${fmtNum(fcHi95, d.digits)}. ${stabilityPhrase}`;
-        }
-
-        const hasDrift = d.model.label.includes('Drift');
-        const explainFc = d.regime === 'pegged'
-          ? 'Because this currency is pegged to the US Dollar, both the projected line and its uncertainty band stay nearly flat.'
-          : `The dashed ochre curve shows today's ${d.model.label} projection${hasDrift ? ', which incorporates a steady daily trend (drift)' : ', centering around the current level with no persistent directional drift'}. Notice how the shaded bands widen further into the future — that naturally reflects growing uncertainty across longer horizons. Toggle "Baseline" to compare against a simple Random Walk.`;
-
-        const explainSpc = d.regime === 'pegged'
-          ? 'No residual surprises are charted because this currency does not float freely against the US Dollar.'
-          : `Every point shows the pure unexpected surprise left over after the forecast model removes predictable momentum. ${events.length === 0 ? 'Zero points crossed the orange ±2σ warning line — this currency has traded remarkably calmly.' : `${events.length} ${events.length === 1 ? 'day' : 'days'} crossed ±2σ (${d.spc.ooc_3s_count} extreme red ±3σ ${d.spc.ooc_3s_count === 1 ? 'breach' : 'breaches'}): ${depCnt} weakening ${depCnt === 1 ? 'spike' : 'spikes'} (+) and ${appCnt} strengthening ${appCnt === 1 ? 'jump' : 'jumps'} (−).`} Use the "Shock Score (σ)" vs "Raw Error" switch above to compare standardized vs nominal size.`;
-
-        const explainDiag = d.regime === 'pegged'
-          ? 'Quality checks are bypassed because this currency operates under a fixed/pegged exchange-rate regime.'
-          : `<strong>Model Health Verdict (${d.diagnostics.pass_count}/3 checks passed):</strong> ` +
-            (d.diagnostics.white_noise_pass
-              ? `Residuals behave like pure random noise (Box–Ljung p = ${d.diagnostics.box_ljung_p} ≥ 0.05), confirming no predictable pattern was missed — so the control-chart limits are statistically reliable.`
-              : `Box–Ljung flags minor leftover correlation (p = ${d.diagnostics.box_ljung_p} < 0.05), so alert signals should be read with extra caution.`) +
-            (d.diagnostics.homoscedastic_pass
-              ? ' Daily volatility is steady with no clustering.'
-              : ' Volatility tends to arrive in bursts (ARCH clustering), common in active currency markets.');
-
-        const bt = d.backtest;
-        const explainBt = d.regime === 'pegged'
-          ? 'Historical prediction error is effectively zero under a fixed-rate regime.'
-          : `<strong>Honest 14-Day Accuracy Test:</strong> We trained the model strictly on past data and asked it to predict one trading day ahead across the final 14 unseen days. <strong>${d.model.label}</strong> averaged just <strong>${bt.arima_mape}% error</strong> (${bt.beats_rwd ? `beating the Random Walk with Drift baseline by ${bt.rmse_vs_rwd_pct.toFixed(2)}% lower RMSE` : `${Math.abs(bt.rmse_vs_rwd_pct).toFixed(2)}% behind the Random Walk baseline — realistic in fast, efficient currency markets`}).`;
-
-        return { execStory, explainFc, explainSpc, explainDiag, explainBt };
-      }
-
-      /* ---------- Simulator ---------- */
-      function renderSimulator(d) {
-        if (!d) return;
-        const amt = Math.max(1, Number(state.simUsd) || 1000);
-        const nowVal = amt * d.spot;
-        const fcEnd = d.forecast.point[d.forecast.point.length - 1];
-        const futVal = amt * fcEnd;
-        const diff = futVal - nowVal;
-        const diffCol = diff > 0 ? 'text-amber-700 dark:text-amber-300' : diff < 0 ? 'text-emerald-700 dark:text-emerald-300' : 'opacity-65';
-        el('sim-output').innerHTML = `Today: <strong>${fmtNum(nowVal, 2)} ${d.code}</strong> → 30-Day Outlook: <strong>${fmtNum(futVal, 2)} ${d.code}</strong> <span class="${diffCol}">(${diff >= 0 ? '+' : ''}${fmtNum(diff, 2)})</span>`;
-      }
-
-      /* ---------- Upgraded Smart Search, 8-Region Filter & 7-Mode Sorting ---------- */
-      function applyFilters() {
-        if (!state.enriched.length) return;
-        const q = state.query.trim().toLowerCase();
-        el('clear-search-btn').style.display = q ? 'flex' : 'none';
-        el('search-kbd').style.display = q ? 'none' : '';
-
-        let list = state.enriched.filter((c) => {
-          if (state.filter === 'ooc' && c.spc_status !== 'Action (±3σ)' && c.spc_status !== 'Warning (±2σ)') return false;
-          if (state.filter === 'watch' && c.ooc_last_5d <= 0) return false;
-          if (state.filter === 'active' && c.regime !== 'active') return false;
-          if (state.filter === 'pegged' && c.regime !== 'pegged') return false;
-          if (state.region !== 'all' && c.region8 !== state.region) return false;
-          if (q) {
-            const hay = `${c.code} ${c.name} ${c.country} ${c.city} ${c.region8} ${c.spc_status}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        });
-
-        list.sort((a, b) => {
-          if (state.sort === 'severity') {
-            const sr = severityRank(b) - severityRank(a);
-            return sr !== 0 ? sr : Math.abs(b.latest_z || 0) - Math.abs(a.latest_z || 0);
-          }
-          if (state.sort === 'fc_weak') return (b.fc_30d_delta_pct || 0) - (a.fc_30d_delta_pct || 0);
-          if (state.sort === 'fc_strong') return (a.fc_30d_delta_pct || 0) - (b.fc_30d_delta_pct || 0);
-          if (state.sort === 'chg_1d') return Math.abs(b.chg_1d_pct || 0) - Math.abs(a.chg_1d_pct || 0);
-          if (state.sort === 'country') return a.country.localeCompare(b.country);
-          if (state.sort === 'accuracy') return (a.oos_mape_pct || 99) - (b.oos_mape_pct || 99);
-          return a.code.localeCompare(b.code);
-        });
-
-        state.filtered = list;
-        el('watchlist-count').textContent = `${list.length} / ${state.enriched.length}`;
-        const body = el('watchlist-body');
-
-        if (!list.length) {
-          body.innerHTML = `<div class="p-8 text-center text-xs text-pine-900/60 dark:text-mist/60 space-y-2"><div>No countries match "${state.query}".</div><button type="button" id="reset-empty-filters" class="px-3 py-1 rounded-lg glass-soft font-semibold text-pine dark:text-verdigris cursor-pointer">Reset filters</button></div>`;
-          const rb = el('reset-empty-filters');
-          if (rb) rb.addEventListener('click', () => {
-            state.query = ''; state.filter = 'all'; state.region = 'all';
-            el('search-input').value = ''; el('region-select').value = 'all';
-            document.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === 'all')));
-            applyFilters();
-          });
-          return;
-        }
-
-        body.innerHTML = list.map((c) => {
-          const st = plainBadge(c.spc_status, c.regime);
-          const sel = c.code === state.selectedCode;
-          const fcCol = c.fc_30d_delta_pct > 0.25 ? 'text-amber-700 dark:text-amber-300' : c.fc_30d_delta_pct < -0.25 ? 'text-emerald-700 dark:text-emerald-300' : 'text-pine-900/55 dark:text-mist/55';
-          return `
-            <div role="option" tabindex="0" data-code="${c.code}" aria-selected="${sel}"
-                 class="country-card-row px-4 py-3 flex items-center justify-between gap-3">
-              <div class="min-w-0 space-y-0.5">
-                <div class="flex items-center gap-2">
-                  <span class="font-display font-bold text-[13.5px] text-pine-950 dark:text-alabaster truncate">${c.country}</span>
-                  <span class="font-mono-tabular text-[10px] font-bold px-1.5 py-0.5 rounded bg-pine/10 dark:bg-verdigris/15 text-pine dark:text-verdigris shrink-0">${c.code}</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-[11px] text-pine-900/60 dark:text-mist/60 truncate">
-                  <span class="truncate">${c.name}</span>
-                  <span class="opacity-40">·</span>
-                  <span class="shrink-0">${c.region8}</span>
-                </div>
-              </div>
-              <div class="text-right shrink-0 space-y-1">
-                <div class="font-mono-tabular text-xs font-bold text-pine-950 dark:text-alabaster">${fmtNum(c.spot, Math.min(c.digits, 4))}</div>
-                <div class="flex items-center justify-end gap-1.5">
-                  <span class="font-mono-tabular text-[10px] font-semibold ${fcCol}">${fmtPct(c.fc_30d_delta_pct)}</span>
-                  <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold ${st.cls}"><span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span>${st.short}</span>
-                </div>
-              </div>
-            </div>`;
-        }).join('');
-      }
-
-      /* ---------- Select Country & Update Globe + Spotlight + Charts + Tables ---------- */
-      function updateGlobeHud(code, pauseSpin = true) {
-        if (!state.globe) return;
-        const geo = state.globe.focusCurrency(code, pauseSpin);
-        const curr = state.enriched.find((c) => c.code === code);
-        el('globe-hud-pair').textContent = code;
-        if (geo) {
-          el('globe-hud-loc').textContent = `${geo.country} (${geo.city})`;
-          el('globe-hud-coords').textContent = `${geo.coordStr} · Hover any country to inspect`;
-        }
-        const pill = el('globe-hud-status-pill');
-        if (curr && pill) {
-          const st = plainBadge(curr.spc_status, curr.regime);
-          pill.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${st.cls}`;
-          pill.textContent = st.label;
-        }
-        const spinBtn = el('globe-spin-btn');
-        if (spinBtn) spinBtn.setAttribute('aria-pressed', String(state.globe.getAutoSpin()));
-      }
-
-      async function selectCurrency(code, scrollToDesk = false, pauseSpin = true) {
-        state.selectedCode = code;
-        applyFilters();
-        if (window.location.hash !== `#${code}`) history.replaceState(null, '', `#${code}`);
-        document.querySelectorAll('.hero-coin').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.quickCode === code)));
-        updateGlobeHud(code, pauseSpin);
-
-        try {
-          let detail = state.cache.get(code);
-          if (!detail) {
-            const resp = await fetch(`data/currencies/${code}.json`);
-            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-            detail = await resp.json();
-            state.cache.set(code, detail);
-          }
-          state.currentDetail = detail;
-          renderDetail(detail);
-          if (scrollToDesk) el('currency-desk').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } catch (err) {
-          console.error('Failed to load currency detail:', err);
-        }
-      }
-
-      function renderDetail(d) {
-        const geo = state.globe ? state.globe.getGeo(d.code) : null;
-        const st = plainBadge(d.spc.status, d.regime);
-        el('sel-country').textContent = geo ? geo.country : d.name;
-        el('sel-code').textContent = d.code;
-        el('sel-name').textContent = d.name;
-        el('sel-region').textContent = geo ? geo.region : d.region;
-
-        const badge = el('sel-spc-badge');
-        badge.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${st.cls}`;
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span>${st.label}`;
-
-        el('sel-spot').textContent = fmtNum(d.spot, d.digits);
-        const chgEl = el('sel-chg');
-        chgEl.textContent = `1d: ${fmtPct(d.chg_1d_pct)} · 1m: ${fmtPct(d.chg_30d_pct)}`;
-        chgEl.className = `font-mono-tabular text-[11px] ${d.chg_1d_pct > 0 ? 'text-amber-700 dark:text-amber-300' : d.chg_1d_pct < 0 ? 'text-emerald-700 dark:text-emerald-300' : 'opacity-60'}`;
-
-        const fcEnd = d.forecast.point[d.forecast.point.length - 1];
-        const fcDelta = ((fcEnd - d.spot) / d.spot) * 100;
-        el('sel-fc-30d').textContent = fmtNum(fcEnd, d.digits);
-        const fcEl = el('sel-fc-delta');
-        fcEl.textContent = `${fmtPct(fcDelta)} by ${fmtShortDate(d.forecast.dates[d.forecast.dates.length - 1])}`;
-        fcEl.className = `font-mono-tabular text-[11px] ${fcDelta > 0.25 ? 'text-amber-700 dark:text-amber-300' : fcDelta < -0.25 ? 'text-emerald-700 dark:text-emerald-300' : 'opacity-60'}`;
-
-        el('sel-model-label').textContent = d.model.label;
-        const pillsWrap = el('sel-diag-pills');
-        if (d.regime === 'pegged') {
-          pillsWrap.innerHTML = `<span class="px-2 py-0.5 rounded-md bg-slate-500/15 text-slate-700 dark:text-slate-300">Fixed-Rate Guard</span>`;
-        } else {
-          const mk = (lbl, ok) => `<span class="px-2 py-0.5 rounded-md ${ok ? 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'}">${ok ? '✓' : '!'} ${lbl}</span>`;
-          pillsWrap.innerHTML = mk('Clean Noise', d.diagnostics.white_noise_pass) + mk('Normal', d.diagnostics.normality_pass) + mk('Steady Spread', d.diagnostics.homoscedastic_pass);
-        }
-
-        const narr = buildNarratives(d, geo);
-        el('sel-executive-story').textContent = narr.execStory;
-        el('explain-forecast').textContent = narr.explainFc;
-        el('explain-spc').textContent = narr.explainSpc;
-        el('explain-diag').innerHTML = narr.explainDiag;
-        el('explain-backtest').innerHTML = narr.explainBt;
-
-        const rDig = d.model.transform.startsWith('Log') ? 5 : Math.max(2, d.digits);
-        el('spc-limits-readout').innerHTML = state.spcUnit === 'z'
-          ? `<span class="px-2.5 py-1 rounded-lg glass-soft text-pine dark:text-verdigris">Center = 0.00σ</span>
-             <span class="px-2.5 py-1 rounded-lg bg-amber-500/12 text-amber-800 dark:text-amber-300">±2σ Orange Warning</span>
-             <span class="px-2.5 py-1 rounded-lg bg-red-600/12 text-red-700 dark:text-red-300">±3σ Red Critical</span>
-             <span class="px-2.5 py-1 rounded-lg glass-soft opacity-75">Daily Spread σ̂ = ${fmtNum(d.spc.sigma_mr, rDig)}</span>`
-          : `<span class="px-2.5 py-1 rounded-lg glass-soft text-pine dark:text-verdigris">Center: ${fmtNum(d.spc.cl, rDig)}</span>
-             <span class="px-2.5 py-1 rounded-lg bg-amber-500/12 text-amber-800 dark:text-amber-300">±2σ: ${fmtNum(d.spc.lcl_2s, rDig)} / +${fmtNum(d.spc.ucl_2s, rDig)}</span>
-             <span class="px-2.5 py-1 rounded-lg bg-red-600/12 text-red-700 dark:text-red-300">±3σ: ${fmtNum(d.spc.lcl_3s, rDig)} / +${fmtNum(d.spc.ucl_3s, rDig)}</span>`;
-
-        renderSimulator(d);
-        renderCharts(d);
-        renderTables(d);
-      }
-
-      /* ---------- Modern ECharts Visualizations (Smooth Gradients & Glass Tooltips) ---------- */
-      function renderCharts(d) {
-        const dark = isDark();
-        const axisText = dark ? '#9EB3AE' : '#4C635D';
-        const gridLine = dark ? 'rgba(85, 186, 169, 0.11)' : 'rgba(20, 83, 75, 0.08)';
-        const tipBg = dark ? 'rgba(10, 22, 20, 0.92)' : 'rgba(255, 255, 255, 0.95)';
-        const tipBorder = dark ? 'rgba(85, 186, 169, 0.35)' : 'rgba(20, 83, 75, 0.22)';
-        const tipText = dark ? '#F5F6F2' : '#0A1614';
-
-        const colActual = dark ? '#55BAA9' : '#14534B';
-        const colForecast = dark ? '#E6AA5F' : '#C2742A';
-        const colRW = dark ? '#A78BFA' : '#6D28D9';
-        const colAlert = dark ? '#F87171' : '#C83232';
-
-        // 1. FORECAST CHART
-        if (!state.fcChart) state.fcChart = echarts.init(el('chart-forecast'));
-        const nHist = d.series.dates.length;
-        const winN = state.histWindow === '30' ? 30 : state.histWindow === '60' ? 60 : nHist;
-        const startIdx = Math.max(0, nHist - winN);
-        const hDates = d.series.dates.slice(startIdx);
-        const hVals = d.series.actual.slice(startIdx);
-        const hFit = d.series.fitted.slice(startIdx);
-        const allDates = [...hDates, ...d.forecast.dates];
-        const pad = new Array(hDates.length - 1).fill(null);
-        const lastA = hVals[hVals.length - 1];
-
-        const fcSeries = [];
-        if (state.showCI) {
-          fcSeries.push(
-            { name: '95L', type: 'line', data: [...pad, lastA, ...d.forecast.lo95], stack: 'ci95', lineStyle: { opacity: 0 }, symbol: 'none', silent: true, tooltip: { show: false } },
-            { name: '95% Range', type: 'line', data: [...pad, 0, ...d.forecast.hi95.map((hi, i) => hi - d.forecast.lo95[i])], stack: 'ci95', lineStyle: { opacity: 0 }, areaStyle: { color: dark ? 'rgba(85,186,169,0.13)' : 'rgba(20,83,75,0.10)' }, symbol: 'none', silent: true, tooltip: { show: false } },
-            { name: '80L', type: 'line', data: [...pad, lastA, ...d.forecast.lo80], stack: 'ci80', lineStyle: { opacity: 0 }, symbol: 'none', silent: true, tooltip: { show: false } },
-            { name: '80% Range', type: 'line', data: [...pad, 0, ...d.forecast.hi80.map((hi, i) => hi - d.forecast.lo80[i])], stack: 'ci80', lineStyle: { opacity: 0 }, areaStyle: { color: dark ? 'rgba(85,186,169,0.23)' : 'rgba(20,83,75,0.19)' }, symbol: 'none', silent: true, tooltip: { show: false } }
-          );
-        }
-        if (state.showFitted) {
-          fcSeries.push({
-            name: 'Model Fit', type: 'line', data: hFit, symbol: 'none',
-            lineStyle: { color: dark ? 'rgba(245,246,242,0.42)' : 'rgba(15,34,31,0.35)', width: 1.4, type: 'dotted' }
-          });
-        }
-        fcSeries.push(
-          {
-            name: 'Historical Rate', type: 'line', data: hVals, symbol: 'none', smooth: 0.12,
-            lineStyle: { color: colActual, width: 2.5 },
-            areaStyle: {
-              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                { offset: 0, color: dark ? 'rgba(85, 186, 169, 0.22)' : 'rgba(20, 83, 75, 0.14)' },
-                { offset: 1, color: 'rgba(85, 186, 169, 0.00)' }
-              ])
-            },
-            itemStyle: { color: colActual }
-          },
-          {
-            name: '30-Day Projection', type: 'line', data: [...pad, lastA, ...d.forecast.point], symbol: 'none',
-            lineStyle: { color: colForecast, width: 2.6, type: 'dashed' },
-            itemStyle: { color: colForecast },
-            markLine: {
-              silent: true, symbol: 'none',
-              lineStyle: { color: axisText, type: 'dotted', width: 1.1 },
-              label: { formatter: 'Forecast →', position: 'insideEndTop', distance: 6, color: axisText, fontFamily: 'JetBrains Mono', fontSize: 10 },
-              data: [{ xAxis: hDates[hDates.length - 1] }]
-            }
-          }
-        );
-        if (state.showRW) {
-          fcSeries.push({
-            name: 'Simple Baseline', type: 'line', data: [...pad, lastA, ...d.forecast.rw_drift], symbol: 'none',
-            lineStyle: { color: colRW, width: 1.6, type: 'dotted' },
-            itemStyle: { color: colRW }
-          });
-        }
-
-        state.fcChart.setOption({
-          animationDuration: 360,
-          grid: { left: 68, right: 26, top: 30, bottom: 32 },
-          tooltip: {
-            trigger: 'axis',
-            backgroundColor: tipBg, borderColor: tipBorder, borderRadius: 12, padding: [10, 14],
-            textStyle: { color: tipText, fontFamily: 'JetBrains Mono', fontSize: 11 },
-            formatter: (params) => {
-              const i = params[0].dataIndex;
-              let s = `<div style="font-weight:700;margin-bottom:4px;">${allDates[i]}</div>`;
-              if (i < hDates.length) {
-                s += `<div>Actual Rate: <b>${fmtNum(hVals[i], d.digits)}</b> ${d.code}</div>`;
-                if (state.showFitted) s += `<div style="color:${axisText};">Model Fit: ${fmtNum(hFit[i], d.digits)}</div>`;
-              } else {
-                const f = i - hDates.length;
-                s += `<div>Projected: <b>${fmtNum(d.forecast.point[f], d.digits)}</b> ${d.code}</div>`;
-                s += `<div style="color:${axisText};">80% Likely: ${fmtNum(d.forecast.lo80[f], d.digits)} – ${fmtNum(d.forecast.hi80[f], d.digits)}</div>`;
-                s += `<div style="color:${axisText};">95% Wide: ${fmtNum(d.forecast.lo95[f], d.digits)} – ${fmtNum(d.forecast.hi95[f], d.digits)}</div>`;
-                if (state.showRW) s += `<div>Baseline: ${fmtNum(d.forecast.rw_drift[f], d.digits)}</div>`;
-              }
-              return s;
-            }
-          },
-          xAxis: {
-            type: 'category', data: allDates, boundaryGap: false,
-            axisLine: { lineStyle: { color: gridLine } },
-            axisLabel: { color: axisText, fontFamily: 'JetBrains Mono', fontSize: 10, hideOverlap: true, margin: 10, formatter: fmtShortDate }
-          },
-          yAxis: {
-            type: 'value', scale: true, splitNumber: 5,
-            splitLine: { lineStyle: { color: gridLine } },
-            axisLabel: { color: axisText, fontFamily: 'JetBrains Mono', fontSize: 10, formatter: (v) => fmtNum(v, Math.min(d.digits, 3)) }
-          },
-          series: fcSeries
-        }, true);
-
-        // 2. STABILITY CONTROL CHART
-        if (!state.spcChart) state.spcChart = echarts.init(el('chart-spc'));
-        const useZ = state.spcUnit === 'z';
-        const vals = useZ ? d.series.z_scores : d.series.residuals;
-        const cl = useZ ? 0 : d.spc.cl;
-        const u2 = useZ ? 2 : d.spc.ucl_2s;
-        const l2 = useZ ? -2 : d.spc.lcl_2s;
-        const u3 = useZ ? 3 : d.spc.ucl_3s;
-        const l3 = useZ ? -3 : d.spc.lcl_3s;
-
-        const warnPts = [], actPts = [];
-        for (let i = 0; i < vals.length; i++) {
-          const az = Math.abs(d.series.z_scores[i]);
-          if (az > 3) actPts.push([d.series.dates[i], vals[i]]);
-          else if (az > 2) warnPts.push([d.series.dates[i], vals[i]]);
-        }
-
-        const rDig = useZ ? 1 : (d.model.transform.startsWith('Log') ? 5 : Math.max(2, d.digits));
-        const rawMax = Math.max(state.show3s ? Math.abs(u3) : Math.abs(u2), ...vals.map(Math.abs)) * 1.18 || 3.5;
-        const pow10 = Math.pow(10, Math.floor(Math.log10(rawMax)));
-        const yMax = Math.ceil(rawMax / (pow10 / 2)) * (pow10 / 2);
-
-        const markLines = [
-          { yAxis: u2, lineStyle: { color: colForecast, type: 'dashed', width: 1.6 }, label: { position: 'end', formatter: '+2σ', color: colForecast } },
-          { yAxis: cl, lineStyle: { color: colActual, type: 'solid', width: 1.2 }, label: { position: 'end', formatter: 'CL', color: colActual } },
-          { yAxis: l2, lineStyle: { color: colForecast, type: 'dashed', width: 1.6 }, label: { position: 'end', formatter: '-2σ', color: colForecast } }
-        ];
-        if (state.show3s) {
-          markLines.unshift({ yAxis: u3, lineStyle: { color: colAlert, type: 'dotted', width: 1.6 }, label: { position: 'end', formatter: '+3σ', color: colAlert } });
-          markLines.push({ yAxis: l3, lineStyle: { color: colAlert, type: 'dotted', width: 1.6 }, label: { position: 'end', formatter: '-3σ', color: colAlert } });
-        }
-
-        state.spcChart.setOption({
-          animationDuration: 360,
-          grid: { left: 60, right: 48, top: 24, bottom: 32 },
-          tooltip: {
-            trigger: 'axis',
-            backgroundColor: tipBg, borderColor: tipBorder, borderRadius: 12, padding: [10, 14],
-            textStyle: { color: tipText, fontFamily: 'JetBrains Mono', fontSize: 11 },
-            formatter: (params) => {
-              const i = params[0].dataIndex;
-              const z = d.series.z_scores[i];
-              const sev = Math.abs(z) > 3 ? '▲ Red Critical (±3σ)' : Math.abs(z) > 2 ? '◆ Orange Warning (±2σ)' : '● Safe Zone';
-              return `
-                <div style="font-weight:700;margin-bottom:4px;">${d.series.dates[i]}</div>
-                <div>Rate: <b>${fmtNum(d.series.actual[i], d.digits)}</b> ${d.code}</div>
-                <div>Surprise Score: <b>${z >= 0 ? '+' : ''}${Number(z).toFixed(2)}σ</b> (${sev})</div>
-                <div style="color:${axisText};">Raw Error: ${d.series.residuals[i] >= 0 ? '+' : ''}${d.series.residuals[i]}</div>`;
-            }
-          },
-          xAxis: {
-            type: 'category', data: d.series.dates, boundaryGap: false,
-            axisLine: { lineStyle: { color: gridLine } },
-            axisLabel: { color: axisText, fontFamily: 'JetBrains Mono', fontSize: 10, hideOverlap: true, margin: 10, formatter: fmtShortDate }
-          },
-          yAxis: {
-            type: 'value', min: -yMax, max: yMax, splitNumber: 4,
-            splitLine: { lineStyle: { color: gridLine } },
-            axisLabel: { color: axisText, fontFamily: 'JetBrains Mono', fontSize: 10, hideOverlap: true, formatter: (v) => useZ ? `${v}σ` : fmtNum(v, Math.min(rDig, 4)) }
-          },
-          series: [
-            {
-              name: 'Daily Surprise', type: 'line', data: vals, symbol: 'circle', symbolSize: 3.5,
-              lineStyle: { color: colActual, width: 1.6 },
-              itemStyle: { color: colActual },
-              markArea: {
-                silent: true,
-                itemStyle: { color: dark ? 'rgba(85,186,169,0.08)' : 'rgba(20,83,75,0.06)' },
-                data: [[{ yAxis: l2 }, { yAxis: u2 }]]
-              },
-              markLine: { silent: true, symbol: 'none', label: { position: 'end', fontFamily: 'JetBrains Mono', fontSize: 10 }, data: markLines }
-            },
-            { name: 'Orange Warning', type: 'scatter', data: warnPts, symbol: 'diamond', symbolSize: 10, z: 5, itemStyle: { color: colForecast, borderColor: tipBg, borderWidth: 1.2 } },
-            { name: 'Red Critical', type: 'scatter', data: actPts, symbol: 'triangle', symbolSize: 12, z: 6, itemStyle: { color: colAlert, borderColor: tipBg, borderWidth: 1.2 } }
-          ]
-        }, true);
-      }
-
-      /* ---------- Plain-English Evidence Tables ---------- */
-      function describeDriver(term, est, pVal) {
-        const sig = pVal < 0.05;
-        if (term === 'drift') {
-          return {
-            label: 'Daily Base Trend (Drift)',
-            meaning: sig
-              ? `Consistent directional trend: currency tends to ${est > 0 ? 'weaken' : 'strengthen'} by ~${Math.abs(est).toFixed(4)} per trading day.`
-              : 'Mild background drift; statistically small.'
-          };
-        }
-        const mAr = /^ar(\d+)$/i.exec(term);
-        if (mAr) {
-          return {
-            label: `Lag-${mAr[1]} Momentum (AR-${mAr[1]})`,
-            meaning: est > 0
-              ? `Rate changes from ${mAr[1]} day(s) earlier tend to carry forward in the same direction.`
-              : `Rate changes from ${mAr[1]} day(s) earlier tend to partially reverse today.`
-          };
-        }
-        const mMa = /^ma(\d+)$/i.exec(term);
-        if (mMa) {
-          return {
-            label: `Lag-${mMa[1]} Shock Adjustment (MA-${mMa[1]})`,
-            meaning: est < 0
-              ? `Market tends to cool down and correct unexpected jumps from ${mMa[1]} day(s) ago.`
-              : `Lingering surprise from ${mMa[1]} day(s) ago still ripples into today's move.`
-          };
-        }
-        return { label: term, meaning: 'Baseline level constant for the stationary series.' };
-      }
-
-      function renderTables(d) {
-        const evs = d.spc.events || [];
-        el('tab-ooc-badge').textContent = evs.length;
-        const dep = evs.filter((e) => e.z_score > 0).length;
-        const app = evs.length - dep;
-        el('ooc-asymmetry-note').textContent = evs.length
-          ? `${dep} weakening (+) · ${app} strengthening (−)`
-          : '● Zero alerts — completely inside safe zone';
-
-        // 1. Unusual Moves Table
-        el('ooc-table-body').innerHTML = !evs.length
-          ? `<tr><td colspan="6" class="py-8 px-4 text-center text-pine-900/65 dark:text-mist/65">● Every trading day remained inside the green safe zone (±2σ). No abnormal shocks detected.</td></tr>`
-          : evs.map((ev) => {
-            const isRed = ev.severity.includes('3σ');
-            const isWeak = ev.z_score > 0;
-            const badge = isRed
-              ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-600/15 text-red-700 dark:text-red-300 border border-red-600/25">▲ Red (±3σ)</span>`
-              : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">◆ Orange (±2σ)</span>`;
-            const summary = isWeak
-              ? (isRed ? 'Extreme sudden weakening far beyond typical daily movement.' : 'Sharp weakening jump above normal market volatility.')
-              : (isRed ? 'Extreme sudden strengthening spike past the ±3σ critical line.' : 'Notable single-day strengthening surprise outside normal range.');
-            return `
-              <tr class="hover:bg-pine/5 dark:hover:bg-verdigris/5 transition">
-                <td class="py-3 px-4 font-mono-tabular font-semibold whitespace-nowrap">${ev.date}</td>
-                <td class="py-3 px-3 text-right font-mono-tabular">${fmtNum(ev.spot, d.digits)}</td>
-                <td class="py-3 px-3 text-right font-mono-tabular font-semibold ${ev.chg_1d_pct > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'}">${fmtPct(ev.chg_1d_pct)}</td>
-                <td class="py-3 px-3 text-right font-mono-tabular font-bold ${isRed ? 'text-red-700 dark:text-red-300' : 'text-amber-800 dark:text-amber-300'}">${ev.z_score >= 0 ? '+' : ''}${ev.z_score.toFixed(2)}σ</td>
-                <td class="py-3 px-3 whitespace-nowrap">${badge}</td>
-                <td class="py-3 px-4 text-xs text-pine-900/80 dark:text-mist/80">${summary}</td>
-              </tr>`;
-          }).join('');
-
-        // 2. Health Cards + Model Drivers + Quality Checks
-        const hc = el('diag-health-cards');
-        if (d.regime === 'pegged') {
-          hc.innerHTML = `<div class="sm:col-span-3 glass-soft rounded-2xl p-4 text-xs">■ This currency operates under a fixed/pegged exchange-rate regime against the US Dollar.</div>`;
-        } else {
-          const mkCard = (title, ok, pVal, desc) => `
-            <div class="rounded-2xl border ${ok ? 'border-emerald-600/25 bg-emerald-600/8' : 'border-amber-500/30 bg-amber-500/8'} p-4 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-display text-xs font-bold">${title}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ok ? 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'}">${ok ? '✓ Healthy' : '! Caution'}</span>
-              </div>
-              <div class="text-[11px] text-pine-900/75 dark:text-mist/75 leading-snug">${desc}</div>
-              <div class="font-mono-tabular text-[10px] opacity-55">p-value = ${pVal ?? '—'}</div>
-            </div>`;
-          hc.innerHTML =
-            mkCard('1. Clean Random Residuals', d.diagnostics.white_noise_pass, d.diagnostics.box_ljung_p,
-              d.diagnostics.white_noise_pass ? 'No leftover pattern remains — control-chart alerts are reliable.' : 'Slight lingering correlation remains in residuals.') +
-            mkCard('2. Balanced Error Shape', d.diagnostics.normality_pass, d.diagnostics.shapiro_p,
-              d.diagnostics.normality_pass ? 'Daily surprises follow a clean bell-shaped curve.' : 'Occasional sharp currency jumps create heavier tails.') +
-            mkCard('3. Steady Volatility', d.diagnostics.homoscedastic_pass, d.diagnostics.arch_p,
-              d.diagnostics.homoscedastic_pass ? 'Daily volatility stays consistent over time.' : 'Volatility comes in clusters during turbulent weeks.');
-        }
-
-        el('params-table-body').innerHTML = !(d.model.params && d.model.params.length)
-          ? `<tr><td colspan="5" class="py-5 px-4 text-center text-pine-900/60 dark:text-mist/60">Pure baseline Random Walk / Fixed Rate — tomorrow's best estimate starts directly from today's closing rate.</td></tr>`
-          : d.model.params.map((p) => {
-            const info = describeDriver(p.name, p.estimate, p.p_value);
-            const sig = p.p_value < 0.05;
-            return `
-              <tr class="hover:bg-pine/5 dark:hover:bg-verdigris/5">
-                <td class="py-2.5 px-4 font-semibold whitespace-nowrap">${info.label}</td>
-                <td class="py-2.5 px-3 text-right font-mono-tabular font-semibold">${Number(p.estimate).toFixed(4)}</td>
-                <td class="py-2.5 px-3 text-right font-mono-tabular opacity-75">${p.p_value}</td>
-                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${sig ? 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300' : 'bg-pine/10 dark:bg-mist/10 opacity-70'}">${sig ? 'Strong Driver' : 'Supporting'}</span></td>
-                <td class="py-2.5 px-4 text-xs text-pine-900/80 dark:text-mist/80">${info.meaning}</td>
-              </tr>`;
-          }).join('');
-
-        el('fit-ic-strip').innerHTML = d.regime === 'pegged' ? '' : `<span>AIC: <b>${d.model.aic}</b></span><span>BIC: <b>${d.model.bic}</b></span><span>Box-Cox λ: <b>${d.model.lambda}</b></span>`;
-
-        const dRows = d.regime === 'pegged'
-          ? [['Exchange Regime', '—', '■ Fixed Rate', 'text-slate-600 dark:text-slate-300', 'Variation is under 0.05% against the US Dollar.']]
-          : [
-              ['Raw Trend Check (ADF Level)', d.diagnostics.adf_level_p, d.diagnostics.adf_level_p >= 0.05 ? 'Trending' : 'Flat', 'opacity-80', 'Confirms raw exchange rates wander over time and need differencing.'],
-              ['Daily Change Stability (ADF d=1)', d.diagnostics.adf_diff_p, d.diagnostics.adf_diff_p < 0.05 ? '✓ Stable' : '! Check', d.diagnostics.adf_diff_p < 0.05 ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300', 'Daily price changes settle cleanly around a steady mean.'],
-              [`Leftover Pattern Check (Box–Ljung)`, d.diagnostics.box_ljung_p, d.diagnostics.white_noise_pass ? '✓ Clean' : '! Pattern Left', d.diagnostics.white_noise_pass ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300', d.diagnostics.white_noise_pass ? 'No predictable signal left behind — safe for control-chart alerts.' : 'Some short-term correlation still exists in residuals.'],
-              ['Bell-Curve Check (Shapiro–Wilk)', d.diagnostics.shapiro_p, d.diagnostics.shapiro_p >= 0.05 ? '✓ Normal' : '! Fat Tails', d.diagnostics.shapiro_p >= 0.05 ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300', d.diagnostics.shapiro_p >= 0.05 ? 'Standard ±2σ and ±3σ alert odds apply cleanly.' : 'Sudden market swings create heavier tails than a textbook curve.'],
-              ['Volatility Stability (ARCH Check)', d.diagnostics.arch_p, d.diagnostics.homoscedastic_pass ? '✓ Steady' : '! Bursting', d.diagnostics.homoscedastic_pass ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300', d.diagnostics.homoscedastic_pass ? 'Daily volatility stays evenly paced across the window.' : 'Turbulent days tend to group together (GARCH candidate).']
-            ];
-        el('diag-table-body').innerHTML = dRows.map(([n, p, s, c, desc]) => `
-          <tr class="hover:bg-pine/5 dark:hover:bg-verdigris/5">
-            <td class="py-2.5 px-4 font-semibold whitespace-nowrap">${n}</td>
-            <td class="py-2.5 px-3 text-right font-mono-tabular">${p ?? '—'}</td>
-            <td class="py-2.5 px-3 font-semibold whitespace-nowrap ${c}">${s}</td>
-            <td class="py-2.5 px-4 text-xs text-pine-900/80 dark:text-mist/80">${desc}</td>
-          </tr>`).join('');
-
-        // 3. Backtest Cards & Table
-        const bt = d.backtest;
-        const winCls = bt.beats_rwd && d.regime !== 'pegged' ? 'border-emerald-600/35 bg-emerald-600/8' : 'glass-soft';
-        el('backtest-cards').innerHTML = `
-          <div class="rounded-2xl border ${winCls} p-4 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-pine dark:text-verdigris">Our ARIMA Model</span>
-              ${bt.beats_rwd && d.regime !== 'pegged' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/15 text-emerald-800 dark:text-emerald-300">★ Best</span>` : ''}
-            </div>
-            <div class="font-mono-tabular text-2xl font-extrabold">${bt.arima_mape}%</div>
-            <div class="text-[11px] opacity-70">Avg 1-day-ahead error</div>
-          </div>
-          <div class="glass-soft rounded-2xl p-4 space-y-1">
-            <div class="text-xs font-bold opacity-80">Simple Trend Baseline</div>
-            <div class="font-mono-tabular text-2xl font-extrabold">${bt.rwd_mape}%</div>
-            <div class="text-[11px] opacity-70">Random Walk with Drift</div>
-          </div>
-          <div class="glass-soft rounded-2xl p-4 space-y-1">
-            <div class="text-xs font-bold opacity-80">Yesterday's Rate</div>
-            <div class="font-mono-tabular text-2xl font-extrabold">${bt.naive_mape}%</div>
-            <div class="text-[11px] opacity-70">Naive no-change guess</div>
-          </div>`;
-
-        const verdict = d.regime === 'pegged' ? 'Fixed Rate'
-          : (bt.rmse_vs_rwd_pct >= 0 ? `✓ ${bt.rmse_vs_rwd_pct.toFixed(2)}% more accurate` : `${Math.abs(bt.rmse_vs_rwd_pct).toFixed(2)}% above baseline`);
-        el('backtest-table-body').innerHTML = `
-          <tr class="bg-verdigris/8 font-medium">
-            <td class="py-3 px-4 font-bold">${d.model.label}</td>
-            <td class="py-3 px-3 text-right font-mono-tabular font-bold">${bt.arima_mape}%</td>
-            <td class="py-3 px-3 text-right font-mono-tabular">${bt.arima_mae}</td>
-            <td class="py-3 px-3 text-right font-mono-tabular">${bt.arima_rmse}</td>
-            <td class="py-3 px-4 text-right text-xs font-bold ${bt.beats_rwd ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}">${verdict}</td>
-          </tr>
-          <tr>
-            <td class="py-2.5 px-4 opacity-80">Random Walk with Drift</td>
-            <td class="py-2.5 px-3 text-right font-mono-tabular">${bt.rwd_mape}%</td>
-            <td class="py-2.5 px-3 text-right font-mono-tabular">${bt.rwd_mae}</td>
-            <td class="py-2.5 px-3 text-right font-mono-tabular">${bt.rwd_rmse}</td>
-            <td class="py-2.5 px-4 text-right text-xs opacity-55">Baseline</td>
-          </tr>
-          <tr>
-            <td class="py-2.5 px-4 opacity-80">Naive (Yesterday's Closing Rate)</td>
-            <td class="py-2.5 px-3 text-right font-mono-tabular">${bt.naive_mape}%</td>
-            <td class="py-2.5 px-3 text-right font-mono-tabular">—</td>
-            <td class="py-2.5 px-3 text-right font-mono-tabular">${bt.naive_rmse}</td>
-            <td class="py-2.5 px-4 text-right text-xs opacity-55">Baseline</td>
-          </tr>`;
-
-        // 4. 30-Day Schedule (Weekly Key Dates vs All 30 Days)
-        const keySteps = new Set([0, 4, 9, 14, 19, 24, 29]);
-        const idxs = state.fcTableMode === 'weekly'
-          ? d.forecast.dates.map((_, i) => i).filter((i) => keySteps.has(i))
-          : d.forecast.dates.map((_, i) => i);
-
-        el('fc-table-body').innerHTML = idxs.map((i) => {
-          const pt = d.forecast.point[i];
-          const chg = ((pt - d.spot) / d.spot) * 100;
-          const chgCol = chg > 0.2 ? 'text-amber-700 dark:text-amber-300' : chg < -0.2 ? 'text-emerald-700 dark:text-emerald-300' : 'opacity-60';
-          return `
-            <tr class="hover:bg-pine/5 dark:hover:bg-verdigris/5">
-              <td class="py-2.5 px-4 font-mono-tabular opacity-70">Day +${i + 1}</td>
-              <td class="py-2.5 px-3 font-mono-tabular">${d.forecast.dates[i]}</td>
-              <td class="py-2.5 px-3 text-right font-mono-tabular font-bold">${fmtNum(pt, d.digits)}</td>
-              <td class="py-2.5 px-3 text-right font-mono-tabular font-semibold ${chgCol}">${fmtPct(chg)}</td>
-              <td class="py-2.5 px-3 text-right font-mono-tabular text-xs opacity-80">${fmtNum(d.forecast.lo80[i], d.digits)} – ${fmtNum(d.forecast.hi80[i], d.digits)}</td>
-              <td class="py-2.5 px-4 text-right font-mono-tabular text-xs opacity-60">${fmtNum(d.forecast.lo95[i], d.digits)} – ${fmtNum(d.forecast.hi95[i], d.digits)}</td>
-            </tr>`;
-        }).join('');
-      }
-
-      /* ---------- Event Wiring ---------- */
-      function wireEvents() {
-        window.addEventListener('scroll', () => {
-          const h = document.documentElement;
-          el('scroll-progress').style.width = `${Math.min(100, (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100)}%`;
-        }, { passive: true });
-
-        // Theme Toggle
-        const savedTheme = localStorage.getItem('currency-monitor-theme');
-        if (savedTheme === 'dark') document.documentElement.classList.add('dark');
-        el('theme-toggle').addEventListener('click', () => {
-          document.documentElement.classList.toggle('dark');
-          localStorage.setItem('currency-monitor-theme', isDark() ? 'dark' : 'light');
-          if (state.currentDetail) renderCharts(state.currentDetail);
-          if (state.globe) state.globe.setTheme(isDark());
-        });
-
-        // Guides Switch
-        el('guide-toggle').addEventListener('click', (e) => {
-          state.guided = !state.guided;
-          e.currentTarget.setAttribute('aria-checked', String(state.guided));
-          const track = e.currentTarget.querySelector('.switch-track');
-          track.classList.toggle('bg-pine', state.guided);
-          track.classList.toggle('dark:bg-verdigris', state.guided);
-          track.classList.toggle('bg-pine/25', !state.guided);
-          document.querySelectorAll('.guided-box').forEach((box) => box.classList.toggle('hidden', !state.guided));
-        });
-
-        // Smart Search + Clear + `/` shortcut
-        const search = el('search-input');
-        search.addEventListener('input', (e) => { state.query = e.target.value; applyFilters(); });
-        el('clear-search-btn').addEventListener('click', () => { state.query = ''; search.value = ''; applyFilters(); search.focus(); });
-        document.addEventListener('keydown', (e) => {
-          const act = document.activeElement;
-          const typing = act && (act.tagName === 'INPUT' || act.tagName === 'TEXTAREA' || act.tagName === 'SELECT');
-          if (e.key === '/' && !typing) { e.preventDefault(); search.focus(); }
-        });
-
-        // Region & Sort Dropdowns
-        const REGION_ANCHOR = {
-          'Southeast Asia': 'IDR', 'East & South Asia': 'JPY', 'Europe': 'EUR',
-          'North & Central America': 'MXN', 'South America': 'BRL',
-          'Middle East': 'SAR', 'Africa': 'NGN', 'Oceania': 'AUD'
-        };
-        el('region-select').addEventListener('change', (e) => {
-          state.region = e.target.value;
-          applyFilters();
-          if (state.globe && REGION_ANCHOR[state.region]) {
-            state.globe.focusCurrency(REGION_ANCHOR[state.region], true);
-          }
-        });
-        el('sort-select').addEventListener('change', (e) => { state.sort = e.target.value; applyFilters(); });
-
-        // Status Filter Pills & KPI Shortcuts
-        const setFilter = (f) => {
-          state.filter = f;
-          document.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
-          applyFilters();
-        };
-        document.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filter)));
-        el('kpi-btn-ooc').addEventListener('click', () => { setFilter('ooc'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
-        el('mini-btn-ooc').addEventListener('click', () => { setFilter('ooc'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
-        el('kpi-btn-watch').addEventListener('click', () => { setFilter('watch'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
-
-        // Globe Layer, SPC Filter, Center & Orbit Controls
-        document.querySelectorAll('.globe-layer-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.globeLayer = btn.dataset.globeLayer;
-            document.querySelectorAll('.globe-layer-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.globeLayer === state.globeLayer)));
-            if (state.globe) state.globe.setLayerMode(state.globeLayer);
-          });
-        });
-
-        document.querySelectorAll('.globe-spc-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.globeSpcFilter = btn.dataset.globeSpc;
-            document.querySelectorAll('.globe-spc-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.globeSpc === state.globeSpcFilter)));
-            if (state.globe) state.globe.setSpcFilter(state.globeSpcFilter);
-            if (state.enriched.length && (state.globeSpcFilter === 'red' || state.globeSpcFilter === 'orange')) {
-              const target = [...state.enriched]
-                .filter((c) => state.globeSpcFilter === 'red' ? c.spc_status === 'Action (±3σ)' : (c.spc_status === 'Warning (±2σ)' || c.spc_status === 'Watch (5d)'))
-                .sort((a, b) => Math.abs(b.latest_z) - Math.abs(a.latest_z))[0];
-              if (target) selectCurrency(target.code, false, true);
-            }
-          });
-        });
-
-        el('globe-refocus-btn').addEventListener('click', () => updateGlobeHud(state.selectedCode, true));
-        el('globe-spin-btn').addEventListener('click', () => {
-          if (!state.globe) return;
-          const next = !state.globe.getAutoSpin();
-          state.globe.setAutoSpin(next);
-          el('globe-spin-btn').setAttribute('aria-pressed', String(next));
-        });
-
-        // Quick Coins, Ticker & Biggest Shock CTA
-        document.querySelectorAll('.hero-coin').forEach((btn) => btn.addEventListener('click', () => selectCurrency(btn.dataset.quickCode, false, true)));
-        el('currency-ticker').addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-ticker-code]');
-          if (btn) selectCurrency(btn.dataset.tickerCode, true, true);
-        });
-        el('btn-jump-top-alert').addEventListener('click', () => {
-          const top = [...state.enriched].filter((c) => c.regime === 'active').sort((a, b) => Math.abs(b.latest_z) - Math.abs(a.latest_z))[0];
-          if (top) { setFilter('ooc'); selectCurrency(top.code, true, true); }
-        });
-
-        // Watchlist Selection
-        const wl = el('watchlist-body');
-        wl.addEventListener('click', (e) => { const r = e.target.closest('[data-code]'); if (r) selectCurrency(r.dataset.code, false, true); });
-        wl.addEventListener('keydown', (e) => {
-          const r = e.target.closest('[data-code]');
-          if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectCurrency(r.dataset.code, false, true); }
-        });
-
-        // Impact Calculator
-        el('sim-usd-input').addEventListener('input', (e) => { state.simUsd = Number(e.target.value) || 1; renderSimulator(state.currentDetail); });
-        document.querySelectorAll('.sim-preset').forEach((b) => b.addEventListener('click', () => {
-          state.simUsd = Number(b.dataset.simAmt); el('sim-usd-input').value = state.simUsd; renderSimulator(state.currentDetail);
-        }));
-
-        // Chart Controls
-        el('toggle-ci').addEventListener('click', (e) => { state.showCI = !state.showCI; e.currentTarget.setAttribute('aria-pressed', String(state.showCI)); if (state.currentDetail) renderCharts(state.currentDetail); });
-        el('toggle-rw').addEventListener('click', (e) => { state.showRW = !state.showRW; e.currentTarget.setAttribute('aria-pressed', String(state.showRW)); if (state.currentDetail) renderCharts(state.currentDetail); });
-        el('toggle-fitted').addEventListener('click', (e) => { state.showFitted = !state.showFitted; e.currentTarget.setAttribute('aria-pressed', String(state.showFitted)); if (state.currentDetail) renderCharts(state.currentDetail); });
-        document.querySelectorAll('.win-btn').forEach((btn) => btn.addEventListener('click', () => {
-          state.histWindow = btn.dataset.window;
-          document.querySelectorAll('.win-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.window === state.histWindow)));
-          if (state.currentDetail) renderCharts(state.currentDetail);
-        }));
-        document.querySelectorAll('.spc-unit-btn').forEach((btn) => btn.addEventListener('click', () => {
-          state.spcUnit = btn.dataset.spcUnit;
-          document.querySelectorAll('.spc-unit-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.spcUnit === state.spcUnit)));
-          if (state.currentDetail) renderDetail(state.currentDetail);
-        }));
-        el('toggle-3s').addEventListener('click', (e) => { state.show3s = !state.show3s; e.currentTarget.setAttribute('aria-pressed', String(state.show3s)); if (state.currentDetail) renderCharts(state.currentDetail); });
-
-        // Evidence Tabs & Forecast Schedule Mode
-        document.querySelectorAll('[data-tab]').forEach((btn) => btn.addEventListener('click', () => {
-          const t = btn.dataset.tab; state.activeTab = t;
-          document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-          ['ooc', 'diag', 'backtest', 'forecast-tbl', 'method'].forEach((p) => el(`panel-${p}`).classList.toggle('hidden', p !== t));
-        }));
-        document.querySelectorAll('.fc-mode-btn').forEach((btn) => btn.addEventListener('click', () => {
-          state.fcTableMode = btn.dataset.fcMode;
-          document.querySelectorAll('.fc-mode-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fcMode === state.fcTableMode)));
-          if (state.currentDetail) renderTables(state.currentDetail);
-        }));
-
-        // Copy CSV
-        el('copy-fc-csv').addEventListener('click', async () => {
-          const d = state.currentDetail; if (!d) return;
-          const rows = ['day,date,projected_rate,lo80,hi80,lo95,hi95,baseline', ...d.forecast.dates.map((dt, i) => [i + 1, dt, d.forecast.point[i], d.forecast.lo80[i], d.forecast.hi80[i], d.forecast.lo95[i], d.forecast.hi95[i], d.forecast.rw_drift[i]].join(','))];
-          try {
-            await navigator.clipboard.writeText(rows.join('\n'));
-            el('copy-fc-csv').querySelector('span').textContent = 'Copied!';
-            setTimeout(() => { el('copy-fc-csv').querySelector('span').textContent = 'Copy CSV'; }, 1500);
-          } catch (_) {}
-        });
-
-        window.addEventListener('resize', () => {
-          if (state.fcChart) state.fcChart.resize();
-          if (state.spcChart) state.spcChart.resize();
-        });
-      }
-
-      /* ---------- Bootstrap ---------- */
-      async function boot() {
-        lucide.createIcons();
-        wireEvents();
-
-        try {
-          const resp = await fetch('data/summary.json');
-          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-          const data = await resp.json();
-          state.summary = data;
-          const geoReg = window.CURRENCY_GEO || {};
-
-          // Enrich all 151 currencies with country, city, and 8-region taxonomy
-          state.enriched = data.currencies.map((c) => {
-            const g = geoReg[c.code];
-            return Object.assign({}, c, {
-              city: g ? g[2] : '',
-              country: g ? g[3] : c.name,
-              region8: g ? g[4] : c.region
-            });
-          });
-
-          const m = data.meta;
-          el('nav-meta').textContent = `${m.total_currencies} Currencies · Updated ${m.history_end}`;
-          el('hero-date-tag').textContent = `${m.history_end} → ${m.forecast_end}`;
-          el('kpi-total').textContent = m.total_currencies;
-          el('kpi-total-sub').textContent = `${m.active_models} market-driven · ${m.pegged_currencies} fixed`;
-          el('kpi-today-ooc').textContent = m.today_action_alerts + m.today_warn_alerts;
-          el('kpi-today-sub').textContent = `${m.today_action_alerts} critical · ${m.today_warn_alerts} warning`;
-          el('kpi-5d-watch').textContent = m.recent_5d_alerts;
-          el('kpi-wn-pass').textContent = `${m.white_noise_pass_pct}%`;
-          el('kpi-rw-beat').textContent = `${m.beats_rw_pct}%`;
-          el('kpi-rw-sub').textContent = `${m.beats_rw_count} of ${m.active_models} beat baseline`;
-          el('footer-runtime').textContent = `Updated ${m.updated_at_utc} · R refit ${m.runtime_seconds}s · ${m.total_currencies} Currencies`;
-
-          renderGlobalBriefing();
-          renderTicker();
-
-          if (typeof window.createCurrencyGlobe === 'function') {
-            state.globe = window.createCurrencyGlobe('currency-globe-canvas', {
-              onSelectCurrency: (code) => selectCurrency(code, false, true)
-            });
-            if (state.globe) state.globe.setCurrencies(data.currencies);
-          }
-
-          const hash = (window.location.hash || '').replace('#', '').toUpperCase();
-          const valid = new Set(data.currencies.map((c) => c.code));
-          const initial = valid.has(hash) ? hash : (valid.has('IDR') ? 'IDR' : data.currencies[0].code);
-          await selectCurrency(initial, false, false);
-        } catch (err) {
-          console.error('Bootstrap error:', err);
-          el('global-pulse-narrative').textContent = 'Failed to load currency summary data.';
-        }
-      }
-
-      boot();
-    })();
-  </script>
+  <script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#FAF9F5"/>
+  <rect x="44" y="44" width="1112" height="542" rx="22" fill="#FFFFFF" stroke="#E8E6DC" stroke-width="2"/>
+  <circle cx="910" cy="315" r="185" fill="#EFECE3" stroke="#D6D3C6" stroke-width="1.5"/>
+  <ellipse cx="910" cy="315" rx="185" ry="62" fill="none" stroke="#D6D3C6" stroke-width="1" stroke-dasharray="4 6"/>
+  <ellipse cx="910" cy="315" rx="72" ry="185" fill="none" stroke="#D6D3C6" stroke-width="1" stroke-dasharray="4 6"/>
+  <path d="M775 275 Q910 190 1015 315" fill="none" stroke="#C96442" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="1015" cy="315" r="7" fill="#C96442"/>
+  <rect x="96" y="102" width="44" height="44" rx="11" fill="#1F1E1D"/>
+  <text x="118" y="135" text-anchor="middle" fill="#FAF9F5" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="30">f</text>
+  <text x="156" y="131" fill="#5B5954" font-family="system-ui,sans-serif" font-size="20" font-weight="600">World Currency Monitor</text>
+  <text x="96" y="248" fill="#1F1E1D" font-family="Georgia,serif" font-size="58" font-weight="500">Track every world</text>
+  <text x="96" y="318" fill="#1F1E1D" font-family="Georgia,serif" font-size="58" font-weight="500">currency. <tspan fill="#C96442" font-style="italic">Spot shocks.</tspan></text>
+  <text x="96" y="384" fill="#5B5954" font-family="system-ui,sans-serif" font-size="22">Daily 30-trading-day ARIMA forecasts &amp; Statistical Process</text>
+  <text x="96" y="418" fill="#5B5954" font-family="system-ui,sans-serif" font-size="22">Control stability monitoring across 151 sovereign currencies.</text>
+  <rect x="96" y="476" width="166" height="40" rx="20" fill="rgba(50,99,72,0.10)" stroke="rgba(50,99,72,0.28)"/>
+  <text x="179" y="502" text-anchor="middle" fill="#326348" font-family="monospace" font-size="16" font-weight="600">151 Currencies</text>
+  <rect x="278" y="476" width="184" height="40" rx="20" fill="rgba(201,100,66,0.10)" stroke="rgba(201,100,66,0.32)"/>
+  <text x="370" y="502" text-anchor="middle" fill="#A54525" font-family="monospace" font-size="16" font-weight="600">±2σ / ±3σ Alerts</text>
+  <text x="96" y="556" fill="#6C6A64" font-family="system-ui,sans-serif" font-size="16">Muhamad Fadhli Alfarizi · Department of Statistics, Universitas Padjadjaran</text>
+</svg>
