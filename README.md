@@ -1,13 +1,13 @@
-# Out-of-Control Signal Detection in IDR/USD Exchange Rate Forecasting
+# World Currency Monitor
 
-**An Integrated ARIMA–Control Chart (SPC) Early-Warning Framework**
+**Global Multi-Model Currency Forecasting & Adaptive Statistical Process Control Observatory**
 
 [![R](https://img.shields.io/badge/R-4.5%2B-14534B?style=flat-square&logo=r&logoColor=white)](https://www.r-project.org/)
-[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-150%20Currencies%20%C2%B7%20v3.0%20CV%2BDM-14534B?style=flat-square&logo=githubpages&logoColor=F5F6F2)](https://muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart/)
+[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-150%20Currencies%20%C2%B7%20v3.0%20CV%2BDM-14534B?style=flat-square&logo=githubpages&logoColor=F5F6F2)](https://muhamad-fadhli-alfarizi.github.io/world-currency-monitor/)
 [![Conference](https://img.shields.io/badge/Seminar%20Nasional%20Statistika%20XIV-2026-C2742A?style=flat-square)](http://prosiding.statistics.unpad.ac.id)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3B9C8D?style=flat-square)](./LICENSE)
 
-> **Live Interactive Global Dashboard:** [muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart](https://muhamad-fadhli-alfarizi.github.io/idr-usd-arima-control-chart/)
+> **Live Interactive Global Dashboard:** [muhamad-fadhli-alfarizi.github.io/world-currency-monitor](https://muhamad-fadhli-alfarizi.github.io/world-currency-monitor/)
 > Automatically runs a **fail-safe, parallel R pipeline** across **150 sovereign currencies × 2 full years (`524` business days)** with **60-origin rolling-origin CV & Diebold–Mariano significance gating**, **6 selectable & combinable models (`ARIMA`, `GARCH-t`, `GJR-GARCH-t`, `ETS`, `Theta`, `KFAS Local-Level`)**, **Conformal 80%/95% coverage calibration**, **Phase I/II SPC (`I-Chart`, `CUSUM`, `EWMA`, `AEWMA`, Nelson Rules 1–4)**, **BH-FDR + PCA Global vs Country-Specific shock attribution**, **Ward.D2 HCA clustering**, **Hotelling $T^2$ / MEWMA Global Stress Index**, and **PELT + `strucchange` structural-break detection** — backed by **95 automated `testthat` checks** and `renv.lock`.
 
 This repository implements and extends the statistical modeling pipeline from *"Deteksi Sinyal Out-of-Control pada Peramalan Nilai Tukar Melalui Pendekatan ARIMA-Control Chart"* (Seminar Nasional Statistika XIV, 2026 — Department of Statistics, Universitas Padjadjaran).
@@ -171,7 +171,7 @@ Beyond the core IDR/USD conference paper, this repository powers a **zero-server
 ## 7. Repository Structure & Reproducibility
 
 ```text
-idr-usd-arima-control-chart/
+world-currency-monitor/
 ├── .github/workflows/
 │   └── daily-fx-update.yml                 # Daily 02:00 UTC cron: fetch -> R refit -> commit -> Pages
 ├── scripts/
@@ -207,8 +207,8 @@ idr-usd-arima-control-chart/
    ```
 2. Reproduce the **IDR/USD paper study & 300-DPI figures**:
    ```bash
-   git clone https://github.com/Muhamad-Fadhli-Alfarizi/idr-usd-arima-control-chart.git
-   cd idr-usd-arima-control-chart
+   git clone https://github.com/Muhamad-Fadhli-Alfarizi/world-currency-monitor.git
+   cd world-currency-monitor
    Rscript R/01_arima_control_chart.R
    ```
 3. Refresh the **150-currency global dashboard data** locally, run the **95-check `testthat` suite**, and preview:

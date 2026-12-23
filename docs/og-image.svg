@@ -12,10 +12,10 @@
   <text x="156" y="131" fill="#374E49" font-family="system-ui,sans-serif" font-size="20" font-weight="600">World Currency Monitor</text>
   <text x="96" y="248" fill="#0A1614" font-family="system-ui,sans-serif" font-size="56" font-weight="800">Track every world</text>
   <text x="96" y="316" fill="#0A1614" font-family="system-ui,sans-serif" font-size="56" font-weight="800">currency. <tspan fill="#14534B">Spot shocks.</tspan></text>
-  <text x="96" y="384" fill="#374E49" font-family="system-ui,sans-serif" font-size="22">Daily 30-trading-day ARIMA forecasts &amp; Statistical Process</text>
-  <text x="96" y="418" fill="#374E49" font-family="system-ui,sans-serif" font-size="22">Control stability monitoring across 151 sovereign currencies.</text>
+  <text x="96" y="384" fill="#374E49" font-family="system-ui,sans-serif" font-size="22">Daily 30-day multi-model forecasts &amp; early stability</text>
+  <text x="96" y="418" fill="#374E49" font-family="system-ui,sans-serif" font-size="22">monitoring across 150 world currencies.</text>
   <rect x="96" y="476" width="166" height="40" rx="20" fill="rgba(20,83,75,0.09)" stroke="rgba(20,83,75,0.28)"/>
-  <text x="179" y="502" text-anchor="middle" fill="#14534B" font-family="monospace" font-size="16" font-weight="600">151 Currencies</text>
+  <text x="179" y="502" text-anchor="middle" fill="#14534B" font-family="monospace" font-size="16" font-weight="600">150 Currencies</text>
   <rect x="278" y="476" width="184" height="40" rx="20" fill="rgba(194,116,42,0.11)" stroke="rgba(194,116,42,0.32)"/>
   <text x="370" y="502" text-anchor="middle" fill="#945214" font-family="monospace" font-size="16" font-weight="600">±2σ / ±3σ Alerts</text>
   <text x="96" y="556" fill="#4E6660" font-family="system-ui,sans-serif" font-size="16">Muhamad Fadhli Alfarizi · Department of Statistics, Universitas Padjadjaran</text>
