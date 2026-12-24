@@ -203,6 +203,210 @@
           "date_30d": "2027-02-02"
         }
       }
+    },
+    {
+      "origin_date": "2026-12-23",
+      "created_utc": "2026-12-24T08:00:31Z",
+      "forecasts": {
+        "ARS": {
+          "spot_origin": 1627.48,
+          "model_id": "arima",
+          "model_label": "ARIMA",
+          "fc_5d": 1632.43,
+          "fc_15d": 1642.31,
+          "fc_30d": 1657.14,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "AUD": {
+          "spot_origin": 1.541,
+          "model_id": "theta",
+          "model_label": "Theta",
+          "fc_5d": 1.54,
+          "fc_15d": 1.5381,
+          "fc_30d": 1.5353,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "BOB": {
+          "spot_origin": 11.7203,
+          "model_id": "theta",
+          "model_label": "Theta",
+          "fc_5d": 11.7402,
+          "fc_15d": 11.78,
+          "fc_30d": 11.8397,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "BRL": {
+          "spot_origin": 5.6595,
+          "model_id": "arima",
+          "model_label": "ARIMA",
+          "fc_5d": 5.6733,
+          "fc_15d": 5.6741,
+          "fc_30d": 5.6741,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "CHF": {
+          "spot_origin": 0.8658,
+          "model_id": "gjr_garch",
+          "model_label": "GJR-GARCH",
+          "fc_5d": 0.8671,
+          "fc_15d": 0.8695,
+          "fc_30d": 0.8731,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "CNY": {
+          "spot_origin": 6.7073,
+          "model_id": "theta",
+          "model_label": "Theta",
+          "fc_5d": 6.7037,
+          "fc_15d": 6.6965,
+          "fc_30d": 6.6858,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "EUR": {
+          "spot_origin": 0.9361,
+          "model_id": "ets",
+          "model_label": "ETS",
+          "fc_5d": 0.9362,
+          "fc_15d": 0.9362,
+          "fc_30d": 0.9364,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "GBP": {
+          "spot_origin": 0.7834,
+          "model_id": "arima",
+          "model_label": "ARIMA",
+          "fc_5d": 0.7834,
+          "fc_15d": 0.7834,
+          "fc_30d": 0.7837,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "IDR": {
+          "spot_origin": 18433.48,
+          "model_id": "gjr_garch",
+          "model_label": "GJR-GARCH",
+          "fc_5d": 18468.47,
+          "fc_15d": 18538.16,
+          "fc_30d": 18643.18,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "INR": {
+          "spot_origin": 92.8601,
+          "model_id": "theta",
+          "model_label": "Theta",
+          "fc_5d": 92.9029,
+          "fc_15d": 93.0188,
+          "fc_30d": 93.1925,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "JPY": {
+          "spot_origin": 161.6824,
+          "model_id": "arima",
+          "model_label": "ARIMA",
+          "fc_5d": 161.6824,
+          "fc_15d": 161.6824,
+          "fc_30d": 161.6824,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "KRW": {
+          "spot_origin": 1338.93,
+          "model_id": "kfas",
+          "model_label": "KFAS",
+          "fc_5d": 1339.03,
+          "fc_15d": 1339.24,
+          "fc_30d": 1339.56,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "MXN": {
+          "spot_origin": 19.9794,
+          "model_id": "arima",
+          "model_label": "ARIMA",
+          "fc_5d": 20.1125,
+          "fc_15d": 20.3667,
+          "fc_30d": 20.7559,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "MYR": {
+          "spot_origin": 4.1768,
+          "model_id": "kfas",
+          "model_label": "KFAS",
+          "fc_5d": 4.1774,
+          "fc_15d": 4.1777,
+          "fc_30d": 4.1781,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "NGN": {
+          "spot_origin": 1396.46,
+          "model_id": "theta",
+          "model_label": "Theta",
+          "fc_5d": 1395.14,
+          "fc_15d": 1392.49,
+          "fc_30d": 1388.51,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "SGD": {
+          "spot_origin": 1.3019,
+          "model_id": "ets",
+          "model_label": "ETS",
+          "fc_5d": 1.302,
+          "fc_15d": 1.302,
+          "fc_30d": 1.3021,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "TRY": {
+          "spot_origin": 51.4922,
+          "model_id": "ets",
+          "model_label": "ETS",
+          "fc_5d": 51.7124,
+          "fc_15d": 52.1395,
+          "fc_30d": 52.7869,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        },
+        "ZAR": {
+          "spot_origin": 17.8651,
+          "model_id": "theta",
+          "model_label": "Theta",
+          "fc_5d": 17.8418,
+          "fc_15d": 17.8182,
+          "fc_30d": 17.7827,
+          "date_5d": "2026-12-30",
+          "date_15d": "2027-01-13",
+          "date_30d": "2027-02-03"
+        }
+      }
     }
   ]
 }
