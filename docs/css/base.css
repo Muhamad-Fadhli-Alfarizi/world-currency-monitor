@@ -260,3 +260,10 @@ code {
     transition-duration: 0.01ms !important;
   }
 }
+
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at 50% 0%, var(--radial-glow) 0%, transparent 55%),
+    var(--canvas-gradient);
+  background-attachment: fixed;
+}
