@@ -415,10 +415,12 @@ html[data-theme="dark"] {
   --skeleton-shine: #0A2A3D;
 }
 
-html[data-theme="dark"] body {
+html[data-theme="dark"] body,
+html[data-theme="dark"] .cover-screen {
   background:
-    radial-gradient(circle at 50% 0%, rgba(18, 92, 128, 0.42) 0%, transparent 55%),
-    linear-gradient(160deg, #071B29 0%, #04101A 50%, #02080E 100%);
+    radial-gradient(ellipse 75% 48% at 50% 0%, rgba(18, 92, 128, 0.42) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 45% at 85% 90%, rgba(10, 42, 61, 0.55) 0%, transparent 70%),
+    linear-gradient(160deg, #071B29 0%, #04101A 52%, #02080E 100%) !important;
   background-attachment: fixed;
 }
 
