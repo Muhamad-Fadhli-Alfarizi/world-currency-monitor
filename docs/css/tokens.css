@@ -418,9 +418,9 @@ html[data-theme="dark"] {
 html[data-theme="dark"] body,
 html[data-theme="dark"] .cover-screen {
   background:
-    radial-gradient(ellipse 75% 48% at 50% 0%, rgba(18, 92, 128, 0.42) 0%, transparent 65%),
-    radial-gradient(ellipse 60% 45% at 85% 90%, rgba(10, 42, 61, 0.55) 0%, transparent 70%),
-    linear-gradient(160deg, #071B29 0%, #04101A 52%, #02080E 100%) !important;
+    radial-gradient(ellipse 70% 45% at 50% 22%, rgba(39, 163, 204, 0.22) 0%, rgba(18, 92, 128, 0.16) 40%, transparent 72%),
+    radial-gradient(ellipse 55% 45% at 88% 85%, rgba(19, 110, 151, 0.22) 0%, transparent 70%),
+    linear-gradient(160deg, #0A2A3D 0%, #051624 48%, #02080E 100%) !important;
   background-attachment: fixed;
 }
 
