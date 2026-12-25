@@ -40,14 +40,14 @@ const LOW_TIER =
   (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4) ||
   (navigator.connection && navigator.connection.saveData === true);
 
-const GLOBE_DPR_CAP = IS_EMBEDDED ? 1.0 : LOW_TIER ? 1.0 : 1.35;
-const AURA_DPR_CAP = LOW_TIER ? 0.65 : 0.85;
-const AURA_COUNT = IS_EMBEDDED ? 24 : LOW_TIER ? 40 : 72;
-const CORONA_COUNT = IS_EMBEDDED ? 8 : LOW_TIER ? 12 : 20;
-const OCEAN_LIMIT = IS_EMBEDDED ? 22 : LOW_TIER ? 34 : 68;
-const ORBIT_LIMIT = IS_EMBEDDED ? 10 : LOW_TIER ? 14 : 24;
-const IDLE_FRAME_MS = LOW_TIER ? 50 : 41;
-const ACTIVE_FRAME_MS = LOW_TIER ? 22 : 16;
+const GLOBE_DPR_CAP = IS_EMBEDDED ? 1.0 : LOW_TIER ? 1.0 : 1.15;
+const AURA_DPR_CAP = LOW_TIER ? 0.5 : 0.6;
+const AURA_COUNT = IS_EMBEDDED ? 22 : LOW_TIER ? 36 : 64;
+const CORONA_COUNT = IS_EMBEDDED ? 8 : LOW_TIER ? 10 : 18;
+const OCEAN_LIMIT = IS_EMBEDDED ? 20 : LOW_TIER ? 30 : 54;
+const ORBIT_LIMIT = IS_EMBEDDED ? 8 : LOW_TIER ? 12 : 20;
+const IDLE_FRAME_MS = LOW_TIER ? 56 : 48;
+const ACTIVE_FRAME_MS = LOW_TIER ? 24 : 18;
 
 function normalizeLon(lon) {
   let x = lon;
@@ -228,14 +228,14 @@ function createAuraParticle(i, randomLife = false) {
   const r2 = s2 - Math.floor(s2);
   const r3 = s3 - Math.floor(s3);
   return {
-    angle: (i / AURA_COUNT) * Math.PI * 2 + (r1 - 0.5) * 0.28,
+    angle: (i / AURA_COUNT) * Math.PI * 2 + (r1 - 0.5) * 0.30,
     life: randomLife ? r2 : 0,
-    rate: 0.16 + r3 * 0.22,
-    distFactor: 0.24 + r1 * 0.44,
+    rate: 0.14 + r3 * 0.20,
+    distFactor: 0.30 + r1 * 0.68,
     swirl: (i % 2 === 0 ? 1 : -1) * (0.06 + r2 * 0.14),
     size: 5.5 + r3 * 9.0,
     tone: i % 7 === 0 ? 1 : i % 11 === 0 ? 2 : 0,
-    baseAlpha: 0.52 + r2 * 0.40
+    baseAlpha: 0.54 + r2 * 0.40
   };
 }
 
@@ -624,10 +624,11 @@ export function createEditorialGlobe(containerId, options = {}) {
     auraCtx.setTransform(state.auraDpr, 0, 0, state.auraDpr, 0, 0);
     auraCtx.clearRect(0, 0, w, h);
 
-    // 1. Soft cyan-oceanic rim halo glow strictly around the sphere
-    const halo = auraCtx.createRadialGradient(cx, cy, baseR * 0.88, cx, cy, baseR * 1.38);
-    halo.addColorStop(0, 'rgba(107, 224, 255, 0.24)');
-    halo.addColorStop(0.45, 'rgba(18, 110, 151, 0.11)');
+    // 1. Soft cyan-oceanic rim halo glow strictly around the sphere (smoothly fades to 0 well inside canvas bounds)
+    const haloOuter = Math.min(Math.min(w, h) * 0.48, baseR * 1.36);
+    const halo = auraCtx.createRadialGradient(cx, cy, baseR * 0.86, cx, cy, haloOuter);
+    halo.addColorStop(0, 'rgba(107, 224, 255, 0.22)');
+    halo.addColorStop(0.42, 'rgba(18, 110, 151, 0.09)');
     halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
     auraCtx.fillStyle = halo;
     auraCtx.fillRect(0, 0, w, h);
@@ -738,7 +739,7 @@ export function createEditorialGlobe(containerId, options = {}) {
     }
     ctx.stroke();
 
-    // 3. Single-pass batched country fills (~8 draw calls total!)
+    // 3. Single-pass batched country fills (~8 draw calls total!) with horizon limb clamping so landmasses NEVER vanish
     if (state.fillBuckets) {
       ctx.strokeStyle = 'rgba(208, 246, 255, 0.24)';
       ctx.lineWidth = 0.55;
@@ -749,25 +750,37 @@ export function createEditorialGlobe(containerId, options = {}) {
         let anyFilled = false;
         for (let r = 0; r < rings.length; r++) {
           const ring = rings[r];
-          if (ring.cx * fx + ring.cy * fy + ring.cz * fz < -0.32) continue;
+          // Only fast-cull small back-hemisphere rings; large continents (Russia/Canada/USA/etc.) always test vertices
+          if (ring.count < 24 && ring.cx * fx + ring.cy * fy + ring.cz * fz < -0.58) continue;
           const vecs = ring.vecs;
-          let started = false;
-          let vis = 0;
+          let frontCount = 0;
           for (let k = 0; k < ring.count; k++) {
             const vx = vecs[k * 3], vy = vecs[k * 3 + 1], vz = vecs[k * 3 + 2];
-            if (vx * fx + vy * fy + vz * fz >= -0.02) {
-              vis++;
-              const sx = cx + radius * (vx * rx + vy * ry);
-              const sy = cy - radius * (vx * ux + vy * uy + vz * uz);
-              if (!started) { ctx.moveTo(sx, sy); started = true; } else ctx.lineTo(sx, sy);
-            } else {
-              started = false;
+            if (vx * fx + vy * fy + vz * fz > -0.02) {
+              frontCount++;
+              break;
             }
           }
-          if (vis > 2) {
-            ctx.closePath();
-            anyFilled = true;
+          if (frontCount === 0) continue;
+
+          // Project every vertex; back-side vertices clamp smoothly onto the sphere's circular horizon limb
+          for (let k = 0; k < ring.count; k++) {
+            const vx = vecs[k * 3], vy = vecs[k * 3 + 1], vz = vecs[k * 3 + 2];
+            const depth = vx * fx + vy * fy + vz * fz;
+            let px = vx * rx + vy * ry;
+            let py = vx * ux + vy * uy + vz * uz;
+            if (depth < 0) {
+              const mag = Math.hypot(px, py) || 1;
+              px /= mag;
+              py /= mag;
+            }
+            const sx = cx + radius * px;
+            const sy = cy - radius * py;
+            if (k === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
           }
+          ctx.closePath();
+          anyFilled = true;
         }
         if (anyFilled) {
           ctx.fill();
@@ -905,7 +918,8 @@ export function createEditorialGlobe(containerId, options = {}) {
     const h = Math.max(180, Math.round(container.clientHeight || rect.height || 360));
     state.width = w;
     state.height = h;
-    state.dpr = Math.min(window.devicePixelRatio || 1, GLOBE_DPR_CAP);
+    const cap = w > 640 ? 1.0 : GLOBE_DPR_CAP;
+    state.dpr = Math.min(window.devicePixelRatio || 1, cap);
     canvas.width = Math.round(w * state.dpr);
     canvas.height = Math.round(h * state.dpr);
     canvas.style.width = `${w}px`;
@@ -993,8 +1007,8 @@ export function createEditorialGlobe(containerId, options = {}) {
     }
 
     renderFrame();
-    if (!active || (state.auraSkip = !state.auraSkip)) {
-      renderAura(active ? dt * 2 : dt);
+    if ((state.auraSkip = !state.auraSkip)) {
+      renderAura(dt * 2);
     }
 
     const moving =
