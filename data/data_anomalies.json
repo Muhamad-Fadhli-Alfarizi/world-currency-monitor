@@ -1,7 +1,7 @@
 {
   "schema_version": "3.0",
-  "updated_at_utc": "2026-12-24T08:00:31Z",
-  "history_end": "2026-12-23",
+  "updated_at_utc": "2026-12-25T08:19:21Z",
+  "history_end": "2026-12-25",
   "summary": {
     "total_checked": 150,
     "valid_currencies": 150,
@@ -29,14 +29,14 @@
     },
     {
       "code": "AWG",
-      "date": "2026-12-23",
+      "date": "2026-12-25",
       "type": "stale_quote_run",
       "severity": "warn",
       "detail": "Floating currency exhibited 226 consecutive identical quotes (possible stale feed)."
     },
     {
       "code": "BBD",
-      "date": "2026-12-23",
+      "date": "2026-12-25",
       "type": "stale_quote_run",
       "severity": "warn",
       "detail": "Floating currency exhibited 226 consecutive identical quotes (possible stale feed)."
@@ -57,14 +57,14 @@
     },
     {
       "code": "BHD",
-      "date": "2026-12-23",
+      "date": "2026-12-25",
       "type": "stale_quote_run",
       "severity": "warn",
       "detail": "Floating currency exhibited 226 consecutive identical quotes (possible stale feed)."
     },
     {
       "code": "BSD",
-      "date": "2026-12-23",
+      "date": "2026-12-25",
       "type": "stale_quote_run",
       "severity": "warn",
       "detail": "Floating currency exhibited 226 consecutive identical quotes (possible stale feed)."
@@ -105,14 +105,14 @@
     },
     {
       "code": "QAR",
-      "date": "2026-12-23",
+      "date": "2026-12-25",
       "type": "stale_quote_run",
       "severity": "warn",
       "detail": "Floating currency exhibited 226 consecutive identical quotes (possible stale feed)."
     },
     {
       "code": "SAR",
-      "date": "2026-12-23",
+      "date": "2026-12-25",
       "type": "stale_quote_run",
       "severity": "warn",
       "detail": "Floating currency exhibited 226 consecutive identical quotes (possible stale feed)."
