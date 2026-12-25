@@ -43,11 +43,18 @@ html {
 }
 
 body {
+  position: relative;
   margin: 0;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 68% 62% at 38% 36%, rgba(18, 92, 128, 0.42), transparent 64%),
+    radial-gradient(ellipse 52% 55% at 85% 12%, rgba(14, 72, 98, 0.34), transparent 60%),
+    radial-gradient(ellipse 60% 48% at 15% 88%, rgba(8, 52, 74, 0.38), transparent 65%),
+    linear-gradient(160deg, #071b29 0%, #04101a 48%, #02080e 100%);
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: var(--text-base);
@@ -55,8 +62,30 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
-  transition: background-color var(--dur-base) var(--ease-calm),
-              color var(--dur-base) var(--ease-calm);
+}
+
+/* Subtle bathymetric dot & grid texture matching Rupiah SDR Observatory */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(rgba(140, 224, 250, 0.045) 1px, transparent 1px),
+    linear-gradient(to right, rgba(140, 224, 250, 0.018) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(140, 224, 250, 0.018) 1px, transparent 1px);
+  background-size: 32px 32px, 96px 96px, 96px 96px;
+  mask-image: radial-gradient(ellipse 85% 85% at 50% 45%, #000 35%, transparent 98%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 85% at 50% 45%, #000 35%, transparent 98%);
+}
+
+main,
+.site-header,
+.site-footer,
+.cover-screen {
+  position: relative;
+  z-index: 1;
 }
 
 main {

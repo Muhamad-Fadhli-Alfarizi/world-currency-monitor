@@ -876,7 +876,7 @@ export function createControlChart(containerId) {
 /* ==========================================================================
    3. SIDE-BY-SIDE NORMALIZED MULTI-CURRENCY COMPARISON CHART (Base = 100)
    ========================================================================== */
-export const COMPARE_PALETTE = ['#14534B', '#C2742A', '#3B8A9E', '#A53A33'];
+export const COMPARE_PALETTE = ['#6BE0FF', '#F5B971', '#5EEAD4', '#FF7466'];
 export const COMPARE_PALETTE_DARK = ['#55BAA9', '#E6AA5F', '#78C2D4', '#E5877E'];
 
 export function createComparisonChart(containerId) {

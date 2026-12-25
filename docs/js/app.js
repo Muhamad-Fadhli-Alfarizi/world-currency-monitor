@@ -22,8 +22,8 @@ import {
   convertDetailToBase,
   invertDetailQuote
 } from './data.js?v=10';
-import { createEditorialGlobe } from './globe.js?v=15';
-import { createForecastChart, createControlChart, createComparisonChart, createCoverageChart, exportChartPng } from './charts.js?v=10';
+import { createEditorialGlobe } from './globe.js?v=18';
+import { createForecastChart, createControlChart, createComparisonChart, createCoverageChart, exportChartPng } from './charts.js?v=18';
 import {
   el,
   renderKpisAndBriefing,
@@ -37,8 +37,6 @@ import {
   renderComparisonUI
 } from './ui.js?v=11';
 import { icon } from './icons.js';
-
-const THEME_KEY = 'currency-monitor-theme';
 
 const state = {
   summary: null,
@@ -85,24 +83,12 @@ const state = {
   globe: null
 };
 
-const isDark = () => document.documentElement.dataset.theme === 'dark';
 const yieldFrame = () => new Promise((r) => setTimeout(r, 0));
 
 function hydrateIcons() {
   document.querySelectorAll('[data-icon]').forEach((node) => {
     const size = Number(node.dataset.iconSize) || 15;
     node.innerHTML = icon(node.dataset.icon, size);
-  });
-}
-
-function updateThemeButton() {
-  const dark = isDark();
-  ['theme-toggle', 'cover-theme-toggle'].forEach((id) => {
-    const btn = el(id);
-    if (!btn) return;
-    btn.innerHTML = icon(dark ? 'sun' : 'moon', 16);
-    btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    btn.setAttribute('title', dark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
   });
 }
 
@@ -236,22 +222,6 @@ function openCover() {
     window.scrollTo({ top: 0, behavior: 'instant' });
     isViewTransitioning = false;
   }, 460);
-}
-
-function applyTheme(dark, persist = false) {
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  if (persist) {
-    try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (_) {}
-  }
-  updateThemeButton();
-  requestAnimationFrame(() => {
-    if (state.fcChart) state.fcChart.redraw();
-    if (state.spcChart) state.spcChart.redraw();
-    if (state.cmpChart) state.cmpChart.redraw();
-    if (state.covChart) state.covChart.redraw();
-    if (state.globe) state.globe.setTheme(dark);
-    refreshComparison();
-  });
 }
 
 function updateGlobeHud(code, pauseSpin = false) {
@@ -489,11 +459,6 @@ function wireEvents() {
     el('scroll-progress').style.width = `${pct}%`;
   }, { passive: true });
 
-  const tBtn = el('theme-toggle');
-  if (tBtn) tBtn.addEventListener('click', () => applyTheme(!isDark(), true));
-  const ctBtn = el('cover-theme-toggle');
-  if (ctBtn) ctBtn.addEventListener('click', () => applyTheme(!isDark(), true));
-
   // Cover Entry & Return Controls
   const enterBtn = el('enter-dashboard-btn');
   if (enterBtn) enterBtn.addEventListener('click', () => enterDashboard());
@@ -506,10 +471,6 @@ function wireEvents() {
       enterDashboard(top ? top.code : null, 'ooc');
     });
   }
-  const mq = window.matchMedia('(prefers-color-scheme: dark)');
-  mq.addEventListener('change', (e) => {
-    try { if (!localStorage.getItem(THEME_KEY)) applyTheme(e.matches, false); } catch (_) {}
-  });
 
   el('guide-toggle').addEventListener('click', (e) => {
     state.guided = !state.guided;
@@ -897,7 +858,6 @@ async function loadAll() {
 
 function boot() {
   hydrateIcons();
-  updateThemeButton();
   state.fcChart = createForecastChart('chart-forecast');
   state.spcChart = createControlChart('chart-spc');
   state.cmpChart = createComparisonChart('chart-compare');
