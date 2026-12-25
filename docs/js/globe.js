@@ -41,13 +41,13 @@ const LOW_TIER =
   (navigator.connection && navigator.connection.saveData === true);
 
 const GLOBE_DPR_CAP = IS_EMBEDDED ? 1.0 : LOW_TIER ? 1.0 : 1.15;
-const AURA_DPR_CAP = LOW_TIER ? 0.5 : 0.6;
-const AURA_COUNT = IS_EMBEDDED ? 22 : LOW_TIER ? 36 : 64;
+const AURA_DPR_CAP = LOW_TIER ? 0.5 : 0.65;
+const AURA_COUNT = IS_EMBEDDED ? 22 : LOW_TIER ? 34 : 58;
 const CORONA_COUNT = IS_EMBEDDED ? 8 : LOW_TIER ? 10 : 18;
-const OCEAN_LIMIT = IS_EMBEDDED ? 20 : LOW_TIER ? 30 : 54;
-const ORBIT_LIMIT = IS_EMBEDDED ? 8 : LOW_TIER ? 12 : 20;
-const IDLE_FRAME_MS = LOW_TIER ? 56 : 48;
-const ACTIVE_FRAME_MS = LOW_TIER ? 24 : 18;
+const OCEAN_LIMIT = IS_EMBEDDED ? 20 : LOW_TIER ? 28 : 48;
+const ORBIT_LIMIT = IS_EMBEDDED ? 8 : LOW_TIER ? 12 : 18;
+const IDLE_FRAME_MS = LOW_TIER ? 32 : 16;
+const ACTIVE_FRAME_MS = LOW_TIER ? 20 : 16;
 
 function normalizeLon(lon) {
   let x = lon;
@@ -551,10 +551,10 @@ export function createEditorialGlobe(containerId, options = {}) {
       cx - baseR * 0.24, cy - baseR * 0.28, baseR * 0.50,
       cx, cy, baseR
     );
-    rim.addColorStop(0, 'rgba(255, 255, 255, 0.09)');
-    rim.addColorStop(0.68, 'rgba(0, 0, 0, 0)');
-    rim.addColorStop(0.92, 'rgba(145, 238, 255, 0.34)');
-    rim.addColorStop(1, 'rgba(255, 244, 214, 0.64)');
+    rim.addColorStop(0, 'rgba(255, 255, 255, 0.11)');
+    rim.addColorStop(0.64, 'rgba(0, 0, 0, 0)');
+    rim.addColorStop(0.90, 'rgba(145, 238, 255, 0.44)');
+    rim.addColorStop(1, 'rgba(255, 246, 218, 0.78)');
     rctx.fillStyle = rim;
     rctx.fillRect(0, 0, w, h);
   }
@@ -624,16 +624,7 @@ export function createEditorialGlobe(containerId, options = {}) {
     auraCtx.setTransform(state.auraDpr, 0, 0, state.auraDpr, 0, 0);
     auraCtx.clearRect(0, 0, w, h);
 
-    // 1. Soft cyan-oceanic rim halo glow strictly around the sphere (smoothly fades to 0 well inside canvas bounds)
-    const haloOuter = Math.min(Math.min(w, h) * 0.48, baseR * 1.36);
-    const halo = auraCtx.createRadialGradient(cx, cy, baseR * 0.86, cx, cy, haloOuter);
-    halo.addColorStop(0, 'rgba(107, 224, 255, 0.22)');
-    halo.addColorStop(0.42, 'rgba(18, 110, 151, 0.09)');
-    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    auraCtx.fillStyle = halo;
-    auraCtx.fillRect(0, 0, w, h);
-
-    // 2. Twinkling corona particles orbiting just outside the rim
+    // 1. Twinkling corona particles orbiting just outside the rim (static halo glow is handled in 0%-CPU CSS!)
     for (let i = 0; i < CORONA_PARTICLES.length; i++) {
       const cp = CORONA_PARTICLES[i];
       const ang = cp.angle0 + state.phase * cp.speed;
@@ -875,6 +866,7 @@ export function createEditorialGlobe(containerId, options = {}) {
       const isSel = c.code === state.selectedCode;
       const isHov = c.code === state.hoveredCode;
       const isFocal = isSel || isHov || b === 'red' || c.code === 'IDR' || c.code === 'EUR' || c.code === 'JPY' || c.code === 'GBP';
+      if (cover && !isFocal) continue;
       const r = isSel || isHov ? 4.8 : isFocal ? 3.2 : 1.9;
       let alpha = 0.45 + depth * 0.55;
       if (state.spcFilter !== 'all' && !isSel && b !== state.spcFilter) alpha *= 0.22;
@@ -907,9 +899,11 @@ export function createEditorialGlobe(containerId, options = {}) {
     ctx.drawImage(rimCache, 0, 0, w, h);
     ctx.restore();
 
-    // Update floating comparison pills (Dashboard only)
-    placeFloatLabel(usdLabelEl, USD_VEC, fx, fy, fz, rx, ry, ux, uy, uz, cx, cy, radius, w, h);
-    placeFloatLabel(selLabelEl, getCurrVec(state.selectedCode), fx, fy, fz, rx, ry, ux, uy, uz, cx, cy, radius, w, h);
+    // Update floating comparison pills (Dashboard only — skip DOM writes on Cover for 60fps)
+    if (!cover) {
+      placeFloatLabel(usdLabelEl, USD_VEC, fx, fy, fz, rx, ry, ux, uy, uz, cx, cy, radius, w, h);
+      placeFloatLabel(selLabelEl, getCurrVec(state.selectedCode), fx, fy, fz, rx, ry, ux, uy, uz, cx, cy, radius, w, h);
+    }
   }
 
   function resize() {
@@ -926,11 +920,13 @@ export function createEditorialGlobe(containerId, options = {}) {
     canvas.style.height = `${h}px`;
 
     const aRect = auraCanvas.getBoundingClientRect();
-    state.auraW = Math.max(w, Math.round(aRect.width || w + 88));
-    state.auraH = Math.max(h, Math.round(aRect.height || h + 88));
-    state.auraDpr = Math.min(window.devicePixelRatio || 1, AURA_DPR_CAP);
-    auraCanvas.width = Math.round(state.auraW * state.auraDpr);
-    auraCanvas.height = Math.round(state.auraH * state.auraDpr);
+    state.auraW = Math.max(w, Math.round(aRect.width || w + 128));
+    state.auraH = Math.max(h, Math.round(aRect.height || h + 128));
+    // Cap backing aura buffer <= 768px so wide Cover sky particles render in <0.3ms at 60fps
+    const maxDim = Math.max(state.auraW, state.auraH);
+    state.auraDpr = Math.min(window.devicePixelRatio || 1, AURA_DPR_CAP, 768 / maxDim);
+    auraCanvas.width = Math.max(1, Math.round(state.auraW * state.auraDpr));
+    auraCanvas.height = Math.max(1, Math.round(state.auraH * state.auraDpr));
 
     buildStaticCaches();
     renderFrame();

@@ -2831,7 +2831,7 @@ body.is-entering-dashboard #kpi-section {
   }
 }
 
-/* Subtle futuristic precision grid lines (ultra-faint, zero noise) */
+/* Subtle futuristic precision grid lines (ultra-faint, zero mask compositing overhead) */
 .cover-screen::before {
   content: '';
   position: absolute;
@@ -2841,9 +2841,7 @@ body.is-entering-dashboard #kpi-section {
     linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
     linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
   background-size: 64px 64px;
-  opacity: 0.22;
-  mask-image: radial-gradient(ellipse 75% 68% at 50% 42%, #000 10%, transparent 78%);
-  -webkit-mask-image: radial-gradient(ellipse 75% 68% at 50% 42%, #000 10%, transparent 78%);
+  opacity: 0.14;
 }
 
 .cover-topbar {
@@ -2870,19 +2868,19 @@ body.is-entering-dashboard #kpi-section {
   gap: 0.75rem;
 }
 
-/* Centered Typography Floating Gracefully Above & In Front of Translucent Half-Globe */
+/* Centered Typography Floating Heroically Above Luminous Half-Globe */
 .cover-center {
   position: relative;
   z-index: 12;
   width: 100%;
   max-width: 1040px;
   margin: 0 auto;
-  padding: clamp(2.2rem, 8vh, 5.5rem) clamp(16px, 3vw, 32px) 0;
+  padding: clamp(1.3rem, 4.6vh, 3.1rem) clamp(16px, 3vw, 32px) 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 0.85rem;
+  gap: 0.78rem;
   pointer-events: none;
 }
 
@@ -2896,36 +2894,50 @@ body.is-entering-dashboard #kpi-section {
 .cover-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.28rem 0.85rem;
+  gap: 0.55rem;
+  padding: 0.34rem 1.05rem;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--accent-border);
-  background: rgba(5, 19, 30, 0.88);
+  border: 1px solid rgba(107, 224, 255, 0.42);
+  background: rgba(6, 24, 38, 0.88);
+  box-shadow: 0 0 24px -6px rgba(107, 224, 255, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.10em;
   text-transform: uppercase;
-  color: var(--accent-text);
+  color: #9BEEFF;
+}
+
+.cover-kicker::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6BE0FF;
+  box-shadow: 0 0 10px #6BE0FF;
 }
 
 .cover-title {
   font-family: var(--font-display);
-  font-size: clamp(2.35rem, 5.4vw, 4.35rem);
+  font-size: clamp(2.65rem, 5.8vw, 4.65rem);
   font-weight: 800;
-  letter-spacing: -0.038em;
-  line-height: 1.03;
-  color: var(--text-primary);
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  background: linear-gradient(180deg, #FFFFFF 0%, #E8F9FF 54%, #82E6FF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   text-wrap: balance;
-  text-shadow: 0 2px 24px var(--bg-canvas);
+  filter: drop-shadow(0 6px 26px rgba(107, 224, 255, 0.24));
   margin: 0;
 }
 
 .cover-subtitle {
-  max-width: 660px;
-  font-size: clamp(0.92rem, 1.45vw, 1.06rem);
+  max-width: 680px;
+  font-size: clamp(0.95rem, 1.5vw, 1.10rem);
   line-height: 1.5;
-  color: var(--text-secondary);
-  text-shadow: 0 1px 16px var(--bg-canvas);
+  color: #C4DDEA;
+  text-shadow: 0 2px 18px rgba(3, 11, 18, 0.9);
   margin: 0;
 }
 
@@ -3024,17 +3036,18 @@ body.is-entering-dashboard #kpi-section {
   justify-content: center;
   gap: 0.5rem 1.25rem;
   margin-top: 0.25rem;
-  padding: 0.44rem 1.05rem;
+  padding: 0.46rem 1.15rem;
   border-radius: var(--radius-pill);
-  background: rgba(5, 19, 30, 0.88);
-  border: 1px solid var(--border-subtle);
-  font-size: 0.76rem;
-  color: var(--text-secondary);
+  background: rgba(6, 22, 35, 0.90);
+  border: 1px solid rgba(107, 224, 255, 0.26);
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  font-size: 0.78rem;
+  color: #B2CEDE;
 }
 
 .cover-telemetry strong {
-  color: var(--text-primary);
-  font-weight: 600;
+  color: #9BEEFF;
+  font-weight: 700;
 }
 
 .cover-telemetry__sep {
@@ -3051,10 +3064,10 @@ body.is-entering-dashboard #kpi-section {
 }
 
 .cover-globe-frame {
-  --cover-globe-size: clamp(640px, 60vw, 900px);
+  --cover-globe-size: clamp(780px, 74vw, 1120px);
   position: absolute;
   left: 50%;
-  bottom: calc(var(--cover-globe-size) * -0.56);
+  bottom: calc(var(--cover-globe-size) * -0.52);
   transform: translateX(-50%);
   width: var(--cover-globe-size);
   height: var(--cover-globe-size);
@@ -3062,6 +3075,43 @@ body.is-entering-dashboard #kpi-section {
   align-items: center;
   justify-content: center;
   pointer-events: auto;
+}
+
+/* 0%-CPU Luminous Oceanic Horizon Halo behind Cover Half-Globe */
+.cover-globe-frame::before {
+  content: '';
+  position: absolute;
+  inset: -16%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    circle,
+    rgba(107, 224, 255, 0.34) 36%,
+    rgba(24, 134, 178, 0.16) 52%,
+    rgba(10, 56, 84, 0.06) 64%,
+    transparent 74%
+  );
+}
+
+/* 0%-CPU Luminous Rim Halo behind Full Dashboard Globe */
+.globe-stage .globe-canvas-wrap::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 440px;
+  height: 440px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    circle,
+    rgba(107, 224, 255, 0.24) 38%,
+    rgba(19, 110, 151, 0.10) 56%,
+    transparent 72%
+  );
 }
 
 .cover-orbital-svg {
@@ -3096,17 +3146,15 @@ body.is-entering-dashboard #kpi-section {
   cursor: grabbing;
 }
 
-/* Refined Translucent Aesthetic Strictly on Cover Half-Globe (Never clips Aura Canvas!) */
+/* Crisp Luminous Half-Globe on Cover (No per-frame CSS mask-image so Cover runs silky 60fps!) */
 #cover-globe-mount #currency-globe-canvas > canvas:not(.globe-aura-canvas-local) {
-  opacity: 0.86;
-  transition: opacity 0.32s var(--ease-calm);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.64) 0%, rgba(0, 0, 0, 0.94) 24%, rgba(0, 0, 0, 1) 52%);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.64) 0%, rgba(0, 0, 0, 0.94) 24%, rgba(0, 0, 0, 1) 52%);
+  opacity: 0.96;
+  transition: opacity 0.28s var(--ease-calm);
 }
 
 #cover-globe-mount:hover #currency-globe-canvas > canvas:not(.globe-aura-canvas-local),
 #cover-globe-mount:active #currency-globe-canvas > canvas:not(.globe-aura-canvas-local) {
-  opacity: 0.98;
+  opacity: 1;
 }
 
 /* Keep Cover half-globe clean & unobstructed (hide pin clutter & zoom stack on Cover only; kept in Full Dashboard!) */
@@ -3154,13 +3202,24 @@ body.is-entering-dashboard #kpi-section {
   }
 }
 
+@media (max-height: 780px) and (min-width: 641px) {
+  .cover-center {
+    padding-top: clamp(0.9rem, 2.8vh, 1.7rem);
+    gap: 0.62rem;
+  }
+  .cover-globe-frame {
+    --cover-globe-size: clamp(680px, min(72vw, 118dvh), 920px);
+    bottom: calc(var(--cover-globe-size) * -0.56);
+  }
+}
+
 @media (max-width: 640px) {
   .cover-center {
     padding-top: clamp(1.4rem, 5vh, 2.8rem);
   }
   .cover-globe-frame {
-    --cover-globe-size: clamp(490px, 132vw, 660px);
-    bottom: calc(var(--cover-globe-size) * -0.45);
+    --cover-globe-size: clamp(520px, 136vw, 680px);
+    bottom: calc(var(--cover-globe-size) * -0.52);
   }
   .cover-telemetry {
     gap: 0.35rem 0.9rem;
