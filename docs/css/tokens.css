@@ -1,73 +1,80 @@
 /* ==========================================================================
    World Currency Monitor — Deep Oceanic Telemetry Design System Tokens
-   Unified single-theme aesthetic matching Rupiah SDR Observatory:
-   abyssal navy-teal canvas, frosted dark glass cards, luminous ice-cyan
-   accents, metallic-amber HUD collar highlights, and crisp Inter + JetBrains Mono.
+   Glassy Spatial OS Aesthetic (Fjora / Rupiah Performance Harmonized)
+   Primary Mode: Dark Deep Oceanic Telemetry (:root & html[data-theme="dark"])
+   Secondary Mode: Oceanic Daylight Glass (html[data-theme="light"])
    ========================================================================== */
 
-:root {
+:root,
+html[data-theme="dark"] {
   color-scheme: dark;
 
-  /* --- Layer 1: Deep Oceanic Primitives & Compatibility Aliases --- */
+  /* --- Layer 1: Deep Oceanic Telemetry Primitives --- */
   --bg-abyss: #030B12;
   --bg-deep: #061826;
   --bg-teal: #0A2A3D;
+  --canvas-gradient: linear-gradient(160deg, #071B29 0%, #04101A 52%, #02080E 100%);
+  --radial-glow: rgba(18, 92, 128, 0.42);
 
-  --raw-obsidian: #030B12;
-  --raw-obsidian-surface: #061826;
-  --raw-obsidian-elevated: #0A2A3D;
-  --raw-obsidian-subtle: #02080E;
-  --raw-obsidian-hover: #0E354D;
-  --raw-ice: #F4FBFF;
-  --raw-ice-subtle: #DDF7FF;
-  --raw-ice-hover: #9BEEFF;
-  --raw-lime: #6BE0FF;
-  --raw-lime-bright: #9BEEFF;
-  --raw-lime-deep: #136E97;
-  --raw-lime-dark: #083A58;
-  --raw-rose: #FF7466;
-  --raw-rose-soft: #FFD1C7;
-  --raw-rose-deep: #E05347;
-  --raw-slate: #93B0C2;
-  --raw-slate-dark: #5E7C8F;
+  --glass: rgba(7, 23, 35, 0.72);
+  --glass-strong: rgba(5, 19, 30, 0.88);
+  --glass-soft: rgba(12, 34, 50, 0.48);
+  --border-inner: rgba(255, 255, 255, 0.065);
 
-  /* --- Layer 2: Semantic Tokens (Single Oceanic Glass Theme) --- */
-  --bg-canvas: #030B12;
-  --bg-surface: rgba(7, 23, 35, 0.72);
-  --bg-elevated: rgba(5, 19, 30, 0.88);
-  --bg-subtle: #061826;
-  --bg-hover: rgba(12, 34, 50, 0.56);
-  --bg-input: rgba(5, 19, 30, 0.82);
+  --ink: #F4FBFF;
+  --ink-muted: #93B0C2;
+  --ink-dim: #5E7C8F;
+
+  --cyan: #6BE0FF;
+  --cyan-bright: #9BEEFF;
+  --cyan-soft: rgba(107, 224, 255, 0.14);
+  --cyan-glow: rgba(107, 224, 255, 0.38);
+  --recovered: #DDF7FF;
+  --rim-amber: #D4A66A;
+
+  --cta-primary: linear-gradient(135deg, #91ECFF 0%, #4ECBEF 100%);
+  --cta-primary-hover: linear-gradient(135deg, #A9F2FF 0%, #63D6F5 100%);
+  --cta-primary-ink: #031926;
+
+  /* --- Layer 2: Semantic Tokens (Dark Oceanic Primary) --- */
+  --bg-canvas: var(--bg-abyss);
+  --bg-surface: var(--glass);
+  --bg-elevated: var(--glass-soft);
+  --bg-subtle: rgba(4, 16, 26, 0.78);
+  --bg-hover: rgba(18, 52, 74, 0.62);
+  --bg-input: rgba(5, 19, 30, 0.84);
+
+  --card-glass-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.065) 0%, rgba(12, 34, 50, 0.56) 32%, rgba(5, 19, 30, 0.86) 100%);
+  --card-glass-warm: linear-gradient(165deg, rgba(107, 224, 255, 0.09) 0%, rgba(10, 32, 48, 0.66) 40%, rgba(5, 19, 30, 0.90) 100%);
 
   --border-subtle: rgba(140, 224, 250, 0.14);
   --border-strong: rgba(140, 224, 250, 0.30);
-  --border-inner: rgba(255, 255, 255, 0.065);
-  --border-focus: #6BE0FF;
+  --border-focus: var(--cyan);
 
-  --text-primary: #F4FBFF;
-  --text-secondary: #93B0C2;
-  --text-muted: #5E7C8F;
-  --text-inverse: #031521;
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-muted);
+  --text-muted: #7C9BAE;
+  --text-inverse: #031926;
 
   /* Brand & Accent */
-  --brand-mark-bg: linear-gradient(145deg, #8EEEFF 0%, #37BCE8 100%);
-  --brand-mark-fg: #031521;
+  --brand-mark-bg: var(--cta-primary);
+  --brand-mark-fg: var(--cta-primary-ink);
 
-  --accent: #6BE0FF;
-  --accent-strong: #56CEF2;
-  --accent-hover: #9BEEFF;
-  --accent-text: #6BE0FF;
-  --accent-warm: #D4A66A;
-  --accent-on: #031521;
-  --accent-soft: rgba(107, 224, 255, 0.14);
-  --accent-border: rgba(107, 224, 255, 0.36);
-  --luxe-line: linear-gradient(90deg, #6BE0FF 0%, #DDF7FF 50%, #D4A66A 100%);
+  --accent: var(--cyan);
+  --accent-strong: var(--cyan);
+  --accent-hover: var(--cyan-bright);
+  --accent-text: var(--cyan);
+  --accent-warm: var(--rim-amber);
+  --accent-on: var(--cta-primary-ink);
+  --accent-soft: var(--cyan-soft);
+  --accent-border: rgba(107, 224, 255, 0.34);
+  --luxe-line: linear-gradient(90deg, rgba(107, 224, 255, 0.15) 0%, #6BE0FF 35%, #D4A66A 68%, rgba(107, 224, 255, 0.15) 100%);
 
-  /* Signal Status Palette (Accessible on Deep Ocean Glass) */
+  /* Semantic Status Palette (Exact Deep Oceanic Telemetry) */
   --status-safe: #5EEAD4;
   --status-safe-dot: #5EEAD4;
   --status-safe-bg: rgba(94, 234, 212, 0.16);
-  --status-safe-border: rgba(94, 234, 212, 0.36);
+  --status-safe-border: rgba(94, 234, 212, 0.34);
 
   --status-warn: #F5B971;
   --status-warn-dot: #F5B971;
@@ -75,71 +82,72 @@
   --status-warn-border: rgba(245, 185, 113, 0.36);
 
   --status-crit: #FF7466;
-  --status-crit-dot: #FF6B5E;
+  --status-crit-dot: #FF7466;
   --status-crit-bg: rgba(255, 116, 102, 0.18);
-  --status-crit-border: rgba(255, 116, 102, 0.40);
+  --status-crit-border: rgba(255, 116, 102, 0.38);
 
   --status-fixed: #93B0C2;
   --status-fixed-dot: #5E7C8F;
-  --status-fixed-bg: rgba(94, 124, 143, 0.18);
-  --status-fixed-border: rgba(140, 224, 250, 0.24);
+  --status-fixed-bg: rgba(147, 176, 194, 0.14);
+  --status-fixed-border: rgba(147, 176, 194, 0.28);
 
-  /* Frosted Oceanic Glass Surfaces */
-  --nav-bg: rgba(5, 19, 30, 0.84);
+  /* Thin Glass Surfaces (Strictly Navbar & Tooltips) */
+  --nav-bg: rgba(4, 15, 24, 0.84);
   --tooltip-bg: rgba(5, 19, 30, 0.94);
-  --tooltip-border: rgba(140, 224, 250, 0.30);
+  --tooltip-border: rgba(140, 224, 250, 0.28);
 
-  /* Layered Elevation */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --shadow-sm: 0 18px 42px -18px rgba(0, 0, 0, 0.68), inset 0 1px 0 var(--border-inner);
-  --shadow-md: 0 24px 60px -12px rgba(0, 0, 0, 0.78), 0 0 0 1px var(--border-strong);
-  --shadow-tooltip: 0 16px 38px -8px rgba(0, 0, 0, 0.76), 0 0 0 1px rgba(107, 224, 255, 0.24);
+  /* Glass Elevation (Zero-blur resting, crisp specular inner rim) */
+  --shadow-xs: 0 2px 6px rgba(0, 0, 0, 0.36), inset 0 1px 0 var(--border-inner);
+  --shadow-sm: 0 14px 34px -16px rgba(0, 0, 0, 0.68), inset 0 1px 0 var(--border-inner);
+  --shadow-md: 0 20px 48px -16px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --shadow-tooltip: 0 18px 40px -10px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(140, 224, 250, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.09);
 
-  /* Chart Data Tokens */
-  --chart-actual: #F4FBFF;
+  /* Chart Data Tokens (Luminous Ice-Cyan Actual + Metallic Amber Forecast + Coral Crit) */
+  --chart-actual: #6BE0FF;
   --chart-actual-fill-top: rgba(107, 224, 255, 0.18);
   --chart-actual-fill-bot: rgba(107, 224, 255, 0.00);
-  --chart-forecast: #6BE0FF;
-  --chart-band-80: rgba(107, 224, 255, 0.22);
-  --chart-band-95: rgba(107, 224, 255, 0.09);
+  --chart-forecast: #F5B971;
+  --chart-band-80: rgba(245, 185, 113, 0.22);
+  --chart-band-95: rgba(245, 185, 113, 0.10);
   --chart-baseline: #93B0C2;
   --chart-fitted: rgba(221, 247, 255, 0.42);
-  --chart-grid: rgba(140, 224, 250, 0.09);
+  --chart-grid: rgba(140, 224, 250, 0.085);
   --chart-axis: #93B0C2;
-  --chart-crosshair: rgba(107, 224, 255, 0.42);
-  --chart-spc-line: #DDF7FF;
-  --chart-zone-safe: rgba(94, 234, 212, 0.06);
+  --chart-crosshair: rgba(107, 224, 255, 0.40);
+  --chart-spc-line: #9BEEFF;
+  --chart-zone-safe: rgba(94, 234, 212, 0.065);
   --chart-zone-warn: rgba(245, 185, 113, 0.08);
   --chart-zone-crit: rgba(255, 116, 102, 0.09);
-  --chart-divider: rgba(140, 224, 250, 0.28);
+  --chart-divider: rgba(140, 224, 250, 0.30);
 
-  /* Globe Surface Tokens */
-  --globe-ocean-top: #27A3CC;
-  --globe-ocean-mid: #136E97;
-  --globe-ocean-bot: #031727;
-  --globe-grid: rgba(170, 236, 255, 0.11);
-  --globe-land-unmapped: rgba(13, 62, 88, 0.42);
-  --globe-land-dim: rgba(11, 46, 68, 0.24);
-  --globe-border: rgba(198, 244, 255, 0.24);
-  --globe-usd: rgba(107, 224, 255, 0.46);
+  /* Globe Surface Tokens (4-Stop Sunlit Oceanic Lens) */
+  --globe-ocean-0: #27A3CC;
+  --globe-ocean-1: #136E97;
+  --globe-ocean-2: #083A58;
+  --globe-ocean-3: #031727;
+  --globe-grid: rgba(182, 240, 255, 0.12);
+  --globe-land-unmapped: rgba(110, 178, 206, 0.28);
+  --globe-land-dim: rgba(74, 130, 158, 0.22);
+  --globe-border: rgba(208, 246, 255, 0.28);
+  --globe-usd: rgba(107, 224, 255, 0.72);
   --globe-usd-stroke: #F4FBFF;
-  --globe-safe: rgba(94, 234, 212, 0.30);
-  --globe-warn: rgba(245, 185, 113, 0.44);
-  --globe-crit: rgba(255, 116, 102, 0.58);
-  --globe-fixed: rgba(94, 124, 143, 0.34);
-  --globe-selected: rgba(155, 238, 255, 0.72);
+  --globe-safe: rgba(94, 234, 212, 0.62);
+  --globe-warn: rgba(245, 185, 113, 0.78);
+  --globe-crit: rgba(255, 116, 102, 0.86);
+  --globe-fixed: rgba(147, 176, 194, 0.46);
+  --globe-selected: #9BEEFF;
   --globe-selected-stroke: #F4FBFF;
-  --globe-hover: rgba(107, 224, 255, 0.56);
+  --globe-hover: #D4A66A;
   --globe-hover-stroke: #F4FBFF;
-  --globe-rim: #D4A66A;
+  --globe-rim: rgba(145, 238, 255, 0.42);
   --globe-arc: #6BE0FF;
 
-  /* --- Typography (Matching Rupiah SDR Observatory) --- */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* --- Typography --- */
+  --font-display: 'Bricolage Grotesque', 'Bricolage Fallback', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-serif: var(--font-display);
   --font-brand-f: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'Plus Jakarta Sans', 'Jakarta Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Modular Type Scale */
   --text-xs: 0.75rem;
@@ -163,8 +171,8 @@
   --space-12: 3rem;
 
   /* --- Radii --- */
-  --radius-sm: 6px;
-  --radius-md: 13px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
   --radius-lg: 18px;
   --radius-xl: 22px;
   --radius-pill: 9999px;
@@ -181,10 +189,127 @@
   --nav-height: 60px;
 
   /* --- Layer 3: Component Tokens --- */
-  --card-bg: var(--bg-surface);
+  --card-bg: var(--card-glass-bg);
   --card-border: var(--border-subtle);
   --card-radius: var(--radius-lg);
   --control-radius: var(--radius-md);
-  --skeleton-base: #061826;
-  --skeleton-shine: #0A2A3D;
+  --skeleton-base: #0A2233;
+  --skeleton-shine: #12364F;
+}
+
+/* --- Oceanic Daylight Glass Light Mode (Clean Frosted Ice-Ocean Companion) --- */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --canvas-gradient: linear-gradient(160deg, #EAF5FB 0%, #E1EFF7 52%, #D9EAF4 100%);
+  --radial-glow: rgba(39, 163, 204, 0.16);
+
+  --bg-canvas: #E6F2F9;
+  --bg-surface: rgba(255, 255, 255, 0.86);
+  --bg-elevated: rgba(244, 251, 255, 0.92);
+  --bg-subtle: rgba(219, 236, 246, 0.72);
+  --bg-hover: rgba(202, 228, 243, 0.75);
+  --bg-input: rgba(255, 255, 255, 0.96);
+
+  --card-glass-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 251, 255, 0.84) 100%);
+  --card-glass-warm: linear-gradient(165deg, rgba(255, 255, 255, 0.96) 0%, rgba(232, 246, 253, 0.88) 100%);
+
+  --border-subtle: rgba(8, 58, 88, 0.14);
+  --border-strong: rgba(19, 110, 151, 0.34);
+  --border-focus: #0E6991;
+  --border-inner: rgba(255, 255, 255, 0.85);
+
+  --text-primary: #061826;
+  --text-secondary: #26465B;
+  --text-muted: #4C6B80;
+  --text-inverse: #F4FBFF;
+
+  --cta-primary: linear-gradient(135deg, #0E6991 0%, #083A58 100%);
+  --cta-primary-hover: linear-gradient(135deg, #137EA8 0%, #0A4B70 100%);
+  --cta-primary-ink: #F4FBFF;
+
+  --brand-mark-bg: linear-gradient(135deg, #136E97 0%, #061826 100%);
+  --brand-mark-fg: #9BEEFF;
+
+  --accent: #0E6991;
+  --accent-strong: #0E6991;
+  --accent-hover: #084B6B;
+  --accent-text: #0A597D;
+  --accent-warm: #A66E24;
+  --accent-on: #F4FBFF;
+  --accent-soft: rgba(19, 110, 151, 0.11);
+  --accent-border: rgba(19, 110, 151, 0.30);
+  --luxe-line: linear-gradient(90deg, rgba(14, 105, 145, 0.20) 0%, #136E97 38%, #D4A66A 70%, rgba(14, 105, 145, 0.20) 100%);
+
+  --status-safe: #0F6E61;
+  --status-safe-dot: #149987;
+  --status-safe-bg: rgba(20, 153, 135, 0.12);
+  --status-safe-border: rgba(20, 153, 135, 0.32);
+
+  --status-warn: #945B12;
+  --status-warn-dot: #D48824;
+  --status-warn-bg: rgba(212, 136, 36, 0.14);
+  --status-warn-border: rgba(212, 136, 36, 0.36);
+
+  --status-crit: #B83529;
+  --status-crit-dot: #E04B3D;
+  --status-crit-bg: rgba(224, 75, 61, 0.12);
+  --status-crit-border: rgba(224, 75, 61, 0.32);
+
+  --status-fixed: #4A6475;
+  --status-fixed-dot: #6C8698;
+  --status-fixed-bg: rgba(108, 134, 152, 0.13);
+  --status-fixed-border: rgba(108, 134, 152, 0.30);
+
+  --nav-bg: rgba(234, 245, 251, 0.86);
+  --tooltip-bg: rgba(255, 255, 255, 0.96);
+  --tooltip-border: rgba(14, 105, 145, 0.22);
+
+  --shadow-xs: 0 1px 3px rgba(6, 24, 38, 0.06), inset 0 1px 0 var(--border-inner);
+  --shadow-sm: 0 6px 20px -6px rgba(6, 24, 38, 0.10), inset 0 1px 0 var(--border-inner);
+  --shadow-md: 0 14px 34px -10px rgba(6, 24, 38, 0.14), inset 0 1px 0 var(--border-inner);
+  --shadow-tooltip: 0 12px 28px -6px rgba(6, 24, 38, 0.18), 0 0 0 1px rgba(14, 105, 145, 0.16);
+
+  --chart-actual: #0B5E82;
+  --chart-actual-fill-top: rgba(19, 110, 151, 0.14);
+  --chart-actual-fill-bot: rgba(19, 110, 151, 0.00);
+  --chart-forecast: #C98224;
+  --chart-band-80: rgba(212, 136, 36, 0.22);
+  --chart-band-95: rgba(212, 136, 36, 0.10);
+  --chart-baseline: #5E7C8F;
+  --chart-fitted: rgba(76, 107, 128, 0.48);
+  --chart-grid: rgba(8, 58, 88, 0.09);
+  --chart-axis: #4C6B80;
+  --chart-crosshair: rgba(14, 105, 145, 0.34);
+  --chart-spc-line: #083A58;
+  --chart-zone-safe: rgba(20, 153, 135, 0.08);
+  --chart-zone-warn: rgba(212, 136, 36, 0.09);
+  --chart-zone-crit: rgba(224, 75, 61, 0.075);
+  --chart-divider: rgba(8, 58, 88, 0.32);
+
+  /* Globe Surface Tokens (Sunlit Oceanic Lens in Light Mode too!) */
+  --globe-ocean-0: #38B5DC;
+  --globe-ocean-1: #1A80AC;
+  --globe-ocean-2: #0D4B70;
+  --globe-ocean-3: #06253C;
+  --globe-grid: rgba(210, 244, 255, 0.16);
+  --globe-land-unmapped: rgba(188, 224, 240, 0.38);
+  --globe-land-dim: rgba(130, 180, 206, 0.26);
+  --globe-border: rgba(235, 250, 255, 0.34);
+  --globe-usd: rgba(107, 224, 255, 0.85);
+  --globe-usd-stroke: #FFFFFF;
+  --globe-safe: rgba(94, 234, 212, 0.72);
+  --globe-warn: rgba(245, 185, 113, 0.86);
+  --globe-crit: rgba(255, 116, 102, 0.90);
+  --globe-fixed: rgba(176, 204, 220, 0.56);
+  --globe-selected: #F5B971;
+  --globe-selected-stroke: #FFFFFF;
+  --globe-hover: #9BEEFF;
+  --globe-hover-stroke: #031926;
+  --globe-rim: rgba(145, 238, 255, 0.52);
+  --globe-arc: #9BEEFF;
+
+  --card-bg: var(--card-glass-bg);
+  --skeleton-base: #D5E8F3;
+  --skeleton-shine: #E9F4FA;
 }

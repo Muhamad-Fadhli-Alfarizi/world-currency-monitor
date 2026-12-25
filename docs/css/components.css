@@ -27,21 +27,23 @@
   }
 }
 
-/* --- Frosted Oceanic Glass Card --- */
+/* --- Frosted Oceanic Glass Card (Zero-blur resting — identical Fjora/Rupiah Performance depth at 60fps!) --- */
 .card {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: var(--card-radius);
   box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   transition: border-color var(--dur-fast) var(--ease-calm),
               box-shadow var(--dur-base) var(--ease-calm),
-              background-color var(--dur-base) var(--ease-calm);
+              transform var(--dur-fast) var(--ease-calm);
+}
+
+.card:hover {
+  border-color: var(--border-strong);
 }
 
 .card--warm {
-  background: var(--bg-elevated);
+  background: var(--card-glass-warm);
 }
 
 /* --- Status Badges (Always Icon/Shape + Text Label) --- */
@@ -2941,24 +2943,75 @@ body.is-entering-dashboard #kpi-section {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.82rem 1.75rem;
+  padding: 0.82rem 1.8rem;
   border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, #8EEEFF 0%, #37BCE8 100%);
-  color: #031521;
+  background: var(--cta-primary);
+  color: var(--cta-primary-ink);
   font-family: var(--font-sans);
   font-size: 0.94rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-  border: 1px solid rgba(155, 238, 255, 0.65);
-  box-shadow: 0 12px 30px -10px rgba(107, 224, 255, 0.38);
+  border: 1px solid rgba(155, 238, 255, 0.55);
+  box-shadow: 0 12px 30px -10px var(--cyan-glow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
   cursor: pointer;
-  transition: transform var(--dur-fast) var(--ease-calm), background-color var(--dur-fast) var(--ease-calm), box-shadow var(--dur-fast) var(--ease-calm);
+  transition: transform var(--dur-fast) var(--ease-calm), background var(--dur-fast) var(--ease-calm), box-shadow var(--dur-fast) var(--ease-calm);
 }
 
 .cover-cta:hover {
-  background: linear-gradient(135deg, #A9F3FF 0%, #56CEF2 100%);
+  background: var(--cta-primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 16px 36px -10px rgba(155, 238, 255, 0.44);
+  box-shadow: 0 16px 36px -10px rgba(155, 238, 255, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* Oceanic Glass Globe Panel & Local Aura Containment (Particles strictly inside Globe Box & Cover!) */
+.globe-panel {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.globe-aura-canvas-local {
+  position: absolute;
+  inset: -44px;
+  width: calc(100% + 88px);
+  height: calc(100% + 88px);
+  pointer-events: none;
+  z-index: 0;
+  display: block;
+  mask-image: radial-gradient(circle, #000 54%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle, #000 54%, transparent 72%);
+}
+
+#cover-globe-mount .globe-aura-canvas-local {
+  inset: -120px;
+  width: calc(100% + 240px);
+  height: calc(100% + 240px);
+}
+
+/* Symmetry polish across hero columns, KPI cards, and dashboard panels */
+.hero-grid {
+  align-items: center;
+}
+
+.kpi-grid--four {
+  align-items: stretch;
+}
+
+.kpi-grid--four > .kpi-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.spotlight-metrics {
+  align-items: stretch;
+}
+
+.cover-screen {
+  background:
+    radial-gradient(ellipse 74% 52% at 50% 84%, var(--radial-glow) 0%, transparent 72%),
+    var(--canvas-gradient);
 }
 
 .cover-cta:active {

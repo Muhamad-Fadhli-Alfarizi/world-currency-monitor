@@ -54,7 +54,7 @@ body {
     radial-gradient(ellipse 52% 55% at 85% 12%, rgba(14, 72, 98, 0.34), transparent 60%),
     radial-gradient(ellipse 60% 48% at 15% 88%, rgba(8, 52, 74, 0.38), transparent 65%),
     linear-gradient(160deg, #071b29 0%, #04101a 48%, #02080e 100%);
-  background-attachment: fixed;
+  background-attachment: scroll;
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: var(--text-base);
