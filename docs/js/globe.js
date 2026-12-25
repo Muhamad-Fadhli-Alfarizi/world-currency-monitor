@@ -42,9 +42,9 @@ const LOW_TIER =
 
 const GLOBE_DPR_CAP = IS_EMBEDDED ? 1.0 : LOW_TIER ? 1.0 : 1.15;
 const AURA_DPR_CAP = LOW_TIER ? 0.5 : 0.65;
-const AURA_COUNT = IS_EMBEDDED ? 22 : LOW_TIER ? 34 : 58;
-const CORONA_COUNT = IS_EMBEDDED ? 8 : LOW_TIER ? 10 : 18;
-const OCEAN_LIMIT = IS_EMBEDDED ? 20 : LOW_TIER ? 28 : 48;
+const AURA_COUNT = IS_EMBEDDED ? 14 : LOW_TIER ? 34 : 58;
+const CORONA_COUNT = IS_EMBEDDED ? 6 : LOW_TIER ? 10 : 18;
+const OCEAN_LIMIT = IS_EMBEDDED ? 16 : LOW_TIER ? 28 : 48;
 const ORBIT_LIMIT = IS_EMBEDDED ? 8 : LOW_TIER ? 12 : 18;
 const IDLE_FRAME_MS = LOW_TIER ? 32 : 16;
 const ACTIVE_FRAME_MS = LOW_TIER ? 20 : 16;
@@ -351,6 +351,7 @@ export function createEditorialGlobe(containerId, options = {}) {
     autoSpin: !PREFERS_REDUCED_MOTION && !IS_EMBEDDED,
     inView: true,
     tabVisible: !document.hidden,
+    externalVisible: true,
     layerMode: 'spc',
     spcFilter: 'all',
     currencies: [],
@@ -926,9 +927,10 @@ export function createEditorialGlobe(containerId, options = {}) {
     const aRect = auraCanvas.getBoundingClientRect();
     state.auraW = Math.max(w, Math.round(aRect.width || w + 128));
     state.auraH = Math.max(h, Math.round(aRect.height || h + 128));
-    // Cap backing aura buffer <= 768px so wide Cover sky particles render in <0.3ms at 60fps
+    // Cap backing aura buffer <= 768px (<= 480px embedded) so wide Cover sky particles render smoothly
     const maxDim = Math.max(state.auraW, state.auraH);
-    state.auraDpr = Math.min(window.devicePixelRatio || 1, AURA_DPR_CAP, 768 / maxDim);
+    const maxCap = IS_EMBEDDED ? 480 : 768;
+    state.auraDpr = Math.min(window.devicePixelRatio || 1, AURA_DPR_CAP, maxCap / maxDim);
     auraCanvas.width = Math.max(1, Math.round(state.auraW * state.auraDpr));
     auraCanvas.height = Math.max(1, Math.round(state.auraH * state.auraDpr));
 
@@ -955,7 +957,7 @@ export function createEditorialGlobe(containerId, options = {}) {
   }
 
   function loop(ts) {
-    if (state.destroyed || !state.tabVisible || !state.inView) {
+    if (state.destroyed || !state.tabVisible || !state.inView || !state.externalVisible) {
       state.rafId = null;
       return;
     }
@@ -1026,7 +1028,7 @@ export function createEditorialGlobe(containerId, options = {}) {
   }
 
   function ensureLoop() {
-    if (!state.rafId && !state.destroyed && state.tabVisible && state.inView) {
+    if (!state.rafId && !state.destroyed && state.tabVisible && state.inView && state.externalVisible) {
       state.lastTs = performance.now();
       state.rafId = requestAnimationFrame(loop);
     }
@@ -1130,7 +1132,21 @@ export function createEditorialGlobe(containerId, options = {}) {
 
   const onVisibility = () => {
     state.tabVisible = !document.hidden;
-    if (state.tabVisible && state.inView) ensureLoop();
+    if (state.tabVisible && state.inView && state.externalVisible) ensureLoop();
+  };
+
+  const onMessage = (ev) => {
+    const d = ev.data;
+    if (!d || d.type !== 'portfolio-embed-visibility') return;
+    state.externalVisible = Boolean(d.visible);
+    if (state.externalVisible && state.tabVisible && state.inView) {
+      renderFrame();
+      renderAura(0);
+      ensureLoop();
+    } else if (!state.externalVisible && state.rafId) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
   };
 
   const onScroll = () => {
@@ -1143,6 +1159,7 @@ export function createEditorialGlobe(containerId, options = {}) {
   canvas.addEventListener('pointerleave', onPointerLeave);
   canvas.addEventListener('wheel', onWheel, { passive: false });
   document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('message', onMessage);
   window.addEventListener('scroll', onScroll, { passive: true });
 
   const ro = new ResizeObserver(() => resize());
@@ -1252,6 +1269,7 @@ export function createEditorialGlobe(containerId, options = {}) {
       canvas.removeEventListener('pointerleave', onPointerLeave);
       canvas.removeEventListener('wheel', onWheel);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('message', onMessage);
       window.removeEventListener('scroll', onScroll);
     }
   };

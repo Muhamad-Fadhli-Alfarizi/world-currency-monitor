@@ -22,7 +22,7 @@ import {
   convertDetailToBase,
   invertDetailQuote
 } from './data.js?v=10';
-import { createEditorialGlobe } from './globe.js?v=25';
+import { createEditorialGlobe } from './globe.js?v=26';
 import { createForecastChart, createControlChart, createComparisonChart, createCoverageChart, exportChartPng } from './charts.js?v=18';
 import {
   el,
@@ -862,7 +862,11 @@ async function loadAll() {
         }
       });
     }
-    if (state.globe) state.globe.setCurrencies(data.currencies);
+    if (state.globe) {
+      state.globe.setCurrencies(data.currencies);
+      const spinning = String(state.globe.getAutoSpin());
+      document.querySelectorAll('.globe-spin-btn').forEach((b) => b.setAttribute('aria-pressed', spinning));
+    }
 
     const hash = (window.location.hash || '').replace('#', '').toUpperCase();
     const valid = new Set(data.currencies.map((c) => c.code));
