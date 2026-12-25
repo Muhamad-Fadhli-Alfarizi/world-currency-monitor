@@ -22,7 +22,7 @@ import {
   convertDetailToBase,
   invertDetailQuote
 } from './data.js?v=10';
-import { createEditorialGlobe } from './globe.js?v=22';
+import { createEditorialGlobe } from './globe.js?v=25';
 import { createForecastChart, createControlChart, createComparisonChart, createCoverageChart, exportChartPng } from './charts.js?v=18';
 import {
   el,
@@ -35,7 +35,7 @@ import {
   renderSimulator,
   renderTables,
   renderComparisonUI
-} from './ui.js?v=11';
+} from './ui.js?v=25';
 import { icon } from './icons.js';
 
 const state = {
@@ -127,10 +127,13 @@ function enterDashboard(targetCode = null, filterMode = null, scrollToDesk = fal
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (filterMode) setStatusFilter(filterMode);
     if (targetCode) {
-      selectCurrency(targetCode, scrollToDesk, false);
+      selectCurrency(targetCode, scrollToDesk, false, true);
     }
     requestAnimationFrame(() => {
-      if (state.globe) state.globe.resize();
+      if (state.globe) {
+        state.globe.resize();
+        if (targetCode) state.globe.focusCurrency(targetCode, false, true);
+      }
       if (state.fcChart) state.fcChart.redraw();
       if (state.spcChart) state.spcChart.redraw();
       if (state.cmpChart) state.cmpChart.redraw();
@@ -155,7 +158,7 @@ function enterDashboard(targetCode = null, filterMode = null, scrollToDesk = fal
 
   if (filterMode) setStatusFilter(filterMode);
   if (targetCode) {
-    selectCurrency(targetCode, false, false);
+    selectCurrency(targetCode, false, false, false);
   }
 
   // Redraw charts while dashboard enters so they are crisp immediately
@@ -170,7 +173,10 @@ function enterDashboard(targetCode = null, filterMode = null, scrollToDesk = fal
   setTimeout(() => {
     mountGlobeTo('dashboard-globe-mount');
     requestAnimationFrame(() => {
-      if (state.globe) state.globe.resize();
+      if (state.globe) {
+        state.globe.resize();
+        if (targetCode) state.globe.focusCurrency(targetCode, false, true);
+      }
     });
   }, 240);
 
@@ -224,8 +230,8 @@ function openCover() {
   }, 460);
 }
 
-function updateGlobeHud(code, pauseSpin = false) {
-  const geo = state.globe ? state.globe.focusCurrency(code, pauseSpin) : getGeoInfo(code);
+function updateGlobeHud(code, pauseSpin = false, zoomIn = false) {
+  const geo = state.globe ? state.globe.focusCurrency(code, pauseSpin, zoomIn) : getGeoInfo(code);
   const curr = state.enriched.find((c) => c.code === code);
   const pairEl = el('globe-hud-pair');
   if (pairEl) pairEl.textContent = code;
@@ -374,7 +380,7 @@ async function setBaseCurrency(baseCode) {
   refreshComparison();
 }
 
-async function selectCurrency(code, scrollToDesk = false, pauseSpin = false) {
+async function selectCurrency(code, scrollToDesk = false, pauseSpin = false, zoomIn = true) {
   state.selectedCode = code;
   if (!state.renderedCount) renderExplorerList(state);
   else syncExplorerSelection(code);
@@ -384,7 +390,7 @@ async function selectCurrency(code, scrollToDesk = false, pauseSpin = false) {
   document.querySelectorAll('.hero-coin').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.quickCode === code));
   });
-  updateGlobeHud(code, pauseSpin);
+  updateGlobeHud(code, pauseSpin, zoomIn);
 
   const errBox = el('detail-error-banner');
   if (errBox) errBox.classList.add('is-hidden');
@@ -471,6 +477,15 @@ function wireEvents() {
       enterDashboard(top ? top.code : null, 'ooc');
     });
   }
+  ['cover-movers-list', 'cover-quick-grid'].forEach((id) => {
+    const node = el(id);
+    if (!node) return;
+    node.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cover-code]');
+      if (!btn) return;
+      enterDashboard(btn.dataset.coverCode, null, false);
+    });
+  });
 
   el('guide-toggle').addEventListener('click', (e) => {
     state.guided = !state.guided;
@@ -616,7 +631,15 @@ function wireEvents() {
   });
 
   const refBtn = el('globe-refocus-btn');
-  if (refBtn) refBtn.addEventListener('click', () => updateGlobeHud(state.selectedCode, false));
+  if (refBtn) {
+    refBtn.addEventListener('click', () => {
+      if (state.globe && typeof state.globe.resetView === 'function') {
+        state.globe.resetView();
+      } else {
+        updateGlobeHud(state.selectedCode, false, false);
+      }
+    });
+  }
   document.querySelectorAll('.globe-spin-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (!state.globe) return;
@@ -844,7 +867,7 @@ async function loadAll() {
     const hash = (window.location.hash || '').replace('#', '').toUpperCase();
     const valid = new Set(data.currencies.map((c) => c.code));
     const initial = valid.has(hash) ? hash : (valid.has('IDR') ? 'IDR' : data.currencies[0].code);
-    await selectCurrency(initial, false, false);
+    await selectCurrency(initial, false, false, false);
     await yieldFrame();
     renderHcaClusters();
     refreshComparison();

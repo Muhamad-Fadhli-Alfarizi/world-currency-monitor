@@ -480,7 +480,7 @@ export function createEditorialGlobe(containerId, options = {}) {
       </div>
       <div class="globe-tooltip__grid">
         <div><span>1 USD Rate</span><strong class="mono">${fmtNum(c.spot)}</strong></div>
-        <div><span>1-Day Move</span><strong class="mono">${fmtPct(c.ret_1d_pct, true)}</strong></div>
+        <div><span>1-Day Move</span><strong class="mono">${fmtPct(c.chg_1d_pct)}</strong></div>
       </div>
       <div class="globe-tooltip__note">${plainStatusSentence(c)}</div>
     `;
@@ -912,6 +912,10 @@ export function createEditorialGlobe(containerId, options = {}) {
     const h = Math.max(180, Math.round(container.clientHeight || rect.height || 360));
     state.width = w;
     state.height = h;
+    if (isCoverSlot()) {
+      state.zoom = 1.0;
+      state.targetZoom = 1.0;
+    }
     const cap = w > 640 ? 1.0 : GLOBE_DPR_CAP;
     state.dpr = Math.min(window.devicePixelRatio || 1, cap);
     canvas.width = Math.round(w * state.dpr);
@@ -1109,7 +1113,7 @@ export function createEditorialGlobe(containerId, options = {}) {
   const onWheel = (e) => {
     if (!e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
-    const maxZ = IS_MOBILE ? 1.25 : 1.55;
+    const maxZ = IS_MOBILE ? 1.35 : 1.65;
     state.targetZoom = Math.max(0.82, Math.min(maxZ, state.targetZoom + (e.deltaY < 0 ? 0.12 : -0.12)));
     state.idleTimer = 2.8;
     ensureLoop();
@@ -1118,7 +1122,7 @@ export function createEditorialGlobe(containerId, options = {}) {
   zoomWrap.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-zoom]');
     if (!btn) return;
-    const maxZ = IS_MOBILE ? 1.25 : 1.55;
+    const maxZ = IS_MOBILE ? 1.35 : 1.65;
     state.targetZoom = Math.max(0.82, Math.min(maxZ, state.targetZoom + (btn.dataset.zoom === 'in' ? 0.18 : -0.18)));
     state.idleTimer = 2.8;
     ensureLoop();
@@ -1173,7 +1177,7 @@ export function createEditorialGlobe(containerId, options = {}) {
       renderFrame();
       ensureLoop();
     },
-    focusCurrency(code, pauseSpin = false) {
+    focusCurrency(code, pauseSpin = false, zoomIn = false) {
       state.selectedCode = code;
       state.hoveredCode = null;
       hideTooltip();
@@ -1183,10 +1187,21 @@ export function createEditorialGlobe(containerId, options = {}) {
       if (g) {
         if (pauseSpin) state.autoSpin = false;
         flyTo(g[0], g[1]);
+        if (zoomIn && !isCoverSlot()) {
+          state.targetZoom = IS_MOBILE ? 1.26 : 1.44;
+        }
       } else {
         renderFrame();
       }
       return g ? { lat: g[0], lon: g[1], city: g[2], country: g[3], region: g[4], coordStr: fmtCoord(g[0], g[1]) } : null;
+    },
+    resetView() {
+      state.targetZoom = 1.0;
+      state.idleTimer = 3.0;
+      const g = CURRENCY_GEO[state.selectedCode];
+      if (g) flyTo(g[0], g[1]);
+      else flyTo(6, 100);
+      ensureLoop();
     },
     setLayerMode(mode) {
       state.layerMode = mode === 'forecast' ? 'forecast' : 'spc';

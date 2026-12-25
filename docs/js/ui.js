@@ -64,6 +64,83 @@ export function renderKpisAndBriefing(summary, enriched) {
     cMood.style.color = moodTxt === 'Systemic Stress' ? 'var(--status-crit)' : moodTxt === 'Elevated' ? 'var(--status-warn)' : 'var(--status-safe)';
   }
 
+  // Populate Desktop Cover Spatial HUD Rails (Zero extra API calls — uses live summary data)
+  const topActive = [...enriched]
+    .filter((c) => c.regime === 'active')
+    .sort((a, b) => Math.abs(b.latest_z || 0) - Math.abs(a.latest_z || 0));
+  const topOne = topActive[0];
+  const fdrCount = m.fdr_q10_alerts ?? 0;
+  const cov95Val = m.cv_conformal_cov_95 ?? m.cv_parametric_cov_95;
+
+  const chMood = el('cover-hud-mood');
+  if (chMood) {
+    chMood.textContent = moodTxt;
+    chMood.style.color = moodTxt === 'Systemic Stress' ? 'var(--status-crit)' : moodTxt === 'Elevated' ? 'var(--status-warn)' : 'var(--status-safe)';
+  }
+  const chStress = el('cover-hud-stress');
+  if (chStress) chStress.textContent = `${moodScore} / 100`;
+  const chStressBar = el('cover-stress-bar');
+  if (chStressBar) {
+    chStressBar.style.width = `${Math.max(8, Math.min(100, moodScore))}%`;
+    chStressBar.className = `cover-meter__fill ${moodTxt === 'Systemic Stress' ? 'cover-meter__fill--crit' : 'cover-meter__fill--cyan'}`;
+  }
+  const chBrief = el('cover-briefing-mini');
+  if (chBrief) {
+    chBrief.innerHTML = `<strong>${oocToday} currencies</strong> outside normal range (${fdrCount} confirmed).${topOne ? ` Sharpest: <strong>${topOne.code}</strong> (${topOne.latest_z >= 0 ? '+' : ''}${Number(topOne.latest_z).toFixed(1)}σ).` : ''}`;
+  }
+  if (el('cover-hud-total')) el('cover-hud-total').textContent = m.total_currencies;
+  if (el('cover-hud-regime')) el('cover-hud-regime').textContent = `${m.active_models} float · ${m.pegged_currencies} fixed`;
+  if (el('cover-hud-alerts')) el('cover-hud-alerts').textContent = oocToday;
+  const chAlBar = el('cover-alerts-bar');
+  if (chAlBar) chAlBar.style.width = `${Math.max(10, Math.min(100, oocToday * 7))}%`;
+  if (el('cover-hud-mape')) el('cover-hud-mape').textContent = `${Number(m.median_oos_mape_1d ?? 0).toFixed(2)}%`;
+  if (el('cover-hud-cov')) el('cover-hud-cov').textContent = cov95Val != null ? `${cov95Val}%` : '—%';
+
+  const moversEl = el('cover-movers-list');
+  if (moversEl) {
+    const top3 = topActive.slice(0, 3);
+    moversEl.innerHTML = top3.map((c) => {
+      const z = Number(c.latest_z || 0);
+      const absZ = Math.abs(z);
+      const tone = absZ >= 3 ? 'crit' : absZ >= 2 ? 'warn' : 'cyan';
+      const dotColor = tone === 'crit' ? 'var(--status-crit-dot)' : tone === 'warn' ? 'var(--status-warn-dot)' : 'var(--cyan)';
+      const pct = Math.max(18, Math.min(100, (absZ / 6) * 100));
+      return `
+        <button type="button" class="cover-mover-row" data-cover-code="${c.code}" title="Zoom to ${c.country} (${c.code}) on dashboard">
+          <div class="cover-mover-row__top">
+            <span class="cover-mover-row__id">
+              <span class="cover-mover-row__dot" style="background:${dotColor};" aria-hidden="true"></span>
+              <strong class="mono">${c.code}</strong>
+              <span class="cover-mover-row__name">${c.country}</span>
+            </span>
+            <span class="cover-mover-row__z cover-mover-row__z--${tone} mono">${z >= 0 ? '+' : ''}${z.toFixed(1)}σ</span>
+          </div>
+          <div class="cover-meter cover-meter--thin" aria-hidden="true">
+            <div class="cover-meter__fill cover-meter__fill--${tone}" style="width:${pct.toFixed(0)}%;"></div>
+          </div>
+        </button>`;
+    }).join('');
+  }
+
+  const quickEl = el('cover-quick-grid');
+  if (quickEl) {
+    const majors = ['IDR', 'EUR', 'JPY', 'GBP', 'BRL'];
+    const byCode = new Map(enriched.map((c) => [c.code, c]));
+    quickEl.innerHTML = majors
+      .map((code) => byCode.get(code))
+      .filter(Boolean)
+      .map((c) => {
+        const d = Number(c.chg_1d_pct || 0);
+        const cls = d > 0.02 ? 'delta-pos' : d < -0.02 ? 'delta-neg' : 'delta-flat';
+        return `
+          <button type="button" class="cover-quick-pill" data-cover-code="${c.code}" title="Inspect & zoom to ${c.country} (${c.code})">
+            <span class="cover-quick-pill__code mono">${c.code}</span>
+            <span class="cover-quick-pill__rate mono">${fmtNum(c.spot, Math.min(c.digits ?? 2, 3))}</span>
+            <span class="cover-quick-pill__delta mono ${cls}">${fmtPct(d)}</span>
+          </button>`;
+      }).join('');
+  }
+
   // Dashboard Hero Date & Crisp 2-Sentence Plain-English Summary
   const heroDate = el('hero-date-tag');
   if (heroDate) heroDate.textContent = `${m.history_start} → ${m.forecast_end}`;

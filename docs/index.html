@@ -27,9 +27,9 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,700&display=swap" /></noscript>
 
   <!-- Modular Design System CSS -->
-  <link rel="stylesheet" href="css/tokens.css?v=22" />
-  <link rel="stylesheet" href="css/base.css?v=22" />
-  <link rel="stylesheet" href="css/components.css?v=23" />
+  <link rel="stylesheet" href="css/tokens.css?v=24" />
+  <link rel="stylesheet" href="css/base.css?v=24" />
+  <link rel="stylesheet" href="css/components.css?v=25" />
 </head>
 <body class="is-cover-open">
   <a href="#main-content" class="skip-link">Skip to dashboard</a>
@@ -85,6 +85,75 @@
         <span>Global Mood: <strong id="cover-stat-mood">—</strong></span>
       </div>
     </div>
+
+    <!-- Left Spatial Telemetry HUD Rail (Desktop >= 1120px — Rupiah Performance Inspired) -->
+    <aside class="cover-hud cover-hud--left" aria-label="Global telemetry summary">
+      <div class="cover-hud-card">
+        <div class="cover-hud-card__head">
+          <span class="cover-hud-card__kicker">Global Mood</span>
+          <span id="cover-hud-stress" class="cover-hud-pill mono">— / 100</span>
+        </div>
+        <div id="cover-hud-mood" class="cover-hud-card__hero">—</div>
+        <div class="cover-meter" aria-hidden="true">
+          <div id="cover-stress-bar" class="cover-meter__fill cover-meter__fill--cyan" style="width: 18%;"></div>
+        </div>
+        <p id="cover-briefing-mini" class="cover-hud-card__note">Loading daily stability briefing across 150 currencies…</p>
+      </div>
+
+      <div class="cover-hud-card">
+        <div class="cover-hud-card__head">
+          <span class="cover-hud-card__kicker">Observatory Pulse</span>
+          <span class="cover-hud-card__hint mono">Daily</span>
+        </div>
+        <div class="cover-hud-stats">
+          <div class="cover-hud-stat">
+            <span class="cover-hud-stat__label">Currencies</span>
+            <strong id="cover-hud-total" class="cover-hud-stat__val mono">150</strong>
+            <span id="cover-hud-regime" class="cover-hud-stat__sub">136 float · 14 fixed</span>
+          </div>
+          <div class="cover-hud-stat">
+            <span class="cover-hud-stat__label">Alerts Today</span>
+            <strong id="cover-hud-alerts" class="cover-hud-stat__val mono">—</strong>
+            <div class="cover-meter cover-meter--thin" aria-hidden="true">
+              <div id="cover-alerts-bar" class="cover-meter__fill cover-meter__fill--crit" style="width: 14%;"></div>
+            </div>
+          </div>
+          <div class="cover-hud-stat">
+            <span class="cover-hud-stat__label">1-Day Error</span>
+            <strong id="cover-hud-mape" class="cover-hud-stat__val mono">—%</strong>
+            <span class="cover-hud-stat__sub">Median MAPE</span>
+          </div>
+          <div class="cover-hud-stat">
+            <span class="cover-hud-stat__label">Range Check</span>
+            <strong id="cover-hud-cov" class="cover-hud-stat__val mono">—%</strong>
+            <span class="cover-hud-stat__sub">95% reliability</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Spatial Telemetry HUD Rail (Desktop >= 1120px — Live Movers & Quick Zoom) -->
+    <aside class="cover-hud cover-hud--right" aria-label="Top movers and major currencies">
+      <div class="cover-hud-card">
+        <div class="cover-hud-card__head">
+          <span class="cover-hud-card__kicker">Top Movers Today</span>
+          <span class="cover-hud-pill cover-hud-pill--live mono">Live SPC</span>
+        </div>
+        <div id="cover-movers-list" class="cover-movers-list">
+          <div class="cover-hud-card__note">Loading unusual moves…</div>
+        </div>
+      </div>
+
+      <div class="cover-hud-card">
+        <div class="cover-hud-card__head">
+          <span class="cover-hud-card__kicker">Quick Inspect</span>
+          <span class="cover-hud-card__hint mono">Click to zoom</span>
+        </div>
+        <div id="cover-quick-grid" class="cover-quick-grid">
+          <div class="cover-hud-card__note">Loading major currencies…</div>
+        </div>
+      </div>
+    </aside>
 
     <!-- Massive Translucent Interactive Half-Globe Horizon (Bottom-Center, Behind Text) -->
     <div class="cover-globe-backdrop">
@@ -902,6 +971,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=22"></script>
+  <script type="module" src="js/app.js?v=25"></script>
 </body>
 </html>
