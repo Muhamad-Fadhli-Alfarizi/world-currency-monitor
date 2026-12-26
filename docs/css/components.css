@@ -1632,8 +1632,8 @@ body.is-entering-dashboard .dash-main {
 }
 
 .compare-chart-card {
-  flex: 1.25 1 0;
-  min-height: 0;
+  flex: 1 1 auto;
+  min-height: 220px;
   padding: 0.8rem 1rem;
   display: flex;
   flex-direction: column;
@@ -1642,9 +1642,10 @@ body.is-entering-dashboard .dash-main {
 }
 
 .compare-table-card {
-  flex: 0.75 1 0;
-  min-height: 140px;
-  overflow: hidden;
+  flex: 0 0 auto;
+  min-height: 0;
+  max-height: 245px;
+  overflow-y: auto;
 }
 
 .compare-controls { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
