@@ -179,15 +179,15 @@ function makeAuraSprite(coreHex, midRgba) {
 }
 
 const ORBS = [
-  makeOrbSprite('#E6FBFF', 'rgba(107, 224, 255, 0.65)'),
-  makeOrbSprite('#FFF3D1', 'rgba(212, 166, 106, 0.60)'),
-  makeOrbSprite('#FFE1DC', 'rgba(255, 116, 102, 0.58)')
+  makeOrbSprite('#F5F3FF', 'rgba(167, 139, 250, 0.70)'),
+  makeOrbSprite('#FFFFFF', 'rgba(235, 230, 255, 0.62)'),
+  makeOrbSprite('#FFE4E6', 'rgba(251, 113, 133, 0.64)')
 ];
 
 const AURA_ORBS = [
-  makeAuraSprite('#F0FDFF', 'rgba(107, 224, 255, 0.84)'),
-  makeAuraSprite('#FFF7DD', 'rgba(212, 166, 106, 0.78)'),
-  makeAuraSprite('#FFE4DF', 'rgba(255, 116, 102, 0.78)')
+  makeAuraSprite('#F5F3FF', 'rgba(167, 139, 250, 0.84)'),
+  makeAuraSprite('#FFFFFF', 'rgba(235, 230, 255, 0.76)'),
+  makeAuraSprite('#FFE4E6', 'rgba(251, 113, 133, 0.78)')
 ];
 
 const OCEAN_PARTICLES = Array.from({ length: 72 }, (_, i) => {
@@ -308,37 +308,37 @@ function readGlobeTokens() {
   const cs = getComputedStyle(document.documentElement);
   const g = (v, fb) => (cs.getPropertyValue(v) || '').trim() || fb;
   return {
-    ocean0: g('--globe-ocean-0', '#27A3CC'),
-    ocean1: g('--globe-ocean-1', '#136E97'),
-    ocean2: g('--globe-ocean-2', '#083A58'),
-    ocean3: g('--globe-ocean-3', '#031727'),
-    grid: g('--globe-grid', 'rgba(182, 240, 255, 0.12)'),
-    unmapped: g('--globe-land-unmapped', 'rgba(110, 178, 206, 0.28)'),
-    dim: g('--globe-land-dim', 'rgba(74, 130, 158, 0.22)'),
-    border: g('--globe-border', 'rgba(208, 246, 255, 0.28)'),
-    usd: g('--globe-usd', 'rgba(107, 224, 255, 0.72)'),
-    safe: g('--globe-safe', 'rgba(94, 234, 212, 0.62)'),
-    warn: g('--globe-warn', 'rgba(245, 185, 113, 0.78)'),
-    crit: g('--globe-crit', 'rgba(255, 116, 102, 0.86)'),
-    fixed: g('--globe-fixed', 'rgba(147, 176, 194, 0.46)'),
-    selected: g('--globe-selected', '#9BEEFF'),
-    hover: g('--globe-hover', '#D4A66A')
+    ocean0: g('--globe-ocean-0', '#3B2870'),
+    ocean1: g('--globe-ocean-1', '#1C1338'),
+    ocean2: g('--globe-ocean-2', '#0D091B'),
+    ocean3: g('--globe-ocean-3', '#05030B'),
+    grid: g('--globe-grid', 'rgba(167, 139, 250, 0.14)'),
+    unmapped: g('--globe-land-unmapped', 'rgba(167, 139, 250, 0.22)'),
+    dim: g('--globe-land-dim', 'rgba(113, 113, 122, 0.18)'),
+    border: g('--globe-border', 'rgba(221, 214, 254, 0.24)'),
+    usd: g('--globe-usd', 'rgba(196, 181, 253, 0.78)'),
+    safe: g('--globe-safe', 'rgba(52, 211, 153, 0.58)'),
+    warn: g('--globe-warn', 'rgba(251, 191, 36, 0.76)'),
+    crit: g('--globe-crit', 'rgba(251, 113, 133, 0.86)'),
+    fixed: g('--globe-fixed', 'rgba(148, 163, 184, 0.42)'),
+    selected: g('--globe-selected', '#FFFFFF'),
+    hover: g('--globe-hover', '#C4B5FD')
   };
 }
 
 function bucketNodeColor(bucket) {
-  if (bucket === 'red') return '#FF7466';
-  if (bucket === 'orange') return '#F5B971';
-  if (bucket === 'pegged') return '#93B0C2';
-  return '#5EEAD4';
+  if (bucket === 'red') return '#FB7185';
+  if (bucket === 'orange') return '#FBBF24';
+  if (bucket === 'pegged') return '#94A3B8';
+  return '#34D399';
 }
 
 function forecastFill(delta) {
   const d = Number(delta) || 0;
-  if (d >= 1.5) return 'rgba(255, 116, 102, 0.82)';
-  if (d >= 0.3) return 'rgba(245, 185, 113, 0.74)';
-  if (d <= -0.3) return 'rgba(94, 234, 212, 0.66)';
-  return 'rgba(110, 178, 206, 0.32)';
+  if (d >= 1.5) return 'rgba(251, 113, 133, 0.80)';
+  if (d >= 0.3) return 'rgba(251, 191, 36, 0.72)';
+  if (d <= -0.3) return 'rgba(52, 211, 153, 0.64)';
+  return 'rgba(167, 139, 250, 0.26)';
 }
 
 export function createEditorialGlobe(containerId, options = {}) {
@@ -522,7 +522,7 @@ export function createEditorialGlobe(containerId, options = {}) {
       cx - baseR * 0.22, cy - baseR * 0.24, baseR * 0.05,
       cx, cy, baseR * 1.06
     );
-    grad.addColorStop(0, '#44CDF0');
+    grad.addColorStop(0, '#4C358A');
     grad.addColorStop(0.22, t.ocean0);
     grad.addColorStop(0.52, t.ocean1);
     grad.addColorStop(0.84, t.ocean2);
@@ -530,8 +530,8 @@ export function createEditorialGlobe(containerId, options = {}) {
     octx.fillStyle = grad;
     octx.fillRect(0, 0, w, h);
 
-    // Subtle concentric bathymetry rings
-    octx.strokeStyle = 'rgba(195, 246, 255, 0.11)';
+    // Subtle concentric depth rings
+    octx.strokeStyle = 'rgba(196, 181, 253, 0.10)';
     octx.lineWidth = 1;
     for (let f = 0.26; f <= 0.88; f += 0.16) {
       octx.beginPath();
@@ -552,10 +552,10 @@ export function createEditorialGlobe(containerId, options = {}) {
       cx - baseR * 0.24, cy - baseR * 0.28, baseR * 0.50,
       cx, cy, baseR
     );
-    rim.addColorStop(0, 'rgba(255, 255, 255, 0.11)');
+    rim.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
     rim.addColorStop(0.64, 'rgba(0, 0, 0, 0)');
-    rim.addColorStop(0.90, 'rgba(145, 238, 255, 0.44)');
-    rim.addColorStop(1, 'rgba(255, 246, 218, 0.78)');
+    rim.addColorStop(0.90, 'rgba(167, 139, 250, 0.36)');
+    rim.addColorStop(1, 'rgba(255, 255, 255, 0.64)');
     rctx.fillStyle = rim;
     rctx.fillRect(0, 0, w, h);
   }
@@ -712,7 +712,7 @@ export function createEditorialGlobe(containerId, options = {}) {
     ctx.clip();
 
     // 2. Graticule (1 batched stroke)
-    ctx.strokeStyle = 'rgba(182, 240, 255, 0.11)';
+    ctx.strokeStyle = 'rgba(196, 181, 253, 0.11)';
     ctx.lineWidth = 0.6;
     ctx.beginPath();
     for (let g = 0; g < GRATICULE_LINES.length; g++) {
@@ -733,7 +733,7 @@ export function createEditorialGlobe(containerId, options = {}) {
 
     // 3. Single-pass batched country fills (~8 draw calls total!) with horizon limb clamping so landmasses NEVER vanish
     if (state.fillBuckets) {
-      ctx.strokeStyle = 'rgba(208, 246, 255, 0.24)';
+      ctx.strokeStyle = 'rgba(235, 230, 255, 0.24)';
       ctx.lineWidth = 0.55;
       for (let b = 0; b < state.fillBuckets.length; b++) {
         const [fillStyle, rings] = state.fillBuckets[b];
@@ -832,10 +832,10 @@ export function createEditorialGlobe(containerId, options = {}) {
         }
       }
       ctx.strokeStyle = isAct
-        ? 'rgba(244, 251, 255, 0.90)'
+        ? 'rgba(255, 255, 255, 0.92)'
         : isCrit
-          ? 'rgba(255, 116, 102, 0.56)'
-          : 'rgba(107, 224, 255, 0.38)';
+          ? 'rgba(251, 113, 133, 0.64)'
+          : 'rgba(167, 139, 250, 0.42)';
       ctx.lineWidth = isAct ? 1.8 : 1.0;
       ctx.stroke();
 
@@ -876,7 +876,7 @@ export function createEditorialGlobe(containerId, options = {}) {
         const pulse = (state.phase * 0.85) % 1;
         ctx.beginPath();
         ctx.arc(sx, sy, r + pulse * 13, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(155, 238, 255, ${(1 - pulse) * 0.78})`;
+        ctx.strokeStyle = `rgba(196, 181, 253, ${(1 - pulse) * 0.80})`;
         ctx.lineWidth = 1.4;
         ctx.stroke();
       }

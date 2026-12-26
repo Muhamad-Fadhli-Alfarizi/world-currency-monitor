@@ -48,12 +48,8 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(ellipse 68% 62% at 38% 36%, rgba(18, 92, 128, 0.42), transparent 64%),
-    radial-gradient(ellipse 52% 55% at 85% 12%, rgba(14, 72, 98, 0.34), transparent 60%),
-    radial-gradient(ellipse 60% 48% at 15% 88%, rgba(8, 52, 74, 0.38), transparent 65%),
-    linear-gradient(160deg, #071b29 0%, #04101a 48%, #02080e 100%);
+  background-color: #000000;
+  background-image: var(--canvas-gradient);
   background-attachment: scroll;
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -64,20 +60,16 @@ body {
   overflow-x: clip;
 }
 
-/* Subtle bathymetric dot & grid texture matching Rupiah SDR Observatory */
+/* Whisper-subtle dot starfield texture (zero heavy mask compositing) */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background-image:
-    radial-gradient(rgba(140, 224, 250, 0.045) 1px, transparent 1px),
-    linear-gradient(to right, rgba(140, 224, 250, 0.018) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(140, 224, 250, 0.018) 1px, transparent 1px);
-  background-size: 32px 32px, 96px 96px, 96px 96px;
-  mask-image: radial-gradient(ellipse 85% 85% at 50% 45%, #000 35%, transparent 98%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 85% at 50% 45%, #000 35%, transparent 98%);
+  background-image: radial-gradient(rgba(167, 139, 250, 0.055) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.55;
 }
 
 main,
@@ -185,9 +177,9 @@ code {
   top: var(--space-3);
 }
 
-/* Accessible Focus Ring */
+/* Accessible Focus Ring (Sellix Violet) */
 :focus-visible {
-  outline: 2px solid var(--border-focus);
+  outline: 2px solid #A78BFA;
   outline-offset: 2px;
 }
 

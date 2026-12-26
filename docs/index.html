@@ -6,7 +6,7 @@
   <title>World Currency Monitor — 30-Day Forecast &amp; Stability Observatory</title>
   <meta name="description" content="Daily 30-day currency forecasts and early shock alerts across 150 world currencies, powered by an interactive 3D stability globe." />
   <meta name="author" content="Muhamad Fadhli Alfarizi" />
-  <meta name="theme-color" content="#030B12" />
+  <meta name="theme-color" content="#000000" />
   <script>try{if(window.self!==window.top)document.documentElement.classList.add('is-embedded');}catch(_){document.documentElement.classList.add('is-embedded');}</script>
 
   <!-- Open Graph & Social Card -->
@@ -19,183 +19,145 @@
   <meta name="twitter:title" content="World Currency Monitor" />
   <meta name="twitter:description" content="Track 150 world currencies with daily 30-day forecasts and stability alerts." />
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23061826' stroke='%236BE0FF' stroke-width='2.5'/%3E%3Ctext x='30' y='47' text-anchor='middle' fill='%236BE0FF' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='44'%3Ef%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000' stroke='%23A78BFA' stroke-width='2.5'/%3E%3Ctext x='32' y='45' text-anchor='middle' fill='%23FFFFFF' font-family='sans-serif' font-weight='800' font-size='38'%3EC%3C/text%3E%3C/svg%3E" />
 
-  <!-- Deep Oceanic Telemetry Typography: Inter, JetBrains Mono + Playfair f -->
+  <!-- Sellix Typography: Plus Jakarta Sans (300/400/500/600/800) + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,700&display=swap" /></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" /></noscript>
+
+  <!-- Sellix Entrance Sequence (arms once before first paint, detaches cleanly after) -->
+  <script>
+    (function () {
+      var d = document, r = d.documentElement;
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      r.className += (r.className ? ' ' : '') + 'anim';
+      var started = false, cleaned = false, tStart, tSafe;
+      function clean() {
+        if (cleaned) return; cleaned = true;
+        clearTimeout(tSafe);
+        d.removeEventListener('animationend', onEnd, true);
+        r.classList.remove('anim', 'go');
+      }
+      function onEnd(e) {
+        if (e.animationName === 'sellixPillIn' && e.target.classList.contains('sellix-btn-ghost')) clean();
+      }
+      function start() {
+        if (started) return; started = true;
+        clearTimeout(tStart);
+        d.addEventListener('animationend', onEnd, true);
+        tSafe = setTimeout(clean, 2600);
+        r.classList.add('go');
+      }
+      function boot() {
+        tStart = setTimeout(start, 900);
+        if (d.fonts && d.fonts.ready && d.fonts.ready.then) d.fonts.ready.then(start, start);
+        else start();
+      }
+      if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot);
+      else boot();
+    })();
+  </script>
 
   <!-- Modular Design System CSS -->
-  <link rel="stylesheet" href="css/tokens.css?v=24" />
-  <link rel="stylesheet" href="css/base.css?v=24" />
+  <link rel="stylesheet" href="css/tokens.css?v=26" />
+  <link rel="stylesheet" href="css/base.css?v=26" />
   <link rel="stylesheet" href="css/components.css?v=26" />
 </head>
 <body class="is-cover-open">
   <a href="#main-content" class="skip-link">Skip to dashboard</a>
   <div id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- ==================== 0. FUTURISTIC INTERACTIVE 3D GLOBE COVER ==================== -->
-  <section id="observatory-cover" class="cover-screen" aria-label="World Currency Monitor Cover">
-    <!-- Minimal Orbital Topbar -->
-    <div class="cover-topbar">
-      <div class="cover-topbar__left">
-        <span class="brand__mark" aria-hidden="true">f</span>
-        <span class="live-pill">
+  <!-- ==================== 0. SELLIX-STYLE FULL-VIEWPORT COVER ==================== -->
+  <section id="observatory-cover" class="cover-screen sellix-hero" aria-label="World Currency Monitor Cover">
+    <!-- Rotating Purple Dot-Matrix Earth Video Background (Dual Cross-Fade + Poster Fallback) -->
+    <div class="sellix-bg" role="img" aria-label="Stylised globe of Earth rendered as a purple dot matrix against a starfield, slowly rotating">
+      <video class="sellix-bg-video is-active" id="bgVideoA" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"
+             poster="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/82e7eb75-c65f-490a-99b5-f3d1cad54200.webp">
+        <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260912_104036_bd6924f6-3c8e-417e-8465-6d03c8c2e9e6.mp4" type="video/mp4">
+      </video>
+      <video class="sellix-bg-video" id="bgVideoB" muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"
+             poster="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/82e7eb75-c65f-490a-99b5-f3d1cad54200.webp">
+        <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260912_104036_bd6924f6-3c8e-417e-8465-6d03c8c2e9e6.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <!-- Minimal Single-Row Top Navigation (Sellix Proportions) -->
+    <header class="sellix-nav">
+      <a class="sellix-logo" href="#top" id="cover-logo-btn">Currency</a>
+
+      <nav class="sellix-nav-links" aria-label="Cover navigation">
+        <a href="#globe-observatory" data-cover-nav="globe-observatory">Globe</a>
+        <a href="#currency-desk" data-cover-nav="currency-desk">Explorer</a>
+        <a href="#compare-desk" data-cover-nav="compare-desk">Compare</a>
+        <a href="#how-it-works" data-cover-nav="how-it-works">Guide</a>
+        <a href="https://muhamad-fadhli-alfarizi.github.io" target="_blank" rel="noopener noreferrer">Portfolio</a>
+      </nav>
+
+      <div class="sellix-nav-actions">
+        <button type="button" id="cover-status-btn" class="sellix-btn sellix-btn-login">
           <span class="live-pill__dot" aria-hidden="true"></span>
           <span id="cover-date-tag">Updated daily</span>
-        </span>
-      </div>
-      <div class="cover-topbar__right">
-        <a href="https://muhamad-fadhli-alfarizi.github.io" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">
-          <span>Portfolio</span>
-          <span data-icon="arrowUpRight" data-icon-size="14"></span>
-        </a>
-      </div>
-    </div>
-
-    <!-- Centered Main Title + Primary Entry CTA -->
-    <div class="cover-center">
-      <div class="cover-kicker">
-        <span>Global Currency Observatory</span>
-      </div>
-
-      <h1 class="cover-title">World Currency Monitor</h1>
-
-      <p class="cover-subtitle">
-        Daily 30-day forecasts and early warning signals across 150 world currencies.
-      </p>
-
-      <div class="cover-actions">
-        <button type="button" id="enter-dashboard-btn" class="cover-cta">
-          <span>Enter Full Dashboard</span>
-          <span data-icon="arrowUpRight" data-icon-size="16"></span>
         </button>
-        <button type="button" id="cover-top-alert-btn" class="btn btn--ghost">
-          <span data-icon="zap" data-icon-size="15"></span>
-          <span>Inspect Biggest Alert</span>
+        <button type="button" id="cover-nav-enter-btn" class="sellix-btn sellix-btn-nav-start">
+          <span>Open Dashboard</span>
+          <svg class="arw" viewBox="0 0 12 10" fill="none" aria-hidden="true"><path d="M0.8 5h10M7.1 1.4 10.9 5l-3.8 3.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
 
-      <div class="cover-telemetry mono" aria-label="Live global snapshot">
-        <span><strong id="cover-stat-total">150</strong> Currencies</span>
-        <span class="cover-telemetry__sep" aria-hidden="true">·</span>
-        <span><strong id="cover-stat-alerts">—</strong> Alerts Today</span>
-        <span class="cover-telemetry__sep" aria-hidden="true">·</span>
-        <span>Global Mood: <strong id="cover-stat-mood">—</strong></span>
-      </div>
-    </div>
+      <button type="button" class="sellix-burger" id="cover-burger" aria-label="Open menu" aria-expanded="false" aria-controls="cover-menu"><span></span></button>
+    </header>
 
-    <!-- Left Spatial Telemetry HUD Rail (Desktop >= 1120px — Rupiah Performance Inspired) -->
-    <aside class="cover-hud cover-hud--left" aria-label="Global telemetry summary">
-      <div class="cover-hud-card">
-        <div class="cover-hud-card__head">
-          <span class="cover-hud-card__kicker">Global Mood</span>
-          <span id="cover-hud-stress" class="cover-hud-pill mono">— / 100</span>
-        </div>
-        <div id="cover-hud-mood" class="cover-hud-card__hero">—</div>
-        <div class="cover-meter" aria-hidden="true">
-          <div id="cover-stress-bar" class="cover-meter__fill cover-meter__fill--cyan" style="width: 18%;"></div>
-        </div>
-        <p id="cover-briefing-mini" class="cover-hud-card__note">Loading daily stability briefing across 150 currencies…</p>
-      </div>
-
-      <div class="cover-hud-card">
-        <div class="cover-hud-card__head">
-          <span class="cover-hud-card__kicker">Observatory Pulse</span>
-          <span class="cover-hud-card__hint mono">Daily</span>
-        </div>
-        <div class="cover-hud-stats">
-          <div class="cover-hud-stat">
-            <span class="cover-hud-stat__label">Currencies</span>
-            <strong id="cover-hud-total" class="cover-hud-stat__val mono">150</strong>
-            <span id="cover-hud-regime" class="cover-hud-stat__sub">136 float · 14 fixed</span>
-          </div>
-          <div class="cover-hud-stat">
-            <span class="cover-hud-stat__label">Alerts Today</span>
-            <strong id="cover-hud-alerts" class="cover-hud-stat__val mono">—</strong>
-            <div class="cover-meter cover-meter--thin" aria-hidden="true">
-              <div id="cover-alerts-bar" class="cover-meter__fill cover-meter__fill--crit" style="width: 14%;"></div>
-            </div>
-          </div>
-          <div class="cover-hud-stat">
-            <span class="cover-hud-stat__label">1-Day Error</span>
-            <strong id="cover-hud-mape" class="cover-hud-stat__val mono">—%</strong>
-            <span class="cover-hud-stat__sub">Median MAPE</span>
-          </div>
-          <div class="cover-hud-stat">
-            <span class="cover-hud-stat__label">Range Check</span>
-            <strong id="cover-hud-cov" class="cover-hud-stat__val mono">—%</strong>
-            <span class="cover-hud-stat__sub">95% reliability</span>
-          </div>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Right Spatial Telemetry HUD Rail (Desktop >= 1120px — Live Movers & Quick Zoom) -->
-    <aside class="cover-hud cover-hud--right" aria-label="Top movers and major currencies">
-      <div class="cover-hud-card">
-        <div class="cover-hud-card__head">
-          <span class="cover-hud-card__kicker">Top Movers Today</span>
-          <span class="cover-hud-pill cover-hud-pill--live mono">Live SPC</span>
-        </div>
-        <div id="cover-movers-list" class="cover-movers-list">
-          <div class="cover-hud-card__note">Loading unusual moves…</div>
-        </div>
-      </div>
-
-      <div class="cover-hud-card">
-        <div class="cover-hud-card__head">
-          <span class="cover-hud-card__kicker">Quick Inspect</span>
-          <span class="cover-hud-card__hint mono">Click to zoom</span>
-        </div>
-        <div id="cover-quick-grid" class="cover-quick-grid">
-          <div class="cover-hud-card__note">Loading major currencies…</div>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Massive Translucent Interactive Half-Globe Horizon (Bottom-Center, Behind Text) -->
-    <div class="cover-globe-backdrop">
-      <div class="cover-globe-frame">
-        <svg class="cover-orbital-svg" viewBox="0 0 1000 1000" fill="none" aria-hidden="true">
-          <circle cx="500" cy="500" r="452" stroke="var(--accent-border)" stroke-width="1" stroke-dasharray="5 9"/>
-          <circle cx="500" cy="500" r="395" stroke="var(--border-subtle)" stroke-width="0.9" opacity="0.65"/>
-          <ellipse cx="500" cy="500" rx="488" ry="190" stroke="var(--accent-border)" stroke-width="0.9" stroke-dasharray="3 8" opacity="0.55"/>
-        </svg>
-
-        <!-- Live Interactive Three.js 3D Globe Mount (Cover Position: Giant Half-Globe) -->
-        <div id="cover-globe-mount" class="globe-mount-slot">
-          <div id="currency-globe-canvas" aria-label="Interactive 3D world currency stability globe. Drag to rotate, click a country to open its full forecast."></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Floating Bottom Stability Filter & Interaction Dock -->
-    <div class="cover-dock">
-      <div class="globe-chip-group" role="group" aria-label="Filter globe by currency stability">
-        <button type="button" data-globe-spc="all" aria-pressed="true" class="globe-spc-btn chip">All</button>
-        <button type="button" data-globe-spc="safe" aria-pressed="false" class="globe-spc-btn chip">
-          <span class="chip__dot chip__dot--safe" aria-hidden="true"></span>Safe
-        </button>
-        <button type="button" data-globe-spc="orange" aria-pressed="false" class="globe-spc-btn chip">
-          <span class="chip__dot chip__dot--warn" aria-hidden="true"></span>Warning
-        </button>
-        <button type="button" data-globe-spc="red" aria-pressed="false" class="globe-spc-btn chip">
-          <span class="chip__dot chip__dot--crit" aria-hidden="true"></span>Critical
-        </button>
-        <button type="button" data-globe-spc="pegged" aria-pressed="false" class="globe-spc-btn chip">
-          <span class="chip__dot chip__dot--fixed" aria-hidden="true"></span>Fixed
-        </button>
-      </div>
-
-      <button type="button" class="globe-spin-btn chip" aria-pressed="true" title="Pause or resume rotation">
-        <span data-icon="orbit" data-icon-size="13"></span>
-        <span>Spin</span>
+    <!-- Tablet & Mobile Floating Dropdown Menu -->
+    <nav class="sellix-menu" id="cover-menu" aria-label="Mobile cover menu">
+      <a href="#globe-observatory" data-cover-nav="globe-observatory">Globe</a>
+      <a href="#currency-desk" data-cover-nav="currency-desk">Explorer</a>
+      <a href="#compare-desk" data-cover-nav="compare-desk">Compare</a>
+      <a href="#how-it-works" data-cover-nav="how-it-works">Guide</a>
+      <a href="https://muhamad-fadhli-alfarizi.github.io" target="_blank" rel="noopener noreferrer">Portfolio</a>
+      <div class="divider"></div>
+      <button type="button" id="cover-menu-enter-btn" class="sellix-btn m-start">
+        <span>Open Dashboard</span>
+        <svg class="arw" viewBox="0 0 12 10" fill="none" aria-hidden="true"><path d="M0.8 5h10M7.1 1.4 10.9 5l-3.8 3.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
+    </nav>
 
-      <span class="cover-dock__hint mono">Drag horizon to rotate · Click any country</span>
+    <!-- Centered Monumental Hero Composition -->
+    <div class="sellix-hero-inner">
+      <h1 class="sellix-h1">
+        <span class="ln"><span class="ln-i">World currency</span></span>
+        <span class="ln"><span class="ln-i">observatory</span></span>
+      </h1>
+      <p class="sellix-sub">
+        Track 150 global exchange rates with daily 30-day forecasts,<br>
+        detect abnormal market shocks early with statistical control charts,<br>
+        and explore cross-border stability on a live interactive 3D globe.
+      </p>
+      <div class="sellix-ctas">
+        <button type="button" id="enter-dashboard-btn" class="sellix-btn sellix-btn-lg sellix-btn-primary">
+          <span>Open Dashboard</span>
+          <svg class="arw" viewBox="0 0 12 10" fill="none" aria-hidden="true"><path d="M0.8 5h10M7.1 1.4 10.9 5l-3.8 3.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" id="cover-top-alert-btn" class="sellix-btn sellix-btn-lg sellix-btn-ghost">
+          <span>Inspect Top Alert</span>
+          <svg class="arw" viewBox="0 0 12 10" fill="none" aria-hidden="true"><path d="M0.8 5h10M7.1 1.4 10.9 5l-3.8 3.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Whisper-Clean Monochrome Live Telemetry Pill -->
+    <div class="sellix-cover-bar mono" aria-label="Live global snapshot">
+      <span><strong id="cover-stat-total">150</strong> Currencies</span>
+      <span class="sellix-sep" aria-hidden="true">·</span>
+      <span><strong id="cover-stat-alerts">—</strong> <span id="cover-stat-alerts-lbl">Alerts Today</span></span>
+      <span class="sellix-sep" aria-hidden="true">·</span>
+      <span>Mood: <strong id="cover-stat-mood">—</strong></span>
+      <span class="sellix-sep" aria-hidden="true">·</span>
+      <button type="button" id="cover-sharpest-btn" class="sellix-sharpest-btn mono" data-cover-code="">
+        <span>Sharpest: <strong id="cover-stat-sharpest">—</strong></span>
+        <span aria-hidden="true">→</span>
+      </button>
     </div>
   </section>
 
@@ -341,9 +303,11 @@
               </div>
             </div>
 
-            <!-- Shared 3D Globe Mount (Dashboard Position) -->
+            <!-- Interactive 3D Globe Mount (Permanent Dashboard Position — 0% CPU on Cover) -->
             <div class="globe-canvas-wrap">
-              <div id="dashboard-globe-mount" class="globe-mount-slot"></div>
+              <div id="dashboard-globe-mount" class="globe-mount-slot">
+                <div id="currency-globe-canvas" aria-label="Interactive 3D world currency stability globe. Drag to rotate, click a country to open its full forecast."></div>
+              </div>
             </div>
 
             <div class="globe-footer">

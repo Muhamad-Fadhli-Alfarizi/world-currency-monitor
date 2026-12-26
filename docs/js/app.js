@@ -35,7 +35,7 @@ import {
   renderSimulator,
   renderTables,
   renderComparisonUI
-} from './ui.js?v=25';
+} from './ui.js?v=26';
 import { icon } from './icons.js';
 
 const state = {
@@ -108,27 +108,102 @@ const prefersReducedMotion = () =>
 
 let isViewTransitioning = false;
 
-function enterDashboard(targetCode = null, filterMode = null, scrollToDesk = false) {
+let coverVideoCtrl = null;
+
+function initCoverVideo() {
+  const a = el('bgVideoA');
+  const b = el('bgVideoB');
+  if (!a || !b) return null;
+
+  if (prefersReducedMotion()) {
+    a.removeAttribute('autoplay');
+    a.pause();
+    b.pause();
+    try { a.currentTime = 0; } catch (_) {}
+    return { pauseAll() {}, resumeActive() {} };
+  }
+
+  const FADE = 0.9;
+  let cur = a;
+  let nxt = b;
+  let swapping = false;
+
+  const play = (v) => {
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {});
+  };
+  play(a);
+
+  const tick = () => {
+    if (!state.coverOpen || swapping || !cur.duration) return;
+    if (cur.duration - cur.currentTime > FADE) return;
+    swapping = true;
+    const out = cur;
+    nxt.currentTime = 0;
+    play(nxt);
+    nxt.classList.add('is-active');
+    out.classList.remove('is-active');
+    cur = nxt;
+    nxt = out;
+    setTimeout(() => {
+      out.pause();
+      out.currentTime = 0;
+      swapping = false;
+    }, FADE * 1000 + 100);
+  };
+
+  a.addEventListener('timeupdate', tick);
+  b.addEventListener('timeupdate', tick);
+
+  return {
+    pauseAll() {
+      a.pause();
+      b.pause();
+    },
+    resumeActive() {
+      play(cur);
+    }
+  };
+}
+
+function enterDashboard(targetCode = null, filterMode = null, scrollToDesk = false, sectionId = null) {
   if (!state.coverOpen || isViewTransitioning) {
     if (filterMode) setStatusFilter(filterMode);
-    if (targetCode) selectCurrency(targetCode, scrollToDesk, false);
+    if (targetCode) selectCurrency(targetCode, scrollToDesk, false, true);
+    if (sectionId) {
+      const sec = el(sectionId);
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     return;
   }
 
+  const covMenu = el('cover-menu');
+  const covBurger = el('cover-burger');
+  if (covMenu) covMenu.classList.remove('open');
+  if (covBurger) covBurger.setAttribute('aria-expanded', 'false');
+
   const cov = el('observatory-cover');
+  const scrollTarget = () => {
+    if (sectionId) {
+      const sec = el(sectionId);
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (targetCode && scrollToDesk) {
+      const desk = el('explorer-section');
+      if (desk) desk.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   const finishEnter = () => {
     state.coverOpen = false;
+    if (coverVideoCtrl) coverVideoCtrl.pauseAll();
     document.body.classList.remove('is-cover-open');
     if (cov) {
       cov.classList.remove('is-leaving', 'is-entering');
       cov.classList.add('is-hidden');
     }
-    mountGlobeTo('dashboard-globe-mount');
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (filterMode) setStatusFilter(filterMode);
-    if (targetCode) {
-      selectCurrency(targetCode, scrollToDesk, false, true);
-    }
+    if (targetCode) selectCurrency(targetCode, false, false, true);
     requestAnimationFrame(() => {
       if (state.globe) {
         state.globe.resize();
@@ -138,6 +213,7 @@ function enterDashboard(targetCode = null, filterMode = null, scrollToDesk = fal
       if (state.spcChart) state.spcChart.redraw();
       if (state.cmpChart) state.cmpChart.redraw();
       if (state.covChart) state.covChart.redraw();
+      scrollTarget();
     });
   };
 
@@ -149,7 +225,6 @@ function enterDashboard(targetCode = null, filterMode = null, scrollToDesk = fal
   isViewTransitioning = true;
   state.coverOpen = false;
 
-  // Reveal dashboard underneath with staggered cascade while Cover glides/crossfades out
   document.body.classList.remove('is-cover-open');
   document.body.classList.add('is-entering-dashboard');
   cov.classList.remove('is-entering');
@@ -157,40 +232,26 @@ function enterDashboard(targetCode = null, filterMode = null, scrollToDesk = fal
   window.scrollTo({ top: 0, behavior: 'instant' });
 
   if (filterMode) setStatusFilter(filterMode);
-  if (targetCode) {
-    selectCurrency(targetCode, false, false, false);
-  }
+  if (targetCode) selectCurrency(targetCode, false, false, false);
 
-  // Redraw charts while dashboard enters so they are crisp immediately
   requestAnimationFrame(() => {
+    if (state.globe) {
+      state.globe.resize();
+      if (targetCode) state.globe.focusCurrency(targetCode, false, true);
+    }
     if (state.fcChart) state.fcChart.redraw();
     if (state.spcChart) state.spcChart.redraw();
     if (state.cmpChart) state.cmpChart.redraw();
     if (state.covChart) state.covChart.redraw();
   });
 
-  // Hand off the live 3D globe seamlessly into the rising Dashboard Globe card
   setTimeout(() => {
-    mountGlobeTo('dashboard-globe-mount');
-    requestAnimationFrame(() => {
-      if (state.globe) {
-        state.globe.resize();
-        if (targetCode) state.globe.focusCurrency(targetCode, false, true);
-      }
-    });
-  }, 240);
-
-  // Clean up Cover overlay after exit completes
-  setTimeout(() => {
+    if (coverVideoCtrl) coverVideoCtrl.pauseAll();
     cov.classList.remove('is-leaving');
     cov.classList.add('is-hidden');
-    if (targetCode && scrollToDesk) {
-      const desk = el('explorer-section');
-      if (desk) desk.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    scrollTarget();
   }, 430);
 
-  // Clean up entrance animation class after stagger finishes
   setTimeout(() => {
     document.body.classList.remove('is-entering-dashboard');
     isViewTransitioning = false;
@@ -201,15 +262,13 @@ function openCover() {
   if (state.coverOpen || isViewTransitioning) return;
 
   const cov = el('observatory-cover');
+  if (coverVideoCtrl) coverVideoCtrl.resumeActive();
+
   if (prefersReducedMotion() || !cov) {
     state.coverOpen = true;
     document.body.classList.add('is-cover-open');
     if (cov) cov.classList.remove('is-hidden', 'is-leaving', 'is-entering');
-    mountGlobeTo('cover-globe-mount');
     window.scrollTo({ top: 0, behavior: 'instant' });
-    requestAnimationFrame(() => {
-      if (state.globe) state.globe.resize();
-    });
     return;
   }
 
@@ -217,10 +276,6 @@ function openCover() {
   state.coverOpen = true;
   cov.classList.remove('is-hidden', 'is-leaving');
   cov.classList.add('is-entering');
-  mountGlobeTo('cover-globe-mount');
-  requestAnimationFrame(() => {
-    if (state.globe) state.globe.resize();
-  });
 
   setTimeout(() => {
     document.body.classList.add('is-cover-open');
@@ -465,9 +520,18 @@ function wireEvents() {
     el('scroll-progress').style.width = `${pct}%`;
   }, { passive: true });
 
-  // Cover Entry & Return Controls
+  // Sellix Cover Entry, Nav Links, Sharpest Mover & Responsive Burger Menu
   const enterBtn = el('enter-dashboard-btn');
   if (enterBtn) enterBtn.addEventListener('click', () => enterDashboard());
+  const navEnterBtn = el('cover-nav-enter-btn');
+  if (navEnterBtn) navEnterBtn.addEventListener('click', () => enterDashboard());
+  const menuEnterBtn = el('cover-menu-enter-btn');
+  if (menuEnterBtn) menuEnterBtn.addEventListener('click', () => enterDashboard());
+  const statusBtn = el('cover-status-btn');
+  if (statusBtn) statusBtn.addEventListener('click', () => enterDashboard());
+  const logoBtn = el('cover-logo-btn');
+  if (logoBtn) logoBtn.addEventListener('click', (e) => { e.preventDefault(); enterDashboard(); });
+
   const openCoverBtn = el('open-cover-btn');
   if (openCoverBtn) openCoverBtn.addEventListener('click', () => openCover());
   const coverAlertBtn = el('cover-top-alert-btn');
@@ -477,15 +541,47 @@ function wireEvents() {
       enterDashboard(top ? top.code : null, 'ooc');
     });
   }
-  ['cover-movers-list', 'cover-quick-grid'].forEach((id) => {
-    const node = el(id);
-    if (!node) return;
-    node.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-cover-code]');
-      if (!btn) return;
-      enterDashboard(btn.dataset.coverCode, null, false);
+  const sharpestBtn = el('cover-sharpest-btn');
+  if (sharpestBtn) {
+    sharpestBtn.addEventListener('click', () => {
+      const cd = sharpestBtn.dataset.coverCode;
+      if (cd) enterDashboard(cd, null, false);
+      else enterDashboard();
+    });
+  }
+  document.querySelectorAll('[data-cover-nav]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      enterDashboard(null, null, false, link.dataset.coverNav);
     });
   });
+
+  // Sellix Burger Menu
+  const burger = el('cover-burger');
+  const menu = el('cover-menu');
+  if (burger && menu) {
+    const setMenu = (open) => {
+      menu.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    burger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMenu(!menu.classList.contains('open'));
+    });
+    menu.addEventListener('click', (e) => {
+      if (e.target.closest('a')) setMenu(false);
+    });
+    document.addEventListener('click', (e) => {
+      if (menu.classList.contains('open') && !menu.contains(e.target) && !burger.contains(e.target)) setMenu(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.classList.contains('open')) {
+        setMenu(false);
+        burger.focus();
+      }
+    });
+  }
 
   el('guide-toggle').addEventListener('click', (e) => {
     state.guided = !state.guided;
@@ -885,6 +981,7 @@ async function loadAll() {
 
 function boot() {
   hydrateIcons();
+  coverVideoCtrl = initCoverVideo();
   state.fcChart = createForecastChart('chart-forecast');
   state.spcChart = createControlChart('chart-spc');
   state.cmpChart = createComparisonChart('chart-compare');
