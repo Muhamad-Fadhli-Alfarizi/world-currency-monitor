@@ -22,7 +22,7 @@ import {
   convertDetailToBase,
   invertDetailQuote
 } from './data.js?v=10';
-import { createEditorialGlobe } from './globe.js?v=28';
+import { createEditorialGlobe } from './globe.js?v=29';
 import { createForecastChart, createControlChart, createComparisonChart, createCoverageChart, exportChartPng } from './charts.js?v=18';
 import {
   el,
@@ -36,7 +36,7 @@ import {
   renderSimulator,
   renderTables,
   renderComparisonUI
-} from './ui.js?v=27';
+} from './ui.js?v=29';
 import { icon } from './icons.js';
 
 const state = {
@@ -62,6 +62,7 @@ const state = {
   compareWindow: '180',
   coverOpen: true,
   activePage: 'overview',
+  explorerView: 'forecast',
   guided: false,
   filter: 'all',
   region: 'all',
@@ -130,9 +131,9 @@ function initCoverEntrance() {
   const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   Promise.all([loaded, fontsReady]).then(begin, begin);
   startTimer = setTimeout(begin, 1200);
-  const cue = el('cover-cue-btn');
-  if (cue) {
-    cue.addEventListener('animationend', (e) => {
+  const tel = document.querySelector('.v-telemetry');
+  if (tel) {
+    tel.addEventListener('animationend', (e) => {
       if (e.animationName === 'vEntryCue') {
         root.classList.remove('entry-playing');
         clearTimeout(window.vaultraEntryFallback);
@@ -178,6 +179,45 @@ function setNavOpen(navId, burgerId, open) {
   }
 }
 
+let pageTransitionTimer = null;
+const PAGE_ORDER = { overview: 0, explorer: 1, compare: 2, guide: 3 };
+
+function redrawActivePage(target, opts = {}) {
+  if (target === 'overview' && state.globe) {
+    state.globe.resize();
+    if (opts.focusCode) state.globe.focusCurrency(opts.focusCode, false, opts.zoomIn !== false);
+  } else if (target === 'explorer') {
+    if (state.explorerView === 'forecast' && state.fcChart) state.fcChart.redraw();
+    else if (state.explorerView === 'stability' && state.spcChart) state.spcChart.redraw();
+    else if (state.explorerView === 'reports' && state.covChart && state.activeTab === 'backtest') state.covChart.redraw();
+  } else if (target === 'compare' && state.cmpChart) {
+    state.cmpChart.redraw();
+  }
+}
+
+function switchExplorerView(viewId) {
+  const valid = ['forecast', 'stability', 'reports'];
+  const target = valid.includes(viewId) ? viewId : 'forecast';
+  state.explorerView = target;
+
+  document.querySelectorAll('[data-explorer-view]').forEach((btn) => {
+    const isAct = btn.dataset.explorerView === target;
+    btn.classList.toggle('is-active-ws', isAct);
+    btn.setAttribute('aria-selected', String(isAct));
+  });
+
+  valid.forEach((v) => {
+    const panel = el(`exp-view-${v}`);
+    if (panel) panel.classList.toggle('is-active-view', v === target);
+  });
+
+  requestAnimationFrame(() => redrawActivePage('explorer'));
+}
+
+function isDesktopFullViewport() {
+  return window.matchMedia && window.matchMedia('(min-width: 1080px) and (min-height: 660px)').matches;
+}
+
 function switchPage(pageId, opts = {}) {
   const validPages = ['overview', 'explorer', 'compare', 'guide'];
   if (pageId === 'cover') {
@@ -191,12 +231,39 @@ function switchPage(pageId, opts = {}) {
     return;
   }
 
-  state.activePage = target;
+  const prev = state.activePage;
   setNavOpen('dash-topbar', 'dash-burger', false);
 
-  document.querySelectorAll('.dash-page[data-page]').forEach((sec) => {
-    sec.classList.toggle('is-active-page', sec.dataset.page === target);
-  });
+  if (opts.explorerView) {
+    switchExplorerView(opts.explorerView);
+  }
+
+  if (prev === target) {
+    requestAnimationFrame(() => redrawActivePage(target, opts));
+    return;
+  }
+
+  // Pick tasteful 3D spatial transition matching page relationship
+  let tx = 'calm';
+  if ((prev === 'overview' && target === 'explorer')) tx = 'morph-fwd';
+  else if ((prev === 'explorer' && target === 'overview')) tx = 'morph-back';
+  else if (prev === 'guide' || target === 'guide') tx = 'calm';
+  else tx = (PAGE_ORDER[target] > PAGE_ORDER[prev]) ? 'slide-fwd' : 'slide-back';
+
+  const mainEl = el('main-content');
+  const veil = el('page-morph-veil');
+  const prevSec = document.querySelector(`.dash-page[data-page="${prev}"]`);
+  const nextSec = document.querySelector(`.dash-page[data-page="${target}"]`);
+
+  if (pageTransitionTimer) {
+    clearTimeout(pageTransitionTimer);
+    pageTransitionTimer = null;
+  }
+  document.querySelectorAll('.dash-page').forEach((s) => s.classList.remove('is-page-leaving', 'is-page-entering'));
+  if (veil) veil.classList.remove('is-morphing-fwd', 'is-morphing-back');
+
+  state.activePage = target;
+  if (mainEl) mainEl.dataset.transition = tx;
 
   document.querySelectorAll('[data-nav-page]').forEach((btn) => {
     const isAct = btn.dataset.navPage === target;
@@ -205,22 +272,36 @@ function switchPage(pageId, opts = {}) {
     else btn.removeAttribute('aria-current');
   });
 
-  if (!opts.keepScroll) {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+  if (!isDesktopFullViewport() || prefersReducedMotion()) {
+    document.querySelectorAll('.dash-page[data-page]').forEach((sec) => {
+      sec.classList.toggle('is-active-page', sec.dataset.page === target);
+    });
+    if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'instant' });
+    requestAnimationFrame(() => redrawActivePage(target, opts));
+    return;
   }
 
-  requestAnimationFrame(() => {
-    if (target === 'overview' && state.globe) {
-      state.globe.resize();
-      if (opts.focusCode) state.globe.focusCurrency(opts.focusCode, false, opts.zoomIn !== false);
-    } else if (target === 'explorer') {
-      if (state.fcChart) state.fcChart.redraw();
-      if (state.spcChart) state.spcChart.redraw();
-      if (state.covChart && state.activeTab === 'backtest') state.covChart.redraw();
-    } else if (target === 'compare') {
-      if (state.cmpChart) state.cmpChart.redraw();
-    }
-  });
+  if (prevSec) {
+    prevSec.classList.remove('is-active-page');
+    prevSec.classList.add('is-page-leaving');
+  }
+  if (nextSec) {
+    nextSec.classList.add('is-active-page', 'is-page-entering');
+  }
+  if (veil && (tx === 'morph-fwd' || tx === 'morph-back')) {
+    void veil.offsetWidth;
+    veil.classList.add(tx === 'morph-fwd' ? 'is-morphing-fwd' : 'is-morphing-back');
+  }
+
+  requestAnimationFrame(() => redrawActivePage(target, opts));
+
+  const dur = tx === 'calm' ? 340 : 460;
+  pageTransitionTimer = setTimeout(() => {
+    if (prevSec) prevSec.classList.remove('is-page-leaving');
+    if (nextSec) nextSec.classList.remove('is-page-entering');
+    if (veil) veil.classList.remove('is-morphing-fwd', 'is-morphing-back');
+    pageTransitionTimer = null;
+  }, dur);
 }
 
 function enterDashboard(targetCode = null, filterMode = null, _scrollToDesk = false, pageId = 'overview') {
@@ -614,13 +695,25 @@ function wireEvents() {
     });
   });
 
-  // Dashboard Multi-Page Navigation
+  // Dashboard Multi-Page Navigation & Explorer Workspace Mode Tabs
   document.querySelectorAll('[data-nav-page]').forEach((btn) => {
     btn.addEventListener('click', () => switchPage(btn.dataset.navPage));
   });
   document.querySelectorAll('[data-goto-page]').forEach((btn) => {
     btn.addEventListener('click', () => switchPage(btn.dataset.gotoPage));
   });
+  document.querySelectorAll('[data-explorer-view]').forEach((btn) => {
+    btn.addEventListener('click', () => switchExplorerView(btn.dataset.explorerView));
+  });
+
+  // Debounced window resize redraw for active full-viewport charts & globe
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!state.coverOpen) redrawActivePage(state.activePage);
+    }, 120);
+  }, { passive: true });
 
   // Overview Globe Inspect Selected + Spotlight Locate on Globe
   const inspectSelBtn = el('globe-inspect-selected-btn');

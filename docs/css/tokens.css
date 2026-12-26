@@ -101,26 +101,26 @@ html[data-theme="dark"] {
   --recovered: #eeebf8;
   --rim-amber: #dc94a9;
 
-  /* Desaturated Semantic Statuses (WCAG AA compliant on #0b0d15) */
-  --status-safe: #34d399;
-  --status-safe-dot: #34d399;
-  --status-safe-bg: rgba(52, 211, 153, 0.12);
-  --status-safe-border: rgba(52, 211, 153, 0.30);
+  /* Desaturated Semantic Statuses — Vaultra Rose / Lavender / Champagne (WCAG AAA on #0b0d15) */
+  --status-safe: #a5b0ff;
+  --status-safe-dot: #a5b0ff;
+  --status-safe-bg: rgba(165, 176, 255, 0.13);
+  --status-safe-border: rgba(165, 176, 255, 0.30);
 
-  --status-warn: #f5b971;
-  --status-warn-dot: #f5b971;
-  --status-warn-bg: rgba(245, 185, 113, 0.13);
-  --status-warn-border: rgba(245, 185, 113, 0.32);
+  --status-warn: #f2c49b;
+  --status-warn-dot: #f2c49b;
+  --status-warn-bg: rgba(242, 196, 155, 0.14);
+  --status-warn-border: rgba(242, 196, 155, 0.32);
 
-  --status-crit: #fb7185;
-  --status-crit-dot: #fb7185;
-  --status-crit-bg: rgba(251, 113, 133, 0.14);
-  --status-crit-border: rgba(251, 113, 133, 0.34);
+  --status-crit: #f77ea3;
+  --status-crit-dot: #f77ea3;
+  --status-crit-bg: rgba(247, 126, 163, 0.15);
+  --status-crit-border: rgba(247, 126, 163, 0.36);
 
-  --status-fixed: #9c9da1;
-  --status-fixed-dot: #9c9da1;
-  --status-fixed-bg: rgba(156, 157, 161, 0.12);
-  --status-fixed-border: rgba(156, 157, 161, 0.26);
+  --status-fixed: #9e9ab3;
+  --status-fixed-dot: #9e9ab3;
+  --status-fixed-bg: rgba(158, 154, 179, 0.12);
+  --status-fixed-border: rgba(158, 154, 179, 0.26);
 
   /* Thin Glass Surfaces (Navbar, Pills & Tooltips ONLY) */
   --nav-bg: rgba(5, 7, 11, 0.78);
@@ -146,9 +146,9 @@ html[data-theme="dark"] {
   --chart-axis: #9c9da1;
   --chart-crosshair: rgba(215, 163, 209, 0.44);
   --chart-spc-line: #e9e7f0;
-  --chart-zone-safe: rgba(52, 211, 153, 0.05);
-  --chart-zone-warn: rgba(245, 185, 113, 0.065);
-  --chart-zone-crit: rgba(251, 113, 133, 0.075);
+  --chart-zone-safe: rgba(165, 176, 255, 0.05);
+  --chart-zone-warn: rgba(242, 196, 155, 0.065);
+  --chart-zone-crit: rgba(247, 126, 163, 0.08);
   --chart-divider: rgba(214, 170, 224, 0.26);
 
   /* Globe Surface Tokens (Vaultra Luminous Rose-Plum-Indigo Sphere) */
@@ -160,15 +160,15 @@ html[data-theme="dark"] {
   --globe-land-unmapped: rgba(182, 111, 194, 0.19);
   --globe-land-dim: rgba(156, 157, 161, 0.16);
   --globe-border: rgba(238, 235, 248, 0.22);
-  --globe-usd: rgba(215, 163, 209, 0.86);
+  --globe-usd: rgba(236, 223, 241, 0.80);
   --globe-usd-stroke: #ffffff;
-  --globe-safe: rgba(52, 211, 153, 0.60);
-  --globe-warn: rgba(245, 185, 113, 0.78);
-  --globe-crit: rgba(251, 113, 133, 0.86);
-  --globe-fixed: rgba(156, 157, 161, 0.42);
+  --globe-safe: rgba(148, 154, 232, 0.56);
+  --globe-warn: rgba(235, 186, 148, 0.76);
+  --globe-crit: rgba(242, 114, 154, 0.88);
+  --globe-fixed: rgba(148, 144, 170, 0.38);
   --globe-selected: #ffffff;
   --globe-selected-stroke: #dc94a9;
-  --globe-hover: #f3d1e4;
+  --globe-hover: #f5d6e8;
   --globe-hover-stroke: #ffffff;
   --globe-rim: rgba(214, 170, 224, 0.42);
   --globe-arc: #d7a3d1;
@@ -216,8 +216,8 @@ html[data-theme="dark"] {
 
   /* --- Layout --- */
   --max-width: 1320px;
-  --max-width-hero: 1360px;
-  --nav-height: 68px;
+  --max-width-hero: 1380px;
+  --nav-height: 58px;
 
   /* --- Layer 3: Component Tokens --- */
   --card-bg: var(--card-glass-bg);

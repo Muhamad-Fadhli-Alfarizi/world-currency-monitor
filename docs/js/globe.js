@@ -316,29 +316,29 @@ function readGlobeTokens() {
     unmapped: g('--globe-land-unmapped', 'rgba(182, 111, 194, 0.19)'),
     dim: g('--globe-land-dim', 'rgba(156, 157, 161, 0.16)'),
     border: g('--globe-border', 'rgba(238, 235, 248, 0.22)'),
-    usd: g('--globe-usd', 'rgba(215, 163, 209, 0.86)'),
-    safe: g('--globe-safe', 'rgba(52, 211, 153, 0.60)'),
-    warn: g('--globe-warn', 'rgba(245, 185, 113, 0.78)'),
-    crit: g('--globe-crit', 'rgba(251, 113, 133, 0.86)'),
-    fixed: g('--globe-fixed', 'rgba(156, 157, 161, 0.42)'),
+    usd: g('--globe-usd', 'rgba(236, 223, 241, 0.80)'),
+    safe: g('--globe-safe', 'rgba(148, 154, 232, 0.56)'),
+    warn: g('--globe-warn', 'rgba(235, 186, 148, 0.76)'),
+    crit: g('--globe-crit', 'rgba(242, 114, 154, 0.88)'),
+    fixed: g('--globe-fixed', 'rgba(148, 144, 170, 0.38)'),
     selected: g('--globe-selected', '#FFFFFF'),
-    hover: g('--globe-hover', '#F3D1E4')
+    hover: g('--globe-hover', '#F5D6E8')
   };
 }
 
 function bucketNodeColor(bucket) {
-  if (bucket === 'red') return '#FB7185';
-  if (bucket === 'orange') return '#FBBF24';
-  if (bucket === 'pegged') return '#94A3B8';
-  return '#34D399';
+  if (bucket === 'red') return '#F77EA3';
+  if (bucket === 'orange') return '#F2C49B';
+  if (bucket === 'pegged') return '#9E9AB3';
+  return '#A5B0FF';
 }
 
 function forecastFill(delta) {
   const d = Number(delta) || 0;
-  if (d >= 1.5) return 'rgba(251, 113, 133, 0.80)';
-  if (d >= 0.3) return 'rgba(251, 191, 36, 0.72)';
-  if (d <= -0.3) return 'rgba(52, 211, 153, 0.64)';
-  return 'rgba(167, 139, 250, 0.26)';
+  if (d >= 1.5) return 'rgba(242, 114, 154, 0.84)';
+  if (d >= 0.3) return 'rgba(235, 186, 148, 0.74)';
+  if (d <= -0.3) return 'rgba(148, 154, 232, 0.62)';
+  return 'rgba(182, 111, 194, 0.24)';
 }
 
 export function createEditorialGlobe(containerId, options = {}) {
@@ -844,7 +844,7 @@ export function createEditorialGlobe(containerId, options = {}) {
       ctx.strokeStyle = isAct
         ? 'rgba(255, 255, 255, 0.94)'
         : isCrit
-          ? 'rgba(251, 113, 133, 0.72)'
+          ? 'rgba(247, 126, 163, 0.78)'
           : 'rgba(214, 170, 224, 0.44)';
       ctx.lineWidth = isAct ? 1.8 : 1.0;
       ctx.stroke();
