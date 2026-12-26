@@ -179,15 +179,15 @@ function makeAuraSprite(coreHex, midRgba) {
 }
 
 const ORBS = [
-  makeOrbSprite('#F5F3FF', 'rgba(167, 139, 250, 0.70)'),
-  makeOrbSprite('#FFFFFF', 'rgba(235, 230, 255, 0.62)'),
-  makeOrbSprite('#FFE4E6', 'rgba(251, 113, 133, 0.64)')
+  makeOrbSprite('#FBEEF3', 'rgba(220, 148, 169, 0.74)'),
+  makeOrbSprite('#FFFFFF', 'rgba(238, 235, 248, 0.66)'),
+  makeOrbSprite('#EEEBF8', 'rgba(138, 129, 202, 0.72)')
 ];
 
 const AURA_ORBS = [
-  makeAuraSprite('#F5F3FF', 'rgba(167, 139, 250, 0.84)'),
-  makeAuraSprite('#FFFFFF', 'rgba(235, 230, 255, 0.76)'),
-  makeAuraSprite('#FFE4E6', 'rgba(251, 113, 133, 0.78)')
+  makeAuraSprite('#FBEEF3', 'rgba(220, 148, 169, 0.86)'),
+  makeAuraSprite('#FFFFFF', 'rgba(238, 235, 248, 0.78)'),
+  makeAuraSprite('#EEEBF8', 'rgba(138, 129, 202, 0.84)')
 ];
 
 const OCEAN_PARTICLES = Array.from({ length: 72 }, (_, i) => {
@@ -308,21 +308,21 @@ function readGlobeTokens() {
   const cs = getComputedStyle(document.documentElement);
   const g = (v, fb) => (cs.getPropertyValue(v) || '').trim() || fb;
   return {
-    ocean0: g('--globe-ocean-0', '#3B2870'),
-    ocean1: g('--globe-ocean-1', '#1C1338'),
-    ocean2: g('--globe-ocean-2', '#0D091B'),
-    ocean3: g('--globe-ocean-3', '#05030B'),
-    grid: g('--globe-grid', 'rgba(167, 139, 250, 0.14)'),
-    unmapped: g('--globe-land-unmapped', 'rgba(167, 139, 250, 0.22)'),
-    dim: g('--globe-land-dim', 'rgba(113, 113, 122, 0.18)'),
-    border: g('--globe-border', 'rgba(221, 214, 254, 0.24)'),
-    usd: g('--globe-usd', 'rgba(196, 181, 253, 0.78)'),
-    safe: g('--globe-safe', 'rgba(52, 211, 153, 0.58)'),
-    warn: g('--globe-warn', 'rgba(251, 191, 36, 0.76)'),
+    ocean0: g('--globe-ocean-0', '#4A2B66'),
+    ocean1: g('--globe-ocean-1', '#23173B'),
+    ocean2: g('--globe-ocean-2', '#110C22'),
+    ocean3: g('--globe-ocean-3', '#05070B'),
+    grid: g('--globe-grid', 'rgba(214, 170, 224, 0.13)'),
+    unmapped: g('--globe-land-unmapped', 'rgba(182, 111, 194, 0.19)'),
+    dim: g('--globe-land-dim', 'rgba(156, 157, 161, 0.16)'),
+    border: g('--globe-border', 'rgba(238, 235, 248, 0.22)'),
+    usd: g('--globe-usd', 'rgba(215, 163, 209, 0.86)'),
+    safe: g('--globe-safe', 'rgba(52, 211, 153, 0.60)'),
+    warn: g('--globe-warn', 'rgba(245, 185, 113, 0.78)'),
     crit: g('--globe-crit', 'rgba(251, 113, 133, 0.86)'),
-    fixed: g('--globe-fixed', 'rgba(148, 163, 184, 0.42)'),
+    fixed: g('--globe-fixed', 'rgba(156, 157, 161, 0.42)'),
     selected: g('--globe-selected', '#FFFFFF'),
-    hover: g('--globe-hover', '#C4B5FD')
+    hover: g('--globe-hover', '#F3D1E4')
   };
 }
 
@@ -398,9 +398,10 @@ export function createEditorialGlobe(containerId, options = {}) {
   container.appendChild(auraCanvas);
   const auraCtx = auraCanvas.getContext('2d');
 
-  // 2. Main Interactive 2D Canvas Globe
+  // 2. Main Interactive 2D Canvas Globe (absolutely positioned to prevent ResizeObserver height loops!)
   const canvas = document.createElement('canvas');
-  canvas.style.position = 'relative';
+  canvas.style.position = 'absolute';
+  canvas.style.inset = '0';
   canvas.style.zIndex = '2';
   canvas.style.display = 'block';
   canvas.style.width = '100%';
@@ -519,19 +520,19 @@ export function createEditorialGlobe(containerId, options = {}) {
     octx.clip();
 
     const grad = octx.createRadialGradient(
-      cx - baseR * 0.22, cy - baseR * 0.24, baseR * 0.05,
+      cx - baseR * 0.22, cy - baseR * 0.26, baseR * 0.04,
       cx, cy, baseR * 1.06
     );
-    grad.addColorStop(0, '#4C358A');
-    grad.addColorStop(0.22, t.ocean0);
-    grad.addColorStop(0.52, t.ocean1);
+    grad.addColorStop(0, '#6E3E78');
+    grad.addColorStop(0.24, t.ocean0);
+    grad.addColorStop(0.54, t.ocean1);
     grad.addColorStop(0.84, t.ocean2);
     grad.addColorStop(1, t.ocean3);
     octx.fillStyle = grad;
     octx.fillRect(0, 0, w, h);
 
-    // Subtle concentric depth rings
-    octx.strokeStyle = 'rgba(196, 181, 253, 0.10)';
+    // Subtle concentric depth rings (Vaultra mauve)
+    octx.strokeStyle = 'rgba(214, 170, 224, 0.09)';
     octx.lineWidth = 1;
     for (let f = 0.26; f <= 0.88; f += 0.16) {
       octx.beginPath();
@@ -539,7 +540,7 @@ export function createEditorialGlobe(containerId, options = {}) {
       octx.stroke();
     }
 
-    // 2. Cached specular glass Fresnel rim (cyan + subtle metallic amber highlight)
+    // 2. Cached specular glass Fresnel rim (Vaultra luminous rose-mauve-white halo)
     rimCache.width = cw;
     rimCache.height = ch;
     const rctx = rimCache.getContext('2d');
@@ -549,13 +550,14 @@ export function createEditorialGlobe(containerId, options = {}) {
     rctx.arc(cx, cy, baseR, 0, Math.PI * 2);
     rctx.clip();
     const rim = rctx.createRadialGradient(
-      cx - baseR * 0.24, cy - baseR * 0.28, baseR * 0.50,
+      cx - baseR * 0.22, cy - baseR * 0.28, baseR * 0.48,
       cx, cy, baseR
     );
-    rim.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
-    rim.addColorStop(0.64, 'rgba(0, 0, 0, 0)');
-    rim.addColorStop(0.90, 'rgba(167, 139, 250, 0.36)');
-    rim.addColorStop(1, 'rgba(255, 255, 255, 0.64)');
+    rim.addColorStop(0, 'rgba(251, 238, 243, 0.09)');
+    rim.addColorStop(0.60, 'rgba(0, 0, 0, 0)');
+    rim.addColorStop(0.84, 'rgba(220, 148, 169, 0.20)');
+    rim.addColorStop(0.93, 'rgba(214, 170, 224, 0.44)');
+    rim.addColorStop(1, 'rgba(251, 238, 243, 0.74)');
     rctx.fillStyle = rim;
     rctx.fillRect(0, 0, w, h);
   }
@@ -624,6 +626,14 @@ export function createEditorialGlobe(containerId, options = {}) {
 
     auraCtx.setTransform(state.auraDpr, 0, 0, state.auraDpr, 0, 0);
     auraCtx.clearRect(0, 0, w, h);
+
+    // 0. Soft ambient Vaultra rose-mauve atmospheric glow behind globe
+    const glowGrad = auraCtx.createRadialGradient(cx, cy, baseR * 0.68, cx, cy, baseR * 1.38);
+    glowGrad.addColorStop(0, 'rgba(182, 111, 194, 0.18)');
+    glowGrad.addColorStop(0.52, 'rgba(138, 129, 202, 0.08)');
+    glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    auraCtx.fillStyle = glowGrad;
+    auraCtx.fillRect(0, 0, w, h);
 
     // 1. Twinkling corona particles orbiting just outside the rim (static halo glow is handled in 0%-CPU CSS!)
     for (let i = 0; i < CORONA_PARTICLES.length; i++) {
@@ -712,7 +722,7 @@ export function createEditorialGlobe(containerId, options = {}) {
     ctx.clip();
 
     // 2. Graticule (1 batched stroke)
-    ctx.strokeStyle = 'rgba(196, 181, 253, 0.11)';
+    ctx.strokeStyle = 'rgba(214, 170, 224, 0.11)';
     ctx.lineWidth = 0.6;
     ctx.beginPath();
     for (let g = 0; g < GRATICULE_LINES.length; g++) {
@@ -832,10 +842,10 @@ export function createEditorialGlobe(containerId, options = {}) {
         }
       }
       ctx.strokeStyle = isAct
-        ? 'rgba(255, 255, 255, 0.92)'
+        ? 'rgba(255, 255, 255, 0.94)'
         : isCrit
-          ? 'rgba(251, 113, 133, 0.64)'
-          : 'rgba(167, 139, 250, 0.42)';
+          ? 'rgba(251, 113, 133, 0.72)'
+          : 'rgba(214, 170, 224, 0.44)';
       ctx.lineWidth = isAct ? 1.8 : 1.0;
       ctx.stroke();
 
@@ -876,13 +886,13 @@ export function createEditorialGlobe(containerId, options = {}) {
         const pulse = (state.phase * 0.85) % 1;
         ctx.beginPath();
         ctx.arc(sx, sy, r + pulse * 13, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(196, 181, 253, ${(1 - pulse) * 0.80})`;
+        ctx.strokeStyle = `rgba(220, 148, 169, ${(1 - pulse) * 0.84})`;
         ctx.lineWidth = 1.4;
         ctx.stroke();
       }
 
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = isSel ? '#F4FBFF' : bucketNodeColor(b);
+      ctx.fillStyle = isSel ? '#FFFFFF' : bucketNodeColor(b);
       ctx.beginPath();
       ctx.arc(sx, sy, r, 0, Math.PI * 2);
       ctx.fill();
@@ -909,25 +919,28 @@ export function createEditorialGlobe(containerId, options = {}) {
 
   function resize() {
     const rect = container.getBoundingClientRect();
-    const w = Math.max(180, Math.round(container.clientWidth || rect.width || 360));
-    const h = Math.max(180, Math.round(container.clientHeight || rect.height || 360));
+    const w = Math.round(container.clientWidth || rect.width || 0);
+    const h = Math.round(container.clientHeight || rect.height || 0);
+    if (w < 80 || h < 80) return;
+
+    const cap = w > 640 ? 1.0 : GLOBE_DPR_CAP;
+    const nextDpr = Math.min(window.devicePixelRatio || 1, cap);
+    if (state.sizedOnce && w === state.width && h === state.height && nextDpr === state.dpr) {
+      return;
+    }
+    state.sizedOnce = true;
     state.width = w;
     state.height = h;
     if (isCoverSlot()) {
       state.zoom = 1.0;
       state.targetZoom = 1.0;
     }
-    const cap = w > 640 ? 1.0 : GLOBE_DPR_CAP;
-    state.dpr = Math.min(window.devicePixelRatio || 1, cap);
+    state.dpr = nextDpr;
     canvas.width = Math.round(w * state.dpr);
     canvas.height = Math.round(h * state.dpr);
-    canvas.style.width = `${w}px`;
-    canvas.style.height = `${h}px`;
 
-    const aRect = auraCanvas.getBoundingClientRect();
-    state.auraW = Math.max(w, Math.round(aRect.width || w + 128));
-    state.auraH = Math.max(h, Math.round(aRect.height || h + 128));
-    // Cap backing aura buffer <= 768px (<= 480px embedded) so wide Cover sky particles render smoothly
+    state.auraW = w + 96;
+    state.auraH = h + 96;
     const maxDim = Math.max(state.auraW, state.auraH);
     const maxCap = IS_EMBEDDED ? 480 : 768;
     state.auraDpr = Math.min(window.devicePixelRatio || 1, AURA_DPR_CAP, maxCap / maxDim);

@@ -1,34 +1,7 @@
 /* ==========================================================================
    World Currency Monitor — Base Typography, Reset, Accessibility & Motion
+   Vaultra Cosmic Aesthetic: Inter (300) display + Poppins UI + JetBrains Mono
    ========================================================================== */
-
-/* Metric-matched fallback fonts for Bricolage Grotesque, Plus Jakarta Sans & JetBrains Mono */
-@font-face {
-  font-family: 'Bricolage Fallback';
-  src: local('Segoe UI'), local('Arial');
-  size-adjust: 105%;
-  ascent-override: 95%;
-  descent-override: 24%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Jakarta Fallback';
-  src: local('Segoe UI'), local('Arial');
-  size-adjust: 104%;
-  ascent-override: 95%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'JetBrains Mono Fallback';
-  src: local('Consolas'), local('Courier New');
-  size-adjust: 104%;
-  ascent-override: 96%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
 
 *,
 *::before,
@@ -48,34 +21,38 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: #000000;
+  background-color: var(--bg-canvas);
   background-image: var(--canvas-gradient);
   background-attachment: scroll;
+  background-repeat: no-repeat;
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: var(--text-base);
-  line-height: 1.6;
+  font-weight: 400;
+  line-height: 1.58;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
   overflow-x: clip;
 }
 
-/* Whisper-subtle dot starfield texture (zero heavy mask compositing) */
+/* Faint cosmic starlight grain (0% scroll repaint cost) */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background-image: radial-gradient(rgba(167, 139, 250, 0.055) 1px, transparent 1px);
-  background-size: 40px 40px;
+  background-image: radial-gradient(rgba(214, 170, 224, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
   opacity: 0.55;
 }
 
 main,
 .site-header,
+.dash-nav,
 .site-footer,
-.cover-screen {
+.v-hero {
   position: relative;
   z-index: 1;
 }
@@ -84,7 +61,7 @@ main {
   flex: 1 0 auto;
 }
 
-/* Headings */
+/* Vaultra Display & Heading Typography */
 h1, h2, h3, h4 {
   margin: 0;
   color: var(--text-primary);
@@ -93,14 +70,22 @@ h1, h2, h3, h4 {
 
 h1, h2, .font-editorial {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-weight: 300;
+  letter-spacing: -0.02em;
 }
 
 h3, h4 {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.018em;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.grad-title {
+  background: var(--v-h1-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 p {
@@ -164,11 +149,11 @@ code {
   left: var(--space-4);
   z-index: 120;
   padding: 0.625rem 1rem;
-  border-radius: var(--radius-md);
-  background: var(--accent-strong);
-  color: var(--accent-on);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 500;
   box-shadow: var(--shadow-md);
   transition: top var(--dur-fast) var(--ease-calm);
 }
@@ -177,9 +162,9 @@ code {
   top: var(--space-3);
 }
 
-/* Accessible Focus Ring (Sellix Violet) */
+/* Accessible Focus Ring (Vaultra Mauve) */
 :focus-visible {
-  outline: 2px solid #A78BFA;
+  outline: 2px solid var(--v-home-ic);
   outline-offset: 2px;
 }
 
@@ -191,7 +176,7 @@ code {
 /* Thin Custom Scrollbars */
 .thin-scroll {
   scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-color: rgba(214, 170, 224, 0.28) transparent;
 }
 
 .thin-scroll::-webkit-scrollbar {
@@ -204,8 +189,12 @@ code {
 }
 
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
+  background: rgba(214, 170, 224, 0.24);
   border-radius: var(--radius-pill);
+}
+
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(214, 170, 224, 0.40);
 }
 
 /* Skeleton Loading Shimmer */
@@ -247,15 +236,15 @@ code {
   transform: translateY(0);
 }
 
-/* Scroll Progress Hairline */
+/* Scroll Progress Hairline (Rose-to-Lavender Gradient) */
 #scroll-progress {
   position: fixed;
   top: 0;
   left: 0;
   height: 2px;
   width: 0%;
-  z-index: 90;
-  background: var(--accent);
+  z-index: 95;
+  background: linear-gradient(90deg, #dc94a9 0%, #ecdff1 50%, #8a81ca 100%);
   pointer-events: none;
   transition: width 80ms linear;
 }

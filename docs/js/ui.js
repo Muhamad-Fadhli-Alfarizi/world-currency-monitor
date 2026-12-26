@@ -144,6 +144,46 @@ export function renderKpisAndBriefing(summary, enriched) {
 
   const ft = el('footer-runtime');
   if (ft) ft.textContent = `Updated ${m.history_end} · ${m.total_currencies} Currencies`;
+
+  // Populate compact Top Movers Today list on Overview page
+  renderOverviewMovers(enriched);
+}
+
+/* ---------- Compact Top Movers Today (Overview Executive Cockpit) ---------- */
+export function renderOverviewMovers(enriched, selectedCode = 'IDR') {
+  const listEl = el('overview-movers-list');
+  if (!listEl || !Array.isArray(enriched)) return;
+
+  const top5 = [...enriched]
+    .filter((c) => c.regime === 'active')
+    .sort((a, b) => Math.abs(b.latest_z || 0) - Math.abs(a.latest_z || 0))
+    .slice(0, 5);
+
+  if (!top5.length) {
+    listEl.innerHTML = `<p style="font-size:0.78rem;color:var(--text-muted);padding:0.4rem 0;">No active moves available.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = top5.map((c) => {
+    const sm = statusMeta(c.spc_status, c.regime);
+    const chg = Number(c.chg_1d_pct || 0);
+    const z = Number(c.latest_z || 0);
+    const chgCls = chg > 0 ? 'delta-pos' : chg < 0 ? 'delta-neg' : 'delta-flat';
+    const selCls = c.code === selectedCode ? 'is-selected' : '';
+    return `
+      <div class="mover-row ${selCls}" role="button" tabindex="0" data-mover-code="${c.code}" aria-label="Focus ${c.country} (${c.code}) on globe">
+        <div class="mover-row__id">
+          <span class="chip__dot ${sm.dotClass}" aria-hidden="true"></span>
+          <div class="mover-row__names">
+            <span class="mover-row__code mono">${c.code}</span>
+            <span class="mover-row__country">${c.country}</span>
+          </div>
+        </div>
+        <span class="mover-row__chg mono ${chgCls}">${fmtPct(chg)}</span>
+        <span class="mover-row__z mono">${z >= 0 ? '+' : ''}${z.toFixed(1)}σ</span>
+        <button type="button" class="mover-row__btn" data-mover-inspect="${c.code}" aria-label="Inspect ${c.code} forecast">Inspect →</button>
+      </div>`;
+  }).join('');
 }
 
 /* ---------- Calm Scrolling Currency Ticker ---------- */

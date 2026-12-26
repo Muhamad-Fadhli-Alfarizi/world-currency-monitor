@@ -22,11 +22,12 @@ import {
   convertDetailToBase,
   invertDetailQuote
 } from './data.js?v=10';
-import { createEditorialGlobe } from './globe.js?v=26';
+import { createEditorialGlobe } from './globe.js?v=28';
 import { createForecastChart, createControlChart, createComparisonChart, createCoverageChart, exportChartPng } from './charts.js?v=18';
 import {
   el,
   renderKpisAndBriefing,
+  renderOverviewMovers,
   renderTicker,
   renderExplorerList,
   appendMoreExplorerRows,
@@ -35,7 +36,7 @@ import {
   renderSimulator,
   renderTables,
   renderComparisonUI
-} from './ui.js?v=26';
+} from './ui.js?v=27';
 import { icon } from './icons.js';
 
 const state = {
@@ -60,6 +61,7 @@ const state = {
   compareCodes: ['IDR', 'MYR', 'SGD', 'JPY'],
   compareWindow: '180',
   coverOpen: true,
+  activePage: 'overview',
   guided: false,
   filter: 'all',
   region: 'all',
@@ -110,86 +112,156 @@ let isViewTransitioning = false;
 
 let coverVideoCtrl = null;
 
+function initCoverEntrance() {
+  const root = document.documentElement;
+  if (!root.classList.contains('entry-pending')) return;
+  let begun = false;
+  let startTimer = null;
+  const begin = () => {
+    if (begun || !root.classList.contains('entry-pending')) return;
+    begun = true;
+    clearTimeout(startTimer);
+    requestAnimationFrame(() => root.classList.replace('entry-pending', 'entry-playing'));
+  };
+  const loaded = new Promise((resolve) => {
+    if (document.readyState === 'complete') resolve();
+    else window.addEventListener('load', resolve, { once: true });
+  });
+  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  Promise.all([loaded, fontsReady]).then(begin, begin);
+  startTimer = setTimeout(begin, 1200);
+  const cue = el('cover-cue-btn');
+  if (cue) {
+    cue.addEventListener('animationend', (e) => {
+      if (e.animationName === 'vEntryCue') {
+        root.classList.remove('entry-playing');
+        clearTimeout(window.vaultraEntryFallback);
+      }
+    });
+  }
+}
+
 function initCoverVideo() {
-  const a = el('bgVideoA');
-  const b = el('bgVideoB');
-  if (!a || !b) return null;
+  const v = el('vaultraCoverVid');
+  if (!v) return null;
 
   if (prefersReducedMotion()) {
-    a.removeAttribute('autoplay');
-    a.pause();
-    b.pause();
-    try { a.currentTime = 0; } catch (_) {}
+    v.removeAttribute('autoplay');
+    v.pause();
     return { pauseAll() {}, resumeActive() {} };
   }
 
-  const FADE = 0.9;
-  let cur = a;
-  let nxt = b;
-  let swapping = false;
+  const reveal = () => v.classList.add('is-on');
+  if (v.readyState >= 2) reveal();
+  else v.addEventListener('loadeddata', reveal, { once: true });
 
-  const play = (v) => {
+  const play = () => {
     const p = v.play();
     if (p && p.catch) p.catch(() => {});
   };
-  play(a);
-
-  const tick = () => {
-    if (!state.coverOpen || swapping || !cur.duration) return;
-    if (cur.duration - cur.currentTime > FADE) return;
-    swapping = true;
-    const out = cur;
-    nxt.currentTime = 0;
-    play(nxt);
-    nxt.classList.add('is-active');
-    out.classList.remove('is-active');
-    cur = nxt;
-    nxt = out;
-    setTimeout(() => {
-      out.pause();
-      out.currentTime = 0;
-      swapping = false;
-    }, FADE * 1000 + 100);
-  };
-
-  a.addEventListener('timeupdate', tick);
-  b.addEventListener('timeupdate', tick);
+  play();
 
   return {
-    pauseAll() {
-      a.pause();
-      b.pause();
-    },
-    resumeActive() {
-      play(cur);
-    }
+    pauseAll() { v.pause(); },
+    resumeActive() { play(); }
   };
 }
 
-function enterDashboard(targetCode = null, filterMode = null, scrollToDesk = false, sectionId = null) {
-  if (!state.coverOpen || isViewTransitioning) {
-    if (filterMode) setStatusFilter(filterMode);
-    if (targetCode) selectCurrency(targetCode, scrollToDesk, false, true);
-    if (sectionId) {
-      const sec = el(sectionId);
-      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+function setNavOpen(navId, burgerId, open) {
+  const nav = el(navId);
+  const burger = el(burgerId);
+  if (!nav) return;
+  nav.dataset.open = open ? 'true' : 'false';
+  if (burger) {
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+}
+
+function switchPage(pageId, opts = {}) {
+  const validPages = ['overview', 'explorer', 'compare', 'guide'];
+  if (pageId === 'cover') {
+    openCover();
+    return;
+  }
+  const target = validPages.includes(pageId) ? pageId : 'overview';
+
+  if (state.coverOpen) {
+    enterDashboard(opts.focusCode || null, opts.filterMode || null, false, target);
     return;
   }
 
-  const covMenu = el('cover-menu');
-  const covBurger = el('cover-burger');
-  if (covMenu) covMenu.classList.remove('open');
-  if (covBurger) covBurger.setAttribute('aria-expanded', 'false');
+  state.activePage = target;
+  setNavOpen('dash-topbar', 'dash-burger', false);
+
+  document.querySelectorAll('.dash-page[data-page]').forEach((sec) => {
+    sec.classList.toggle('is-active-page', sec.dataset.page === target);
+  });
+
+  document.querySelectorAll('[data-nav-page]').forEach((btn) => {
+    const isAct = btn.dataset.navPage === target;
+    btn.classList.toggle('is-active', isAct);
+    if (isAct) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
+  });
+
+  if (!opts.keepScroll) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  requestAnimationFrame(() => {
+    if (target === 'overview' && state.globe) {
+      state.globe.resize();
+      if (opts.focusCode) state.globe.focusCurrency(opts.focusCode, false, opts.zoomIn !== false);
+    } else if (target === 'explorer') {
+      if (state.fcChart) state.fcChart.redraw();
+      if (state.spcChart) state.spcChart.redraw();
+      if (state.covChart && state.activeTab === 'backtest') state.covChart.redraw();
+    } else if (target === 'compare') {
+      if (state.cmpChart) state.cmpChart.redraw();
+    }
+  });
+}
+
+function enterDashboard(targetCode = null, filterMode = null, _scrollToDesk = false, pageId = 'overview') {
+  const validPages = ['overview', 'explorer', 'compare', 'guide'];
+  const targetPage = validPages.includes(pageId) ? pageId : 'overview';
+
+  if (!state.coverOpen || isViewTransitioning) {
+    if (filterMode) setStatusFilter(filterMode);
+    if (targetCode) selectCurrency(targetCode, false, false, true);
+    switchPage(targetPage, { focusCode: targetCode, zoomIn: Boolean(targetCode) });
+    return;
+  }
+
+  setNavOpen('cover-nav', 'cover-burger', false);
 
   const cov = el('observatory-cover');
-  const scrollTarget = () => {
-    if (sectionId) {
-      const sec = el(sectionId);
-      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else if (targetCode && scrollToDesk) {
-      const desk = el('explorer-section');
-      if (desk) desk.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const applyPage = () => {
+    state.activePage = targetPage;
+    document.querySelectorAll('.dash-page[data-page]').forEach((sec) => {
+      sec.classList.toggle('is-active-page', sec.dataset.page === targetPage);
+    });
+    document.querySelectorAll('[data-nav-page]').forEach((btn) => {
+      const isAct = btn.dataset.navPage === targetPage;
+      btn.classList.toggle('is-active', isAct);
+      if (isAct) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
+  };
+
+  const redrawVisiblePage = () => {
+    if (targetPage === 'overview' && state.globe) {
+      state.globe.resize();
+      if (targetCode) state.globe.focusCurrency(targetCode, false, true);
+    }
+    if (targetPage === 'explorer') {
+      if (state.fcChart) state.fcChart.redraw();
+      if (state.spcChart) state.spcChart.redraw();
+      if (state.covChart && state.activeTab === 'backtest') state.covChart.redraw();
+    }
+    if (targetPage === 'compare' && state.cmpChart) {
+      state.cmpChart.redraw();
     }
   };
 
@@ -197,6 +269,7 @@ function enterDashboard(targetCode = null, filterMode = null, scrollToDesk = fal
     state.coverOpen = false;
     if (coverVideoCtrl) coverVideoCtrl.pauseAll();
     document.body.classList.remove('is-cover-open');
+    applyPage();
     if (cov) {
       cov.classList.remove('is-leaving', 'is-entering');
       cov.classList.add('is-hidden');
@@ -204,17 +277,7 @@ function enterDashboard(targetCode = null, filterMode = null, scrollToDesk = fal
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (filterMode) setStatusFilter(filterMode);
     if (targetCode) selectCurrency(targetCode, false, false, true);
-    requestAnimationFrame(() => {
-      if (state.globe) {
-        state.globe.resize();
-        if (targetCode) state.globe.focusCurrency(targetCode, false, true);
-      }
-      if (state.fcChart) state.fcChart.redraw();
-      if (state.spcChart) state.spcChart.redraw();
-      if (state.cmpChart) state.cmpChart.redraw();
-      if (state.covChart) state.covChart.redraw();
-      scrollTarget();
-    });
+    requestAnimationFrame(redrawVisiblePage);
   };
 
   if (prefersReducedMotion() || !cov) {
@@ -227,6 +290,7 @@ function enterDashboard(targetCode = null, filterMode = null, scrollToDesk = fal
 
   document.body.classList.remove('is-cover-open');
   document.body.classList.add('is-entering-dashboard');
+  applyPage();
   cov.classList.remove('is-entering');
   cov.classList.add('is-leaving');
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -234,22 +298,12 @@ function enterDashboard(targetCode = null, filterMode = null, scrollToDesk = fal
   if (filterMode) setStatusFilter(filterMode);
   if (targetCode) selectCurrency(targetCode, false, false, false);
 
-  requestAnimationFrame(() => {
-    if (state.globe) {
-      state.globe.resize();
-      if (targetCode) state.globe.focusCurrency(targetCode, false, true);
-    }
-    if (state.fcChart) state.fcChart.redraw();
-    if (state.spcChart) state.spcChart.redraw();
-    if (state.cmpChart) state.cmpChart.redraw();
-    if (state.covChart) state.covChart.redraw();
-  });
+  requestAnimationFrame(redrawVisiblePage);
 
   setTimeout(() => {
     if (coverVideoCtrl) coverVideoCtrl.pauseAll();
     cov.classList.remove('is-leaving');
     cov.classList.add('is-hidden');
-    scrollTarget();
   }, 430);
 
   setTimeout(() => {
@@ -261,6 +315,7 @@ function enterDashboard(targetCode = null, filterMode = null, scrollToDesk = fal
 function openCover() {
   if (state.coverOpen || isViewTransitioning) return;
 
+  document.documentElement.classList.remove('entry-pending', 'entry-playing');
   const cov = el('observatory-cover');
   if (coverVideoCtrl) coverVideoCtrl.resumeActive();
 
@@ -435,10 +490,11 @@ async function setBaseCurrency(baseCode) {
   refreshComparison();
 }
 
-async function selectCurrency(code, scrollToDesk = false, pauseSpin = false, zoomIn = true) {
+async function selectCurrency(code, openExplorer = false, pauseSpin = false, zoomIn = true) {
   state.selectedCode = code;
   if (!state.renderedCount) renderExplorerList(state);
   else syncExplorerSelection(code);
+  renderOverviewMovers(state.enriched, code);
   if (window.location.hash !== `#${code}`) {
     history.replaceState(null, '', `#${code}`);
   }
@@ -453,14 +509,13 @@ async function selectCurrency(code, scrollToDesk = false, pauseSpin = false, zoo
   try {
     const detail = await fetchCurrencyDetail(code);
     state.rawDetail = detail;
-    // Reset to auto-recommended lowest-MAPE model when switching countries (unless combine mode active)
     if (!state.modelCombineMode) {
       state.selectedModels = [detail.recommended_model || 'arima'];
     }
     await yieldFrame();
     renderActiveCurrencyView();
-    if (scrollToDesk) {
-      el('currency-desk').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (openExplorer && state.activePage !== 'explorer') {
+      switchPage('explorer');
     }
   } catch (err) {
     console.error('Failed to load currency detail:', err);
@@ -520,17 +575,17 @@ function wireEvents() {
     el('scroll-progress').style.width = `${pct}%`;
   }, { passive: true });
 
-  // Sellix Cover Entry, Nav Links, Sharpest Mover & Responsive Burger Menu
+  // Vaultra Cover Entry, Cue, Nav Links, Sharpest Mover & Responsive Burger Menus
   const enterBtn = el('enter-dashboard-btn');
-  if (enterBtn) enterBtn.addEventListener('click', () => enterDashboard());
+  if (enterBtn) enterBtn.addEventListener('click', () => enterDashboard(null, null, false, 'overview'));
+  const cueBtn = el('cover-cue-btn');
+  if (cueBtn) cueBtn.addEventListener('click', () => enterDashboard(null, null, false, 'overview'));
   const navEnterBtn = el('cover-nav-enter-btn');
-  if (navEnterBtn) navEnterBtn.addEventListener('click', () => enterDashboard());
-  const menuEnterBtn = el('cover-menu-enter-btn');
-  if (menuEnterBtn) menuEnterBtn.addEventListener('click', () => enterDashboard());
+  if (navEnterBtn) navEnterBtn.addEventListener('click', () => enterDashboard(null, null, false, 'overview'));
   const statusBtn = el('cover-status-btn');
-  if (statusBtn) statusBtn.addEventListener('click', () => enterDashboard());
+  if (statusBtn) statusBtn.addEventListener('click', () => enterDashboard(null, null, false, 'overview'));
   const logoBtn = el('cover-logo-btn');
-  if (logoBtn) logoBtn.addEventListener('click', (e) => { e.preventDefault(); enterDashboard(); });
+  if (logoBtn) logoBtn.addEventListener('click', (e) => { e.preventDefault(); enterDashboard(null, null, false, 'overview'); });
 
   const openCoverBtn = el('open-cover-btn');
   if (openCoverBtn) openCoverBtn.addEventListener('click', () => openCover());
@@ -538,50 +593,93 @@ function wireEvents() {
   if (coverAlertBtn) {
     coverAlertBtn.addEventListener('click', () => {
       const top = [...state.enriched].filter((c) => c.regime === 'active').sort((a, b) => Math.abs(b.latest_z) - Math.abs(a.latest_z))[0];
-      enterDashboard(top ? top.code : null, 'ooc');
+      enterDashboard(top ? top.code : null, 'ooc', false, 'explorer');
     });
   }
   const sharpestBtn = el('cover-sharpest-btn');
   if (sharpestBtn) {
     sharpestBtn.addEventListener('click', () => {
       const cd = sharpestBtn.dataset.coverCode;
-      if (cd) enterDashboard(cd, null, false);
-      else enterDashboard();
+      enterDashboard(cd || null, null, false, cd ? 'explorer' : 'overview');
     });
   }
-  document.querySelectorAll('[data-cover-nav]').forEach((link) => {
+
+  document.querySelectorAll('[data-cover-page]').forEach((link) => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      enterDashboard(null, null, false, link.dataset.coverNav);
+      const pg = link.dataset.coverPage;
+      setNavOpen('cover-nav', 'cover-burger', false);
+      if (pg === 'cover') return;
+      enterDashboard(null, null, false, pg);
     });
   });
 
-  // Sellix Burger Menu
-  const burger = el('cover-burger');
-  const menu = el('cover-menu');
-  if (burger && menu) {
-    const setMenu = (open) => {
-      menu.classList.toggle('open', open);
-      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    };
+  // Dashboard Multi-Page Navigation
+  document.querySelectorAll('[data-nav-page]').forEach((btn) => {
+    btn.addEventListener('click', () => switchPage(btn.dataset.navPage));
+  });
+  document.querySelectorAll('[data-goto-page]').forEach((btn) => {
+    btn.addEventListener('click', () => switchPage(btn.dataset.gotoPage));
+  });
+
+  // Overview Globe Inspect Selected + Spotlight Locate on Globe
+  const inspectSelBtn = el('globe-inspect-selected-btn');
+  if (inspectSelBtn) {
+    inspectSelBtn.addEventListener('click', () => switchPage('explorer'));
+  }
+  const locateGlobeBtn = el('sel-view-globe-btn');
+  if (locateGlobeBtn) {
+    locateGlobeBtn.addEventListener('click', () => switchPage('overview', { focusCode: state.selectedCode, zoomIn: true }));
+  }
+
+  // Overview Top Movers Today List (click row -> zoom globe; click Inspect -> open Explorer)
+  const moversList = el('overview-movers-list');
+  if (moversList) {
+    moversList.addEventListener('click', (e) => {
+      const ins = e.target.closest('[data-mover-inspect]');
+      if (ins) {
+        e.stopPropagation();
+        selectCurrency(ins.dataset.moverInspect, true, false, true);
+        return;
+      }
+      const row = e.target.closest('[data-mover-code]');
+      if (row) {
+        selectCurrency(row.dataset.moverCode, false, false, true);
+      }
+    });
+    moversList.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const row = e.target.closest('[data-mover-code]');
+      if (!row) return;
+      e.preventDefault();
+      selectCurrency(row.dataset.moverCode, false, false, true);
+    });
+  }
+
+  // Reusable Burger Menu Wiring for Cover & Dashboard
+  const wireBurger = (navId, burgerId, menuId) => {
+    const nav = el(navId);
+    const burger = el(burgerId);
+    const menu = el(menuId);
+    if (!nav || !burger || !menu) return;
     burger.addEventListener('click', (e) => {
       e.stopPropagation();
-      setMenu(!menu.classList.contains('open'));
-    });
-    menu.addEventListener('click', (e) => {
-      if (e.target.closest('a')) setMenu(false);
+      setNavOpen(navId, burgerId, nav.dataset.open !== 'true');
     });
     document.addEventListener('click', (e) => {
-      if (menu.classList.contains('open') && !menu.contains(e.target) && !burger.contains(e.target)) setMenu(false);
+      if (nav.dataset.open === 'true' && !nav.contains(e.target)) {
+        setNavOpen(navId, burgerId, false);
+      }
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && menu.classList.contains('open')) {
-        setMenu(false);
+      if (e.key === 'Escape' && nav.dataset.open === 'true') {
+        setNavOpen(navId, burgerId, false);
         burger.focus();
       }
     });
-  }
+  };
+  wireBurger('cover-nav', 'cover-burger', 'cover-menu');
+  wireBurger('dash-topbar', 'dash-burger', 'dash-menu');
 
   el('guide-toggle').addEventListener('click', (e) => {
     state.guided = !state.guided;
@@ -646,7 +744,15 @@ function wireEvents() {
   document.addEventListener('keydown', (e) => {
     const act = document.activeElement;
     const typing = act && (act.tagName === 'INPUT' || act.tagName === 'TEXTAREA' || act.tagName === 'SELECT');
-    if (e.key === '/' && !typing) { e.preventDefault(); search.focus(); }
+    if (e.key === '/' && !typing && !state.coverOpen) {
+      e.preventDefault();
+      if (state.activePage !== 'explorer') {
+        switchPage('explorer');
+        setTimeout(() => search.focus(), 60);
+      } else {
+        search.focus();
+      }
+    }
   });
 
   el('region-select').addEventListener('change', (e) => {
@@ -658,9 +764,9 @@ function wireEvents() {
 
   document.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => setStatusFilter(b.dataset.filter)));
   const kpiOoc = el('kpi-btn-ooc');
-  if (kpiOoc) kpiOoc.addEventListener('click', () => { setStatusFilter('ooc'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
+  if (kpiOoc) kpiOoc.addEventListener('click', () => { setStatusFilter('ooc'); switchPage('explorer'); });
   const kpiMood = el('kpi-btn-mood');
-  if (kpiMood) kpiMood.addEventListener('click', () => { setStatusFilter('fdr'); el('currency-desk').scrollIntoView({ behavior: 'smooth' }); });
+  if (kpiMood) kpiMood.addEventListener('click', () => { setStatusFilter('fdr'); switchPage('explorer'); });
 
   // Watchlist star button on Spotlight + Quote Direction Invert toggle
   const selStar = el('sel-star-btn');
@@ -699,7 +805,7 @@ function wireEvents() {
       if (list.length >= 2) {
         state.compareCodes = list;
         refreshComparison();
-        el('compare-desk').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        switchPage('compare');
       }
     });
   }
@@ -951,9 +1057,10 @@ async function loadAll() {
       state.globe = createEditorialGlobe('currency-globe-canvas', {
         onSelectCurrency: (code, openDesk) => {
           if (openDesk && state.coverOpen) {
-            enterDashboard(code, null, true);
+            enterDashboard(code, null, false, 'explorer');
           } else {
-            selectCurrency(code, Boolean(openDesk), false);
+            const shouldOpenExplorer = Boolean(openDesk) && code === state.selectedCode;
+            selectCurrency(code, shouldOpenExplorer, false, true);
           }
         }
       });
@@ -981,6 +1088,7 @@ async function loadAll() {
 
 function boot() {
   hydrateIcons();
+  initCoverEntrance();
   coverVideoCtrl = initCoverVideo();
   state.fcChart = createForecastChart('chart-forecast');
   state.spcChart = createControlChart('chart-spc');
