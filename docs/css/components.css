@@ -22,7 +22,6 @@ body.is-cover-open {
 
 body.is-cover-open .dash-nav,
 body.is-cover-open .dash-main,
-body.is-cover-open .site-footer,
 body.is-cover-open .stale-banner {
   visibility: hidden;
   pointer-events: none;
@@ -1696,17 +1695,6 @@ body.is-entering-dashboard .dash-main {
 .guide-note { padding: 1rem 1.2rem; background: var(--card-glass-warm); border-color: rgba(214, 170, 224, 0.18); }
 .guide-note__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); flex-wrap: wrap; }
 .guide-note__actions { display: flex; align-items: center; gap: 0.5rem; flex: none; }
-
-/* Slim Footer */
-.site-footer {
-  flex: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(5, 7, 11, 0.90);
-  padding: 0.42rem 0;
-}
-.footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; font-size: 0.71rem; color: var(--text-muted); }
-.footer-credit { display: inline-flex; align-items: center; gap: 0.45rem; }
-.footer-credit strong { color: #fff; font-weight: 500; }
 
 /* ==========================================================================
    RESPONSIVE FALLBACK (< 1080px or short screen heights)
